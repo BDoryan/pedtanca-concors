@@ -1,60 +1,71 @@
 /*
- * Design repris de demo.pedtanca.fr : thème Bootstrap 5 personnalisé
- * (bordeaux #7C2B25 en couleur principale, brun chocolat #452A1E en secondaire, or #DDA200),
- * titres en Bevan, texte en Inter, icônes Font Awesome.
- * Les tailles sont un peu plus grandes que celles de Bootstrap pour rester lisibles par tous.
+ * Charte PEDTANCA (kit d'identité 2026) :
+ * outremer #183FBD pour le logo et les actions principales, orange cochonnet #FF572B pour signaler
+ * ce qui reste à faire (scores à saisir), crème #FFF5E1 pour les fonds clairs, bleu nuit #101D4B
+ * pour les textes et les résultats. Une seule police, DM Sans : le gras pour les titres, les scores
+ * et les équipes gagnantes, la graisse normale pour les listes et les libellés.
+ * Les tailles restent un peu plus grandes que d'habitude pour être lisibles par tous.
  */
 
 :root {
-  --primary: #7c2b25;
-  --primary-hover: #69251f;
-  --primary-rgb: 124, 43, 37;
-  --primary-subtle: #e5d5d3;
-  --primary-border-subtle: #cbaaa8;
-  --primary-emphasis: #32110f;
+  /* Couleurs de la marque. */
+  --outremer: #183fbd;
+  --orange: #ff572b;
+  --creme: #fff5e1;
+  --nuit: #101d4b;
+  --ciel: #b6d7ff;
+  --surface: #fffdf6;
 
-  --secondary: #452a1e;
-  --secondary-hover: #3b2419;
-  --secondary-rgb: 69, 42, 30;
-  --secondary-subtle: #dad4d2;
-  --secondary-emphasis: #1c110c;
+  --primary: var(--outremer);
+  --primary-hover: #12309a;
+  --primary-rgb: 24, 63, 189;
+  --primary-subtle: #e8eefc;
+  --primary-border-subtle: #b3c3f1;
+  --primary-emphasis: var(--nuit);
 
-  --warning: #dda200;
-  --warning-hover: #e2b026;
-  --warning-subtle: #f8eccc;
-  --warning-border-subtle: #f1da99;
-  --warning-emphasis: #584100;
+  --secondary: var(--nuit);
+  --secondary-hover: #0a1436;
+  --secondary-rgb: 16, 29, 75;
+  --secondary-subtle: #e6e8ef;
+  --secondary-emphasis: var(--nuit);
 
-  --success: #198754;
-  --success-hover: #157347;
-  --success-subtle: #d1e7dd;
-  --success-border-subtle: #a3cfbb;
-  --success-emphasis: #0a3622;
+  /* Orange cochonnet : ce qui attend une action (score à saisir, partie en cours). */
+  --warning: var(--orange);
+  --warning-hover: #f0461a;
+  --warning-subtle: #ffe8df;
+  --warning-border-subtle: #ffc4b2;
+  --warning-emphasis: #a8300f;
 
-  --danger: #dc3545;
-  --danger-hover: #bb2d3b;
-  --danger-subtle: #f8d7da;
-  --danger-border-subtle: #f1aeb5;
-  --danger-emphasis: #58151c;
+  --success: #1e7a50;
+  --success-hover: #18653f;
+  --success-subtle: #dcf0e5;
+  --success-border-subtle: #a9d6bd;
+  --success-emphasis: #0d3d26;
 
-  --info-subtle: #cddbee;
-  --info-emphasis: #031d44;
+  --danger: #c8312b;
+  --danger-hover: #a92823;
+  --danger-subtle: #fbe1df;
+  --danger-border-subtle: #f1b2ae;
+  --danger-emphasis: #5c1512;
 
-  --body-bg: #ffffff;
-  --tertiary-bg: #f8f9fa;
-  --body-color: #212529;
-  --secondary-color: rgba(33, 37, 41, 0.75);
-  --border-color: #dee2e6;
+  --info-subtle: #dcebff;
+  --info-emphasis: var(--nuit);
 
-  --radius: 0.375rem;
-  --radius-lg: 0.5rem;
+  --body-bg: var(--surface);
+  --tertiary-bg: var(--creme);
+  --body-color: var(--nuit);
+  --secondary-color: #4b5b7a;
+  --border-color: #dadde0;
+
+  --radius: 0.5rem;
+  --radius-lg: 0.75rem;
   --radius-xl: 1rem;
-  --shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-  --shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-  --focus-ring: 0 0 0 0.25rem rgba(124, 43, 37, 0.25);
+  --shadow-sm: 0 1px 3px rgba(16, 29, 75, 0.08);
+  --shadow: 0 10px 28px rgba(16, 29, 75, 0.14);
+  --focus-ring: 0 0 0 0.25rem rgba(24, 63, 189, 0.3);
 
-  --font-title: 'Bevan', serif;
-  --font: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-title: 'DM Sans', system-ui, sans-serif;
+  --font: 'DM Sans', system-ui, sans-serif;
 }
 
 * {
@@ -135,7 +146,7 @@ h3 {
   background: var(--secondary);
 }
 .num.outline {
-  background: #fff;
+  background: var(--body-bg);
   color: var(--primary);
   border: 2px solid var(--primary);
 }
@@ -157,21 +168,21 @@ h3 {
   color: #fff;
 }
 .badge.WAITING,
+.badge.FINISH,
 .badge.neutral {
   background: var(--secondary-subtle);
   color: var(--secondary-emphasis);
 }
 .badge.READY {
-  background: var(--info-subtle);
+  background: var(--ciel);
   color: var(--info-emphasis);
 }
-.badge.START,
 .badge.success {
   background: var(--success-subtle);
   color: var(--success-emphasis);
   border-color: var(--success-border-subtle);
 }
-.badge.FINISH,
+.badge.START,
 .badge.warning {
   background: var(--warning-subtle);
   color: var(--warning-emphasis);
@@ -186,11 +197,11 @@ h3 {
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 1.2rem;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: 999px;
   font-size: 17px;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.2;
   cursor: pointer;
   white-space: nowrap;
@@ -222,19 +233,20 @@ h3 {
 .btn.warning {
   background: var(--warning);
   border-color: var(--warning);
-  color: #000;
+  color: var(--nuit);
 }
 .btn.warning:hover:not(:disabled) {
   background: var(--warning-hover);
   border-color: var(--warning-hover);
 }
+/* Confirmation : l'outremer des actions principales (la marque n'a pas de vert). */
 .btn.success {
-  background: var(--success);
-  border-color: var(--success);
+  background: var(--primary);
+  border-color: var(--primary);
 }
 .btn.success:hover:not(:disabled) {
-  background: var(--success-hover);
-  border-color: var(--success-hover);
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 .btn.danger {
   background: var(--danger);
@@ -259,8 +271,8 @@ h3 {
   border-color: rgba(255, 255, 255, 0.75);
 }
 .btn.outline-light:hover:not(:disabled) {
-  background: #fff;
-  color: var(--secondary);
+  background: var(--creme);
+  color: var(--primary);
 }
 .btn.outline-danger {
   background: transparent;
@@ -279,8 +291,7 @@ h3 {
 .btn.lg {
   min-height: 52px;
   font-size: 19px;
-  padding: 0.5rem 1.4rem;
-  border-radius: var(--radius-lg);
+  padding: 0.5rem 1.6rem;
 }
 .btn.block {
   width: 100%;
@@ -291,7 +302,7 @@ h3 {
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: var(--radius);
+  border-radius: 50%;
   border: 1px solid transparent;
   background: transparent;
   color: var(--secondary-color);
@@ -313,7 +324,7 @@ h3 {
 }
 .form-label {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--body-color);
 }
 .form-control {
@@ -323,7 +334,7 @@ h3 {
   font-size: 17px;
   color: var(--body-color);
   background: #fff;
-  border: 1px solid var(--border-color);
+  border: 1px solid #c9ced8;
   border-radius: var(--radius);
   user-select: text;
   transition:
@@ -335,7 +346,7 @@ h3 {
 }
 .form-control:focus {
   outline: none;
-  border-color: #be9592;
+  border-color: var(--primary-border-subtle);
   box-shadow: var(--focus-ring);
 }
 .form-control.lg {
@@ -362,7 +373,7 @@ h3 {
   height: 26px;
   margin: 0;
   border-radius: 2em;
-  border: 1px solid #bfc5ca;
+  border: 1px solid #b9c0cf;
   background: #fff;
   cursor: pointer;
   transition:
@@ -377,7 +388,7 @@ h3 {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #bfc5ca;
+  background: #b9c0cf;
   transition:
     transform 0.15s,
     background-color 0.15s;
@@ -387,7 +398,7 @@ h3 {
   border-color: var(--primary);
 }
 .form-switch input:checked::after {
-  background: #fff;
+  background: var(--body-bg);
   transform: translateX(20px);
 }
 .form-switch input:focus-visible {
@@ -414,7 +425,7 @@ h3 {
 
 /* Carte (Bootstrap card). */
 .card {
-  background: #fff;
+  background: var(--body-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
@@ -439,17 +450,17 @@ h3 {
   flex-direction: column;
   gap: 18px;
   padding-top: 20px;
-  color: #fff;
-  background: var(--secondary);
+  color: var(--creme);
+  background: var(--primary);
   z-index: 10;
 }
 .sidebar .brand {
   align-self: center;
   display: flex;
   justify-content: center;
-  padding: 0;
+  padding: 6px 10px;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--radius-lg);
   background: none;
   cursor: pointer;
 }
@@ -457,16 +468,16 @@ h3 {
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
 }
 .sidebar .logo {
-  width: 112px;
-  height: 112px;
+  width: 200px;
+  height: auto;
 }
 /* Tableau de bord : une entrée de menu, surlignée quand on y est. */
 .sidebar-home {
   display: flex;
   align-items: center;
   border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--creme);
   text-align: left;
   cursor: pointer;
 }
@@ -489,17 +500,28 @@ h3 {
   min-height: 46px;
   justify-content: flex-start;
   gap: 12px;
-  padding: 0 16px;
-  border-radius: var(--radius-lg);
-  font-size: 16px;
-  font-weight: 600;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
 }
 .sidebar .sidebar-actions svg {
   width: 18px;
   flex: 0 0 18px;
 }
+/* « Créer un concours » : le bouton crème des maquettes, seul bouton plein de la barre. */
+.sidebar .sidebar-actions .btn:not(.outline-light) {
+  background: var(--creme);
+  border-color: var(--creme);
+  color: var(--primary);
+}
+.sidebar .sidebar-actions .btn:not(.outline-light):hover:not(:disabled) {
+  background: #fff;
+  border-color: #fff;
+}
 .sidebar .sidebar-actions .btn.outline-light {
   border-color: rgba(255, 255, 255, 0.4);
+  color: var(--creme);
 }
 .sidebar .sidebar-actions .btn.outline-light:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.1);
@@ -508,9 +530,11 @@ h3 {
 }
 .sidebar .section-title {
   margin: 4px 20px 0;
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.75);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 245, 225, 0.75);
 }
 .sidebar .contest-list {
   flex: 1;
@@ -609,7 +633,7 @@ h3 {
   place-items: center;
   padding: 24px;
   overflow-y: auto;
-  background: rgba(69, 42, 30, 0.88);
+  background: rgba(16, 29, 75, 0.82);
 }
 .first-run-card {
   width: min(760px, 100%);
@@ -617,8 +641,8 @@ h3 {
   flex-direction: column;
   gap: 28px;
   padding: 40px 44px 36px;
-  border-radius: 12px;
-  background: #fff;
+  border-radius: var(--radius-xl);
+  background: var(--body-bg);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
 }
 .first-run-head {
@@ -628,13 +652,14 @@ h3 {
 }
 .first-run-logo {
   flex: 0 0 auto;
-  width: 112px;
-  height: 112px;
+  width: 104px;
+  height: auto;
 }
 .first-run-head h1 {
   margin: 0;
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 36px;
   color: var(--secondary);
 }
@@ -792,15 +817,28 @@ h3 {
 .contest-pane {
   flex: 0 0 auto;
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.08);
   transition: background-color 0.15s;
 }
 .contest-pane:hover {
-  background: rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.14);
 }
+/* Concours ouvert : une carte crème, comme un bouton plein. */
 .contest-pane.active {
-  background: var(--primary);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
+  background: var(--creme);
+}
+.contest-pane.active .contest-pane-open {
+  color: var(--nuit);
+}
+.contest-pane.active .meta {
+  color: var(--secondary-color);
+}
+.contest-pane.active .pane-actions .icon-btn {
+  color: var(--secondary-color);
+}
+.contest-pane.active .pane-actions .icon-btn:hover {
+  background: rgba(16, 29, 75, 0.08);
+  color: var(--nuit);
 }
 .contest-pane-open {
   width: 100%;
@@ -811,7 +849,7 @@ h3 {
   border: none;
   border-radius: var(--radius-lg);
   background: none;
-  color: #fff;
+  color: var(--creme);
   text-align: left;
   cursor: pointer;
 }
@@ -846,16 +884,16 @@ h3 {
   font-weight: 700;
 }
 .pane-tag.registration {
-  background: var(--info-subtle);
-  color: var(--info-emphasis);
+  background: var(--ciel);
+  color: var(--nuit);
 }
 .pane-tag.live {
-  background: var(--success-subtle);
-  color: var(--success-emphasis);
-}
-.pane-tag.finished {
   background: var(--warning-subtle);
   color: var(--warning-emphasis);
+}
+.pane-tag.finished {
+  background: var(--secondary-subtle);
+  color: var(--nuit);
 }
 /* Sauvegarde et corbeille, à droite de chaque carte. */
 .contest-pane {
@@ -902,7 +940,7 @@ h3 {
   align-items: center;
   gap: 28px;
   padding: 32px 48px;
-  background: #fff;
+  background: var(--body-bg);
   border-bottom: 1px solid var(--border-color);
 }
 .welcome-intro {
@@ -920,7 +958,8 @@ h3 {
 }
 .welcome-intro h1 {
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 38px;
   line-height: 1.2;
   color: var(--secondary);
@@ -946,7 +985,8 @@ h3 {
 }
 .welcome-heading {
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 26px;
   color: var(--secondary);
 }
@@ -962,8 +1002,8 @@ h3 {
   flex-direction: column;
   gap: 6px;
   padding: 28px 32px;
-  border-radius: 12px;
-  background: #fff;
+  border-radius: var(--radius-xl);
+  background: var(--body-bg);
   box-shadow: 0 2px 12px rgba(var(--secondary-rgb), 0.08);
 }
 .live-contest-head {
@@ -972,21 +1012,21 @@ h3 {
   gap: 10px;
   font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--success);
+  color: var(--nuit);
 }
 .live-dot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--success);
-  box-shadow: 0 0 0 4px var(--success-subtle);
+  background: var(--orange);
 }
 .live-contest-name {
   margin-top: 4px;
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 30px;
   line-height: 1.25;
   color: var(--secondary);
@@ -1009,14 +1049,14 @@ h3 {
 .live-progress-bar {
   height: 14px;
   border-radius: 7px;
-  background: var(--secondary-subtle);
+  background: var(--info-subtle);
   overflow: hidden;
 }
 .live-progress-bar span {
   display: block;
   height: 100%;
   border-radius: 7px;
-  background: var(--success);
+  background: var(--primary);
   transition: width 0.3s;
 }
 .live-contest-actions {
@@ -1049,7 +1089,7 @@ h3 {
   padding: 16px 24px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  background: #fff;
+  background: var(--body-bg);
   color: var(--body-color);
   text-align: left;
   cursor: pointer;
@@ -1071,16 +1111,16 @@ h3 {
   text-align: center;
 }
 .contest-row-tag.registration {
-  background: var(--info-subtle);
-  color: var(--info-emphasis);
+  background: var(--ciel);
+  color: var(--nuit);
 }
 .contest-row-tag.live {
-  background: var(--success-subtle);
-  color: var(--success-emphasis);
-}
-.contest-row-tag.finished {
   background: var(--warning-subtle);
   color: var(--warning-emphasis);
+}
+.contest-row-tag.finished {
+  background: var(--secondary-subtle);
+  color: var(--nuit);
 }
 .contest-row-main {
   flex: 1;
@@ -1138,7 +1178,7 @@ h3 {
   padding: 18px 20px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  background: #fff;
+  background: var(--body-bg);
   font-size: 17px;
   line-height: 1.5;
 }
@@ -1149,9 +1189,11 @@ h3 {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--secondary);
+  background: var(--primary);
   color: #fff;
   font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 18px;
 }
 
@@ -1216,7 +1258,7 @@ h3 {
   place-items: center;
   font-weight: 700;
   border: 2px solid var(--border-color);
-  background: #fff;
+  background: var(--body-bg);
 }
 .stepper li.done .step-mark {
   background: var(--primary-subtle);
@@ -1235,7 +1277,8 @@ h3 {
   margin: 6px 0 4px;
   text-align: center;
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 30px;
   line-height: 1.25;
   color: var(--secondary);
@@ -1273,7 +1316,7 @@ h3 {
   padding: 22px 18px;
   border: 2px solid var(--border-color);
   border-radius: 12px;
-  background: #fff;
+  background: var(--body-bg);
   text-align: center;
   cursor: pointer;
   transition:
@@ -1350,7 +1393,7 @@ h3 {
   padding: 8px 16px;
   border: 1px solid var(--border-color);
   border-radius: 999px;
-  background: #fff;
+  background: var(--body-bg);
   font-size: 16px;
   cursor: pointer;
 }
@@ -1423,44 +1466,41 @@ h3 {
   gap: 12px;
   padding: 0 16px;
   white-space: nowrap;
-  background: #fff;
+  background: var(--body-bg);
   border-bottom: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
   z-index: 5;
 }
 /* Choix de la vue : Équipes | Tableau, la vue affichée en bordeaux. */
 .segmented {
+  align-self: stretch;
   display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  background: var(--tertiary-bg);
+  gap: 4px;
 }
 .segmented button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 38px;
   padding: 0 14px;
   border: none;
-  border-radius: var(--radius);
+  border-radius: 0;
   background: transparent;
-  color: var(--secondary);
-  font-size: 16px;
-  font-weight: 600;
+  color: var(--secondary-color);
+  font-size: 17px;
+  font-weight: 400;
   cursor: pointer;
+  box-shadow: inset 0 -3px 0 transparent;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    color 0.15s,
+    box-shadow 0.15s;
 }
 .segmented button:hover:not([aria-pressed='true']) {
-  background: rgba(0, 0, 0, 0.06);
+  color: var(--nuit);
 }
 .segmented button[aria-pressed='true'] {
-  background: var(--primary);
-  color: #fff;
-  box-shadow: var(--shadow-sm);
+  color: var(--nuit);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--orange);
 }
 .navbar .divider {
   width: 1px;
@@ -1473,18 +1513,18 @@ h3 {
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: 999px;
   background: transparent;
   color: var(--secondary);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
 }
 .tool:hover:not(:disabled) {
-  background: var(--tertiary-bg);
-  border-color: var(--border-color);
+  background: var(--primary-subtle);
+  color: var(--primary);
 }
 .tool:disabled {
   opacity: 0.4;
@@ -1494,7 +1534,7 @@ h3 {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius);
+  border-radius: 999px;
 }
 .zoom-label {
   min-width: 56px;
@@ -1534,7 +1574,7 @@ h3 {
   justify-content: space-between;
   gap: 32px;
   padding: 20px 32px;
-  background: #fff;
+  background: var(--body-bg);
   border-bottom: 1px solid var(--border-color);
 }
 .contest-heading {
@@ -1545,7 +1585,8 @@ h3 {
 }
 .contest-title {
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 30px;
   line-height: 1.2;
   color: var(--secondary);
@@ -1575,13 +1616,18 @@ h3 {
 }
 .stat-value {
   font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 30px;
   line-height: 1.15;
   color: var(--primary);
   font-variant-numeric: tabular-nums;
 }
 .stat-label {
-  font-size: 15px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--secondary-color);
   white-space: nowrap;
 }
@@ -1633,7 +1679,7 @@ h3 {
   place-items: center;
   border: 2px solid var(--primary);
   border-radius: 50%;
-  background: #fff;
+  background: var(--body-bg);
   color: var(--primary);
   font-size: 22px;
   cursor: pointer;
@@ -1658,6 +1704,8 @@ h3 {
   border-bottom: 2px solid var(--border-color);
   background: transparent;
   font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 48px;
   text-align: center;
   color: var(--secondary);
@@ -1687,7 +1735,7 @@ h3 {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--body-bg);
   border-right: 1px solid var(--border-color);
 }
 .panel-head {
@@ -1710,8 +1758,8 @@ h3 {
     background-color 0.15s;
 }
 .search-field:focus-within {
-  background: #fff;
-  border-color: #be9592;
+  background: var(--body-bg);
+  border-color: var(--primary-border-subtle);
   box-shadow: var(--focus-ring);
 }
 .search-field input {
@@ -1791,7 +1839,8 @@ h3 {
 .section-head h2,
 .section-title-dark {
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 24px;
   color: var(--secondary);
 }
@@ -1804,7 +1853,7 @@ h3 {
   flex-direction: column;
   gap: 16px;
   padding: 24px;
-  background: #fff;
+  background: var(--body-bg);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
 }
@@ -1942,7 +1991,7 @@ h3 {
   color: var(--secondary);
 }
 .next-round-text h3 svg {
-  color: var(--success);
+  color: var(--primary);
 }
 .next-round-text p {
   margin: 4px 0 0;
@@ -1971,7 +2020,8 @@ h3 {
 }
 .round-title {
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 24px;
   color: var(--secondary);
 }
@@ -2010,8 +2060,8 @@ h3 {
   gap: 6px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: var(--warning);
-  color: var(--secondary);
+  background: var(--ciel);
+  color: var(--nuit);
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
@@ -2079,7 +2129,7 @@ button.party-team:hover {
   box-shadow: inset 0 0 0 2px var(--primary);
 }
 .party-team.winner {
-  background: var(--success-subtle);
+  background: var(--primary-subtle);
 }
 .party-team-body {
   flex: 1;
@@ -2097,7 +2147,7 @@ button.party-team:hover {
   color: var(--warning);
 }
 .party-team.loser .party-team-name {
-  font-weight: 600;
+  font-weight: 400;
   color: var(--secondary-color);
 }
 .party-team-players {
@@ -2115,16 +2165,18 @@ button.party-team:hover {
   padding: 0 8px;
   border-radius: var(--radius);
   font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 26px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .party-team.winner .party-points {
-  background: var(--success);
+  background: var(--primary);
   color: #fff;
 }
 .party-team.loser .party-points {
-  background: #fff;
+  background: var(--body-bg);
   border: 1px solid var(--border-color);
   color: var(--secondary);
 }
@@ -2144,13 +2196,14 @@ button.party-team:hover {
   gap: 6px;
   padding: 10px 12px 12px;
 }
+/* Exemptée : la partie est gagnée d'office, comme une victoire (outremer). */
 .bye-card .party-team {
-  background: var(--warning-subtle);
+  background: var(--primary-subtle);
 }
 .bye-card .bye-result {
   margin: 4px 2px 0;
-  font-weight: 600;
-  color: var(--warning-emphasis);
+  font-weight: 700;
+  color: var(--primary);
 }
 .final-ranking {
   max-width: 1000px;
@@ -2171,7 +2224,7 @@ button.party-team:hover {
   padding: 6px 10px 6px 16px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.97);
+  background: rgba(255, 253, 246, 0.97);
   box-shadow: var(--shadow);
   white-space: nowrap;
 }
@@ -2197,26 +2250,31 @@ button.party-team:hover {
 .ranking-table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--body-bg);
   font-variant-numeric: tabular-nums;
 }
 .ranking-table th,
 .ranking-table td {
-  border: 1px solid var(--border-color);
-  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.7rem 0.8rem;
   text-align: center;
   vertical-align: middle;
 }
 .ranking-table th {
+  font-size: 13px;
   font-weight: 700;
-  background: #fff;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--secondary-color);
+  background: var(--body-bg);
+  border-bottom-color: #b9c0cf;
 }
 .ranking-table th.name,
 .ranking-table td.name {
   text-align: left;
 }
 .ranking-table tbody tr:nth-child(odd) td {
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(var(--primary-rgb), 0.035);
 }
 .ranking-table .position {
   width: 72px;
@@ -2229,7 +2287,7 @@ button.party-team:hover {
   color: var(--secondary-color);
 }
 .ranking-table .positive {
-  color: var(--success);
+  color: var(--primary);
   font-weight: 700;
 }
 .ranking-table .negative {
@@ -2253,14 +2311,14 @@ button.party-team:hover {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(16, 29, 75, 0.55);
 }
 .dialog {
   width: min(640px, 100%);
   max-height: 90vh;
   overflow: auto;
-  background: #fff;
-  border-radius: var(--radius-lg);
+  background: var(--body-bg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow);
 }
 .dialog-header {
@@ -2275,7 +2333,7 @@ button.party-team:hover {
   color: var(--primary);
 }
 .dialog.success .dialog-icon {
-  color: var(--success);
+  color: var(--primary);
 }
 .dialog.warning .dialog-icon {
   color: var(--warning);
@@ -2285,7 +2343,7 @@ button.party-team:hover {
 }
 .dialog .dialog-title {
   font-size: 21px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .dialog .dialog-body {
   padding: 18px 20px;
@@ -2319,8 +2377,8 @@ button.party-team:hover {
   background: var(--tertiary-bg);
 }
 .score-side.winner {
-  background: var(--success-subtle);
-  border-color: var(--success-border-subtle);
+  background: var(--primary-subtle);
+  border-color: var(--primary-border-subtle);
 }
 .score-side-label {
   display: flex;
@@ -2333,7 +2391,7 @@ button.party-team:hover {
   color: var(--secondary-color);
 }
 .score-side.winner .score-side-label {
-  color: var(--success-emphasis);
+  color: var(--primary);
 }
 .score-side.winner .score-side-label svg {
   color: var(--warning);
@@ -2360,16 +2418,18 @@ button.party-team:hover {
   min-width: 56px;
   text-align: right;
   font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 42px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--primary);
 }
 .score-side.winner .score-side-points {
-  color: var(--success-emphasis);
+  color: var(--primary);
 }
 .score-side-points.pending {
-  color: #c4c8cc;
+  color: #c2c8d6;
 }
 .score-versus {
   align-self: center;
@@ -2406,9 +2466,11 @@ button.party-team:hover {
   padding: 0;
   border-radius: var(--radius);
   border: 1px solid var(--primary);
-  background: #fff;
+  background: var(--body-bg);
   color: var(--primary);
   font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 22px;
   cursor: pointer;
   font-variant-numeric: tabular-nums;
@@ -2431,7 +2493,7 @@ button.party-team:hover {
   padding: 20px 12px 16px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  background: #fff;
+  background: var(--body-bg);
   color: var(--body-color);
   cursor: pointer;
   transition:
@@ -2482,8 +2544,8 @@ button.party-team:hover {
   height: 100%;
   display: flex;
   flex-direction: column;
-  color: #fff;
-  background: var(--secondary);
+  color: var(--creme);
+  background: var(--primary);
 }
 .public-header {
   display: flex;
@@ -2491,12 +2553,12 @@ button.party-team:hover {
   justify-content: space-between;
   gap: 24px;
   padding: 20px 40px;
-  background: rgba(0, 0, 0, 0.15);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  border-bottom: 1px solid rgba(255, 245, 225, 0.2);
 }
 .public-header h1 {
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 40px;
   line-height: 1.15;
 }
@@ -2507,6 +2569,8 @@ button.party-team:hover {
 }
 .public-header .clock {
   font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 44px;
   font-variant-numeric: tabular-nums;
 }
@@ -2526,9 +2590,11 @@ button.party-team:hover {
   align-self: flex-start;
   padding: 4px 16px;
   border-radius: 999px;
-  background: var(--warning);
-  color: var(--secondary);
+  background: var(--primary);
+  color: var(--creme);
   font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 26px;
   line-height: 1.3;
 }
@@ -2546,7 +2612,7 @@ button.party-team:hover {
   gap: 10px;
   padding: 20px 24px;
   border-radius: var(--radius-xl);
-  background: #fff;
+  background: var(--body-bg);
   color: var(--body-color);
   box-shadow: var(--shadow);
 }
@@ -2571,6 +2637,8 @@ button.party-team:hover {
   align-items: center;
   gap: 14px;
   font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 20px;
   color: var(--primary);
 }
@@ -2583,6 +2651,8 @@ button.party-team:hover {
 }
 .public-window .empty {
   font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   font-size: 36px;
   text-align: center;
   margin-top: 18vh;
@@ -2600,7 +2670,7 @@ button.party-team:hover {
 .print-preview {
   height: 100%;
   overflow: auto;
-  background: #e9ecef;
+  background: #e6e8ef;
   color: #000;
   user-select: text;
 }
@@ -2611,7 +2681,7 @@ button.party-team:hover {
   gap: 10px;
   justify-content: center;
   padding: 12px;
-  background: var(--secondary);
+  background: var(--nuit);
   z-index: 2;
 }
 .print-sheet {
@@ -2788,8 +2858,8 @@ button.party-team:hover {
     justify-content: space-between;
     gap: 12px;
     padding: 0 12px;
-    background: var(--secondary);
-    color: #fff;
+    background: var(--primary);
+    color: var(--creme);
     z-index: 20;
   }
   .mobile-menu-button {
@@ -2799,9 +2869,9 @@ button.party-team:hover {
     min-height: 44px;
     padding: 0 16px;
     border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: var(--radius-lg);
+    border-radius: 999px;
     background: transparent;
-    color: #fff;
+    color: var(--creme);
     font-size: 17px;
     font-weight: 600;
     cursor: pointer;
@@ -2814,12 +2884,14 @@ button.party-team:hover {
     background: transparent;
     color: #fff;
     font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
     font-size: 20px;
     cursor: pointer;
   }
   .mobile-brand img {
-    width: 40px;
-    height: 40px;
+    width: auto;
+    height: 30px;
   }
   .dashboard {
     padding: 56px 0 0;
@@ -3191,8 +3263,7 @@ button.party-team:hover {
     text-align: center;
   }
   .first-run-logo {
-    width: 84px;
-    height: 84px;
+    width: 80px;
   }
   .first-run-head h1 {
     font-size: 28px;
@@ -3267,7 +3338,7 @@ button.party-team:hover {
 
 @media print {
   body {
-    background: #fff;
+    background: var(--body-bg);
   }
   .print-toolbar {
     display: none;
@@ -3275,7 +3346,7 @@ button.party-team:hover {
   .print-preview {
     overflow: visible;
     height: auto;
-    background: #fff;
+    background: var(--body-bg);
   }
   .print-sheet {
     width: auto;

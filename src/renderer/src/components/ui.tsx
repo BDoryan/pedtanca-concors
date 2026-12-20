@@ -9,7 +9,7 @@ export function Icon({ icon, size }: { icon: IconDefinition; size?: number }) {
   return <FontAwesomeIcon icon={icon} aria-hidden="true" style={size ? { fontSize: size } : undefined} />
 }
 
-/** Numéro dans une pastille bordeaux, comme les rangs du classement du site. */
+/** Numéro dans une pastille outremer, comme les rangs du classement. */
 export function Num({ value, size = 40, variant }: { value: number | string; size?: number; variant?: 'secondary' | 'outline' }) {
   return (
     <span className={`num${variant ? ` ${variant}` : ''}`} style={{ '--size': `${size}px` } as CSSProperties} aria-hidden="true">
