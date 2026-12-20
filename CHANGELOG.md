@@ -17,18 +17,18 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 
 ### Modifié
 
-- Nouvelle identité visuelle PEDTANCA : nouveau logo (le P dans la boule, le cochonnet orange),
-  nouvelles couleurs (bleu outremer, orange, crème et bleu nuit) et nouvelle police, DM Sans.
-  Le logiciel, la version en ligne, les écrans publics et le site changent d'apparence ;
-  toutes les fonctions restent à la même place.
+- Nouvelle identité visuelle PEDTANCA « graphite et menthe » : nouveau logo (le P dans la boule,
+  le cochonnet vert menthe), nouvelles couleurs (graphite, vert menthe, blanc et gris perle)
+  et nouvelle police, DM Sans. Le logiciel, la version en ligne, les écrans publics et le site
+  changent d'apparence ; toutes les fonctions restent à la même place.
 - Nouvelle icône de l'application, de l'onglet du navigateur et de l'écran d'accueil du téléphone.
-- La barre de gauche est bleue ; le concours ouvert y apparaît sur fond crème.
-- Le choix « Équipes / Tableau » est souligné d'orange, comme des onglets.
-- Les gagnants et leurs points sont en bleu (le vert disparaît) ; une partie en cours et un concours
-  en cours sont repérés en orange : c'est ce qui attend encore un score.
+- La barre de gauche est graphite ; le concours ouvert y apparaît sur fond blanc.
+- Le choix « Équipes / Tableau » est souligné de vert menthe, comme des onglets.
+- Les gagnants et leurs points sont en graphite et en gras ; une partie en cours et un concours en cours
+  sont repérés en vert menthe : c'est ce qui attend encore un score.
 - Les boutons sont arrondis et leurs textes en gras, pour être mieux repérés.
 - Le classement se lit avec de simples lignes, sans quadrillage.
-- Les écrans publics sont en bleu, le terrain de chaque partie dans une pastille bien visible.
+- Les écrans publics sont en graphite, le terrain de chaque partie dans une pastille bien visible.
 - Les captures de la documentation et du site montrent la nouvelle apparence.
 
 ## [2.6.0] — 19 décembre 2026

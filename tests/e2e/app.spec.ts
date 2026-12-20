@@ -312,9 +312,9 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(viewSwitch.getByRole('button', { name: 'Tableau', exact: true })).toHaveAttribute('aria-pressed', 'true')
     await viewSwitch.getByRole('button', { name: 'Équipes', exact: true }).click()
     await expect(viewSwitch.getByRole('button', { name: 'Équipes', exact: true })).toHaveAttribute('aria-pressed', 'true')
-    // La vue affichée est soulignée d'orange cochonnet ; l'autre ne l'est pas.
-    await expect(viewSwitch.getByRole('button', { name: 'Équipes', exact: true })).toHaveCSS('box-shadow', /rgb\(255, 87, 43\)/)
-    await expect(viewSwitch.getByRole('button', { name: 'Tableau', exact: true })).not.toHaveCSS('box-shadow', /rgb\(255, 87, 43\)/)
+    // La vue affichée est soulignée de vert menthe ; l'autre ne l'est pas.
+    await expect(viewSwitch.getByRole('button', { name: 'Équipes', exact: true })).toHaveCSS('box-shadow', /rgb\(43, 221, 170\)/)
+    await expect(viewSwitch.getByRole('button', { name: 'Tableau', exact: true })).not.toHaveCSS('box-shadow', /rgb\(43, 221, 170\)/)
     const mainPanel = page.locator('.main-panel')
     await expect(mainPanel.locator('.party-row')).toHaveCount(2)
     // Les deux équipes d'une partie sont sur la même ligne.

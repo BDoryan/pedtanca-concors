@@ -16,7 +16,7 @@ import { Icon } from '../components/ui'
 
 /** Couleur du dialogue, comme dans l'ancienne version (dialog-danger, dialog-success…). */
 export type DialogType = 'danger' | 'success' | 'warning' | 'primary'
-/** Style d'un bouton : danger (rouge), confirmation, avertissement (orange), principal (outremer), neutre, case de score, ou grande tuile de choix. */
+/** Style d'un bouton : danger (rouge), confirmation, avertissement (menthe), principal (graphite), neutre, case de score, ou grande tuile de choix. */
 export type ButtonStyle = 'error' | 'success' | 'warning' | 'info' | 'score' | 'choice' | 'flat'
 
 export interface DialogButton {

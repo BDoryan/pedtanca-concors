@@ -8,13 +8,13 @@ Les illustrations éditoriales ont été créées avec ImageGen. Les scènes des
 
 ## Consignes de génération
 
-Illustrations éditoriales de pétanque en aplats 2D et sans texture. Palette du logiciel PedTanca, outremer #183FBD, bleu ciel #B6D7FF, orange cochonnet #FF572B, crème #FFF5E1, bleu nuit #101D4B et blanc. Pas de vert ni de bordeaux. Formes simples, couleurs unies, sans grain, dégradé ni effet 3D. Aucune inscription ou marque dans l’image. Planche au format paysage 3:2 avec quatre scènes distinctes, deux par rangée, sans marge ni séparateur.
+Illustrations éditoriales de pétanque en aplats 2D et sans texture. Palette du logiciel PedTanca : graphite #1B1D21, vert menthe #2BDDAA (cochonnet et petites touches seulement), blanc #FFFFFF, gris perle #E9ECEC et gris #4C5357. Pas de bleu, d’orange ni de bordeaux. Formes simples, couleurs unies, sans grain, dégradé ni effet 3D. Aucune inscription ou marque dans l’image. Planche au format paysage 3:2 avec quatre scènes distinctes, deux par rangée, sans marge ni séparateur.
 
 ### Formation
 
 - `tete-a-tete.webp` — une joueuse lance sa boule.
 - `doublette.webp` — deux coéquipiers dans un boulodrome.
-- `triplette.webp` — trois coéquipiers dans leurs maillots bleus.
+- `triplette.webp` — trois coéquipiers dans leurs maillots graphite.
 - `concours.webp` — un concours sur la place d’un village.
 
 ### Organisation

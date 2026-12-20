@@ -1,4 +1,4 @@
-/* Charte PEDTANCA : outremer, orange cochonnet, crème, bleu nuit ; DM Sans partout. */
+/* Charte PEDTANCA « Graphite et menthe » : graphite, vert menthe, blanc, gris perle ; DM Sans partout. */
 @font-face {
   font-family: 'DM Sans';
   font-weight: 400;
@@ -16,19 +16,19 @@
 
 :root {
   /* Les noms historiques sont gardés ; ils portent les couleurs de la nouvelle charte. */
-  --brown: #101d4b;        /* bleu nuit : textes */
-  --wine: #183fbd;         /* outremer : liens et actions */
-  --gold: #ff572b;         /* orange cochonnet : repères */
-  --paper: #fffdf6;
-  --cream: #fff5e1;
-  --sky: #b6d7ff;
-  --wine-subtle: #e8eefc;
-  --gold-subtle: #ffe8df;
-  --wine-hover: #12309a;
+  --brown: #1b1d21;        /* graphite : textes */
+  --wine: #1b1d21;         /* graphite : liens, boutons et bandeau */
+  --gold: #2bddaa;         /* vert menthe : repères (jamais en texte sur fond clair) */
+  --paper: #ffffff;
+  --cream: #e9ecec;        /* gris perle : fonds secondaires */
+  --sky: #2bddaa;
+  --wine-subtle: #f1f3f3;
+  --gold-subtle: #d8f7ee;
+  --wine-hover: #33363c;
   --radius: .5rem;
   --radius-lg: .75rem;
-  --line: #dadde0;
-  --body: #4b5b7a;
+  --line: #dce0e0;
+  --body: #4c5357;
   --display: 'DM Sans', system-ui, sans-serif;
   font: 100%/1.6 'DM Sans', system-ui, sans-serif;
   color: var(--brown);

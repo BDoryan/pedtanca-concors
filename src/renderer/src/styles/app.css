@@ -1,40 +1,42 @@
 /*
- * Charte PEDTANCA (kit d'identité 2026) :
- * outremer #183FBD pour le logo et les actions principales, orange cochonnet #FF572B pour signaler
- * ce qui reste à faire (scores à saisir), crème #FFF5E1 pour les fonds clairs, bleu nuit #101D4B
- * pour les textes et les résultats. Une seule police, DM Sans : le gras pour les titres, les scores
- * et les équipes gagnantes, la graisse normale pour les listes et les libellés.
+ * Charte PEDTANCA « Graphite et menthe » (kit d'identité 2026) :
+ * graphite #1B1D21 pour le logo, les textes et les boutons, vert menthe #2BDDAA pour le cochonnet
+ * et ce qui reste à faire (scores à saisir, toujours avec un libellé), blanc #FFFFFF pour les fonds,
+ * gris perle #E9ECEC pour les fonds secondaires. Le menthe ne sert jamais de couleur de texte sur
+ * fond blanc (illisible) : point, soulignement ou fond derrière un texte graphite.
+ * Une seule police, DM Sans : le gras pour les titres, les scores et les équipes gagnantes,
+ * la graisse normale pour les listes et les libellés.
  * Les tailles restent un peu plus grandes que d'habitude pour être lisibles par tous.
  */
 
 :root {
   /* Couleurs de la marque. */
-  --outremer: #183fbd;
-  --orange: #ff572b;
-  --creme: #fff5e1;
-  --nuit: #101d4b;
-  --ciel: #b6d7ff;
-  --surface: #fffdf6;
+  --graphite: #1b1d21;
+  --menthe: #2bddaa;
+  --blanc: #ffffff;
+  --perle: #e9ecec;
+  --texte-secondaire: #4c5357;
+  --filet: #dce0e0;
 
-  --primary: var(--outremer);
-  --primary-hover: #12309a;
-  --primary-rgb: 24, 63, 189;
-  --primary-subtle: #e8eefc;
-  --primary-border-subtle: #b3c3f1;
-  --primary-emphasis: var(--nuit);
+  --primary: var(--graphite);
+  --primary-hover: #33363c;
+  --primary-rgb: 27, 29, 33;
+  --primary-subtle: #f1f3f3;
+  --primary-border-subtle: #c9cfcf;
+  --primary-emphasis: var(--graphite);
 
-  --secondary: var(--nuit);
-  --secondary-hover: #0a1436;
-  --secondary-rgb: 16, 29, 75;
-  --secondary-subtle: #e6e8ef;
-  --secondary-emphasis: var(--nuit);
+  --secondary: var(--graphite);
+  --secondary-hover: #33363c;
+  --secondary-rgb: 27, 29, 33;
+  --secondary-subtle: var(--perle);
+  --secondary-emphasis: var(--graphite);
 
-  /* Orange cochonnet : ce qui attend une action (score à saisir, partie en cours). */
-  --warning: var(--orange);
-  --warning-hover: #f0461a;
-  --warning-subtle: #ffe8df;
-  --warning-border-subtle: #ffc4b2;
-  --warning-emphasis: #a8300f;
+  /* Vert menthe : ce qui attend une action (score à saisir, partie en cours). */
+  --warning: var(--menthe);
+  --warning-hover: #1fc995;
+  --warning-subtle: #d8f7ee;
+  --warning-border-subtle: #9fead4;
+  --warning-emphasis: #0b5e46;
 
   --success: #1e7a50;
   --success-hover: #18653f;
@@ -48,21 +50,21 @@
   --danger-border-subtle: #f1b2ae;
   --danger-emphasis: #5c1512;
 
-  --info-subtle: #dcebff;
-  --info-emphasis: var(--nuit);
+  --info-subtle: var(--perle);
+  --info-emphasis: var(--graphite);
 
-  --body-bg: var(--surface);
-  --tertiary-bg: var(--creme);
-  --body-color: var(--nuit);
-  --secondary-color: #4b5b7a;
-  --border-color: #dadde0;
+  --body-bg: var(--blanc);
+  --tertiary-bg: var(--perle);
+  --body-color: var(--graphite);
+  --secondary-color: var(--texte-secondaire);
+  --border-color: var(--filet);
 
   --radius: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
-  --shadow-sm: 0 1px 3px rgba(16, 29, 75, 0.08);
-  --shadow: 0 10px 28px rgba(16, 29, 75, 0.14);
-  --focus-ring: 0 0 0 0.25rem rgba(24, 63, 189, 0.3);
+  --shadow-sm: 0 1px 3px rgba(27, 29, 33, 0.08);
+  --shadow: 0 10px 28px rgba(27, 29, 33, 0.14);
+  --focus-ring: 0 0 0 0.25rem rgba(27, 29, 33, 0.3);
 
   --font-title: 'DM Sans', system-ui, sans-serif;
   --font: 'DM Sans', system-ui, sans-serif;
@@ -174,7 +176,7 @@ h3 {
   color: var(--secondary-emphasis);
 }
 .badge.READY {
-  background: var(--ciel);
+  background: var(--perle);
   color: var(--info-emphasis);
 }
 .badge.success {
@@ -233,13 +235,13 @@ h3 {
 .btn.warning {
   background: var(--warning);
   border-color: var(--warning);
-  color: var(--nuit);
+  color: var(--graphite);
 }
 .btn.warning:hover:not(:disabled) {
   background: var(--warning-hover);
   border-color: var(--warning-hover);
 }
-/* Confirmation : l'outremer des actions principales (la marque n'a pas de vert). */
+/* Confirmation : le graphite des actions principales (le menthe est réservé aux scores à saisir). */
 .btn.success {
   background: var(--primary);
   border-color: var(--primary);
@@ -271,7 +273,7 @@ h3 {
   border-color: rgba(255, 255, 255, 0.75);
 }
 .btn.outline-light:hover:not(:disabled) {
-  background: var(--creme);
+  background: var(--blanc);
   color: var(--primary);
 }
 .btn.outline-danger {
@@ -334,7 +336,7 @@ h3 {
   font-size: 17px;
   color: var(--body-color);
   background: #fff;
-  border: 1px solid #c9ced8;
+  border: 1px solid #c5cbcb;
   border-radius: var(--radius);
   user-select: text;
   transition:
@@ -373,7 +375,7 @@ h3 {
   height: 26px;
   margin: 0;
   border-radius: 2em;
-  border: 1px solid #b9c0cf;
+  border: 1px solid #c5cbcb;
   background: #fff;
   cursor: pointer;
   transition:
@@ -388,7 +390,7 @@ h3 {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #b9c0cf;
+  background: #c5cbcb;
   transition:
     transform 0.15s,
     background-color 0.15s;
@@ -441,7 +443,7 @@ h3 {
   padding-left: 300px;
 }
 
-/* Barre latérale : le brun chocolat de la barre de navigation du site. */
+/* Barre latérale : le bandeau graphite des maquettes, seule grande zone sombre. */
 .sidebar {
   position: absolute;
   inset: 0 auto 0 0;
@@ -450,7 +452,7 @@ h3 {
   flex-direction: column;
   gap: 18px;
   padding-top: 20px;
-  color: var(--creme);
+  color: var(--blanc);
   background: var(--primary);
   z-index: 10;
 }
@@ -477,7 +479,7 @@ h3 {
   align-items: center;
   border: 1px solid transparent;
   background: rgba(255, 255, 255, 0.12);
-  color: var(--creme);
+  color: var(--blanc);
   text-align: left;
   cursor: pointer;
 }
@@ -509,10 +511,10 @@ h3 {
   width: 18px;
   flex: 0 0 18px;
 }
-/* « Créer un concours » : le bouton crème des maquettes, seul bouton plein de la barre. */
+/* « Créer un concours » : le bouton blanc des maquettes, seul bouton plein de la barre. */
 .sidebar .sidebar-actions .btn:not(.outline-light) {
-  background: var(--creme);
-  border-color: var(--creme);
+  background: var(--blanc);
+  border-color: var(--blanc);
   color: var(--primary);
 }
 .sidebar .sidebar-actions .btn:not(.outline-light):hover:not(:disabled) {
@@ -521,7 +523,7 @@ h3 {
 }
 .sidebar .sidebar-actions .btn.outline-light {
   border-color: rgba(255, 255, 255, 0.4);
-  color: var(--creme);
+  color: var(--blanc);
 }
 .sidebar .sidebar-actions .btn.outline-light:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.1);
@@ -534,7 +536,7 @@ h3 {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 245, 225, 0.75);
+  color: rgba(255, 255, 255, 0.75);
 }
 .sidebar .contest-list {
   flex: 1;
@@ -633,7 +635,7 @@ h3 {
   place-items: center;
   padding: 24px;
   overflow-y: auto;
-  background: rgba(16, 29, 75, 0.82);
+  background: rgba(27, 29, 33, 0.82);
 }
 .first-run-card {
   width: min(760px, 100%);
@@ -823,12 +825,12 @@ h3 {
 .contest-pane:hover {
   background: rgba(255, 255, 255, 0.14);
 }
-/* Concours ouvert : une carte crème, comme un bouton plein. */
+/* Concours ouvert : une carte blanche, comme un bouton plein. */
 .contest-pane.active {
-  background: var(--creme);
+  background: var(--blanc);
 }
 .contest-pane.active .contest-pane-open {
-  color: var(--nuit);
+  color: var(--graphite);
 }
 .contest-pane.active .meta {
   color: var(--secondary-color);
@@ -837,8 +839,8 @@ h3 {
   color: var(--secondary-color);
 }
 .contest-pane.active .pane-actions .icon-btn:hover {
-  background: rgba(16, 29, 75, 0.08);
-  color: var(--nuit);
+  background: rgba(27, 29, 33, 0.08);
+  color: var(--graphite);
 }
 .contest-pane-open {
   width: 100%;
@@ -849,7 +851,7 @@ h3 {
   border: none;
   border-radius: var(--radius-lg);
   background: none;
-  color: var(--creme);
+  color: var(--blanc);
   text-align: left;
   cursor: pointer;
 }
@@ -884,8 +886,8 @@ h3 {
   font-weight: 700;
 }
 .pane-tag.registration {
-  background: var(--ciel);
-  color: var(--nuit);
+  background: var(--perle);
+  color: var(--graphite);
 }
 .pane-tag.live {
   background: var(--warning-subtle);
@@ -893,7 +895,7 @@ h3 {
 }
 .pane-tag.finished {
   background: var(--secondary-subtle);
-  color: var(--nuit);
+  color: var(--graphite);
 }
 /* Sauvegarde et corbeille, à droite de chaque carte. */
 .contest-pane {
@@ -1014,13 +1016,13 @@ h3 {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--nuit);
+  color: var(--graphite);
 }
 .live-dot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--menthe);
 }
 .live-contest-name {
   margin-top: 4px;
@@ -1111,8 +1113,8 @@ h3 {
   text-align: center;
 }
 .contest-row-tag.registration {
-  background: var(--ciel);
-  color: var(--nuit);
+  background: var(--perle);
+  color: var(--graphite);
 }
 .contest-row-tag.live {
   background: var(--warning-subtle);
@@ -1120,7 +1122,7 @@ h3 {
 }
 .contest-row-tag.finished {
   background: var(--secondary-subtle);
-  color: var(--nuit);
+  color: var(--graphite);
 }
 .contest-row-main {
   flex: 1;
@@ -1150,7 +1152,7 @@ h3 {
   color: var(--secondary);
 }
 .contest-row-progress svg {
-  color: var(--warning);
+  color: var(--warning-emphasis);
 }
 .contest-row-open {
   flex: 0 0 auto;
@@ -1495,12 +1497,12 @@ h3 {
     box-shadow 0.15s;
 }
 .segmented button:hover:not([aria-pressed='true']) {
-  color: var(--nuit);
+  color: var(--graphite);
 }
 .segmented button[aria-pressed='true'] {
-  color: var(--nuit);
+  color: var(--graphite);
   font-weight: 700;
-  box-shadow: inset 0 -3px 0 var(--orange);
+  box-shadow: inset 0 -3px 0 var(--menthe);
 }
 .navbar .divider {
   width: 1px;
@@ -2053,15 +2055,15 @@ h3 {
   gap: 8px;
   white-space: nowrap;
 }
-/* Terrain : pastille dorée, bien visible ; en attente : grisée avec un sablier. */
+/* Terrain : pastille gris perle, bien visible ; en attente : grisée avec un sablier. */
 .terrain-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: var(--ciel);
-  color: var(--nuit);
+  background: var(--perle);
+  color: var(--graphite);
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
@@ -2144,7 +2146,7 @@ button.party-team:hover {
   font-weight: 700;
 }
 .party-team-name svg {
-  color: var(--warning);
+  color: var(--graphite);
 }
 .party-team.loser .party-team-name {
   font-weight: 400;
@@ -2196,7 +2198,7 @@ button.party-team:hover {
   gap: 6px;
   padding: 10px 12px 12px;
 }
-/* Exemptée : la partie est gagnée d'office, comme une victoire (outremer). */
+/* Exemptée : la partie est gagnée d'office, comme une victoire (graphite). */
 .bye-card .party-team {
   background: var(--primary-subtle);
 }
@@ -2224,7 +2226,7 @@ button.party-team:hover {
   padding: 6px 10px 6px 16px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  background: rgba(255, 253, 246, 0.97);
+  background: rgba(255, 255, 255, 0.97);
   box-shadow: var(--shadow);
   white-space: nowrap;
 }
@@ -2267,7 +2269,7 @@ button.party-team:hover {
   text-transform: uppercase;
   color: var(--secondary-color);
   background: var(--body-bg);
-  border-bottom-color: #b9c0cf;
+  border-bottom-color: #c5cbcb;
 }
 .ranking-table th.name,
 .ranking-table td.name {
@@ -2311,7 +2313,7 @@ button.party-team:hover {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(16, 29, 75, 0.55);
+  background: rgba(27, 29, 33, 0.55);
 }
 .dialog {
   width: min(640px, 100%);
@@ -2336,7 +2338,7 @@ button.party-team:hover {
   color: var(--primary);
 }
 .dialog.warning .dialog-icon {
-  color: var(--warning);
+  color: var(--warning-emphasis);
 }
 .dialog.danger .dialog-icon {
   color: var(--danger);
@@ -2394,7 +2396,7 @@ button.party-team:hover {
   color: var(--primary);
 }
 .score-side.winner .score-side-label svg {
-  color: var(--warning);
+  color: var(--graphite);
 }
 .score-side-team {
   display: flex;
@@ -2429,7 +2431,7 @@ button.party-team:hover {
   color: var(--primary);
 }
 .score-side-points.pending {
-  color: #c2c8d6;
+  color: #b4bbbb;
 }
 .score-versus {
   align-self: center;
@@ -2544,7 +2546,7 @@ button.party-team:hover {
   height: 100%;
   display: flex;
   flex-direction: column;
-  color: var(--creme);
+  color: var(--blanc);
   background: var(--primary);
 }
 .public-header {
@@ -2553,7 +2555,7 @@ button.party-team:hover {
   justify-content: space-between;
   gap: 24px;
   padding: 20px 40px;
-  border-bottom: 1px solid rgba(255, 245, 225, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 }
 .public-header h1 {
   font-family: var(--font-title);
@@ -2591,7 +2593,7 @@ button.party-team:hover {
   padding: 4px 16px;
   border-radius: 999px;
   background: var(--primary);
-  color: var(--creme);
+  color: var(--blanc);
   font-family: var(--font-title);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -2681,7 +2683,7 @@ button.party-team:hover {
   gap: 10px;
   justify-content: center;
   padding: 12px;
-  background: var(--nuit);
+  background: var(--graphite);
   z-index: 2;
 }
 .print-sheet {
@@ -2859,7 +2861,7 @@ button.party-team:hover {
     gap: 12px;
     padding: 0 12px;
     background: var(--primary);
-    color: var(--creme);
+    color: var(--blanc);
     z-index: 20;
   }
   .mobile-menu-button {
@@ -2871,7 +2873,7 @@ button.party-team:hover {
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 999px;
     background: transparent;
-    color: var(--creme);
+    color: var(--blanc);
     font-size: 17px;
     font-weight: 600;
     cursor: pointer;

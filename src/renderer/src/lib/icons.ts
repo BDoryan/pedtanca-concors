@@ -1,6 +1,6 @@
-import logo from '../assets/brand/logo-principal-creme.svg'
-import logoHorizontal from '../assets/brand/logo-horizontal-creme.svg'
-import symbol from '../assets/brand/symbole-bleu.svg'
+import logo from '../assets/brand/logo-principal-blanc.svg'
+import logoHorizontal from '../assets/brand/logo-horizontal-blanc.svg'
+import symbol from '../assets/brand/symbole-graphite.svg'
 
-/** Logos du kit PEDTANCA : crème sur fond bleu, bleu sur fond clair. */
+/** Logos du kit PEDTANCA : Blanc-Menthe sur fond graphite, Graphite-Menthe sur fond clair. */
 export const IMAGES = { logo, logoHorizontal, symbol }
