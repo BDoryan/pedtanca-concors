@@ -1,27 +1,37 @@
 /**
- * Formulaire Google « Un problème ? Une idée ? » : on le remplit sans compte, les réponses arrivent
- * dans le formulaire (voir docs/signalement/README.md).
+ * Formulaire « Un problème ? Une idée ? » du site : il se remplit sans compte. Concors y indique d'avance de quoi
+ * comprendre le problème, dans des cases visibles que la personne peut effacer avant l'envoi. Jamais un nom.
  */
-const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSc7lOq_-fQID9kS62XIkSnegugh0rUUv0bsEJkVR2HCy-5HYA/viewform'
-const FIELD_VERSION = 'entry.1500313409'
-const FIELD_DEVICE = 'entry.1783423165'
+const FORM = 'https://www.pedtanca.fr/signaler/'
 
 export type BugReportDevice = 'web' | 'windows' | 'macos' | 'linux'
 
-/** Choix de la question « Appareil », à l'identique du formulaire. */
-const DEVICE_CHOICES: Record<BugReportDevice, string> = {
-  web: 'Navigateur web (Google Chrome, Firefox, Edge, ...)',
-  windows: 'Application de bureau (Windows)',
-  macos: 'Application de bureau (MacOS)',
-  linux: 'Application de bureau (Linux)'
+/** Ce que l'écran sait et que l'application ne sait pas. */
+export interface BugReportContext {
+  /** Taille de la fenêtre : « 1440 × 900 ». */
+  screen: string
+  /** Concours ouvert, sans son nom : « Doublette, en 4 parties, 12 équipes, Tour numéro 2 ». */
+  contest?: string
 }
 
-/** Adresse du formulaire, avec la version et l'appareil déjà remplis. Rien d'autre n'est transmis. */
-export function bugReportUrl(info: { version: string; device: BugReportDevice }): string {
-  const params = new URLSearchParams({
-    usp: 'pp_url',
-    [FIELD_VERSION]: info.version.slice(0, 40),
-    [FIELD_DEVICE]: DEVICE_CHOICES[info.device]
-  })
+const DEVICES: Record<Exclude<BugReportDevice, 'web'>, string> = {
+  windows: 'Ordinateur Windows, application',
+  macos: 'Ordinateur Mac, application',
+  linux: 'Ordinateur Linux, application'
+}
+
+const find = (agent: string, names: [RegExp, string][]): string | undefined => names.find(([pattern]) => pattern.test(agent))?.[1]
+
+/** « Windows, navigateur Firefox ». L'ordre compte : Edge se présente aussi comme Chrome, et Chrome comme Safari. */
+function browser(agent: string): string {
+  const system = find(agent, [[/Android/, 'Android'], [/iPhone/, 'iPhone'], [/iPad/, 'iPad'], [/Windows/, 'Windows'], [/Mac OS X/, 'Mac'], [/Linux/, 'Linux']])
+  const name = find(agent, [[/Edg/, 'Edge'], [/Firefox|FxiOS/, 'Firefox'], [/SamsungBrowser/, 'Samsung'], [/Chrome|CriOS/, 'Chrome'], [/Safari/, 'Safari']])
+  return [system, name ? `navigateur ${name}` : 'navigateur web'].filter(Boolean).join(', ')
+}
+
+export function bugReportUrl(info: BugReportContext & { version: string; device: BugReportDevice; agent?: string }): string {
+  const device = info.device === 'web' ? browser(info.agent ?? '') : DEVICES[info.device]
+  const params = new URLSearchParams({ version: info.version.slice(0, 40), appareil: `${device}, écran ${info.screen}`.slice(0, 120) })
+  if (info.contest) params.set('concours', info.contest.slice(0, 120))
   return `${FORM}?${params.toString()}`
 }

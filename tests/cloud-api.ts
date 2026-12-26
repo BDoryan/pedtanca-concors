@@ -13,6 +13,8 @@ export class FakeCloudApi {
   ])
   /** Personne connectée (le cookie du navigateur, en plus simple). */
   session: string | null = null
+  /** Prénom et nom du compte, changés sur le site. */
+  name = 'Camille Robert'
   /** Coupure d'internet simulée : appels qui ne reçoivent pas de réponse. */
   down: (call: string) => boolean = () => false
 
@@ -31,14 +33,14 @@ export class FakeCloudApi {
     const call = `${method} ${route}`
     this.calls.push(call)
     if (this.down(call)) return { status: 0, data: null }
-    const user = this.session && { id: this.users.get(this.session)!, email: this.session }
+    const user = this.session && { id: this.users.get(this.session)!, email: this.session, name: this.name }
     if (call === 'POST /auth/sign-in/email') {
       const { email, password } = body as { email: string; password: string }
       if (!this.users.has(email) || password !== 'une-boule-pres-du-but') {
         return { status: 401, data: { code: 'INVALID_EMAIL_OR_PASSWORD' } }
       }
       this.session = email
-      return { status: 200, data: { user: { id: this.users.get(email), email } } }
+      return { status: 200, data: { user: { id: this.users.get(email), email, name: this.name } } }
     }
     if (call === 'POST /auth/sign-out') {
       this.session = null

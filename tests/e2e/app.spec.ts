@@ -84,6 +84,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
       await expect(firstRun).toContainText(point)
     }
     await expect(firstRun.getByRole('button', { name: 'Commencer' })).toBeFocused()
+    await expect(firstRun.getByRole('button', { name: 'Se connecter' })).toBeVisible()
     await shot(page, '00a-premiere-ouverture')
     await firstRun.getByRole('button', { name: 'Commencer' }).click()
     await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
@@ -112,11 +113,10 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     const openedUrls = () => app.evaluate(() => (globalThis as { openedUrls?: string[] }).openedUrls ?? [])
     await expect.poll(openedUrls).toHaveLength(1)
     const report = new URL((await openedUrls())[0] ?? '')
-    expect(report.origin + report.pathname).toBe(
-      'https://docs.google.com/forms/d/e/1FAIpQLSc7lOq_-fQID9kS62XIkSnegugh0rUUv0bsEJkVR2HCy-5HYA/viewform'
-    )
-    expect(report.searchParams.get('entry.1500313409')).toMatch(/^\d+\.\d+\.\d+$/)
-    expect(report.searchParams.get('entry.1783423165')).toMatch(/^Application de bureau \((Windows|MacOS|Linux)\)$/)
+    expect(report.origin + report.pathname).toBe('https://www.pedtanca.fr/signaler/')
+    expect(report.searchParams.get('version')).toMatch(/^\d+\.\d+\.\d+$/)
+    expect(report.searchParams.get('appareil')).toMatch(/^Ordinateur (Windows|Mac|Linux), application, écran \d+ × \d+$/)
+    expect(report.searchParams.has('concours')).toBe(false)
     // Pied : suite PedTanca. Paramètres : version, mises à jour et dépôt GitHub.
     await suiteLink.click()
     await page.getByRole('button', { name: 'Paramètres' }).click()
@@ -142,7 +142,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await shot(page, '00-mise-a-jour-prete')
     await sendUpdate({ state: 'up-to-date', current: '2.0.1' })
     await expect(updatePanel.getByRole('status')).toHaveCount(0)
-    await expect(about.getByRole('status')).toHaveText('Version 2.0.1 · à jour')
+    await expect(about.getByRole('status')).toHaveText('Concors est à jour.')
     await expect(about.getByRole('button', { name: 'Vérifier les mises à jour' })).toBeEnabled()
     await sendUpdate({ state: 'disabled', current: '2.0.0' })
     await expect(about.getByRole('button', { name: 'Vérifier les mises à jour' })).toHaveCount(0)

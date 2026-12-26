@@ -1,51 +1,19 @@
 # Problèmes et idées, sans compte
 
-Le bouton « Un problème ? Une idée ? » de l'application ouvre un formulaire Google, avec la version et l'appareil
-déjà remplis. Les réponses arrivent dans l'onglet *Réponses* du formulaire, rien n'est envoyé ailleurs.
+Le bouton « Un problème ? Une idée ? » ouvre la page https://www.pedtanca.fr/signaler/ dans le navigateur (un nouvel onglet
+sur la version web), déjà rempli de ce qui aide à comprendre : `?version=…&appareil=…&concours=…`.
 
-## Le formulaire
+| Case | Exemple |
+| --- | --- |
+| Version | `3.7.0` |
+| Appareil | `Ordinateur Windows, application, écran 1440 × 900` |
+| Concours ouvert | `Doublette, En 4 parties, 12 équipes, Tour numéro 2` |
 
-Titre : **Un problème ? Une idée ? Dites-le-nous**
+Ces cases sont visibles et peuvent être effacées : rien ne part avant que la personne envoie le formulaire. Aucun nom de
+concours, de club, d'équipe ou de joueur n'y figure.
 
-Description :
+- L'adresse et le nom des appareils sont dans `src/shared/bugReport.ts`.
+- La page est dans le dépôt du site (`src/pages/signaler.astro`). Elle envoie les messages à l'API PedTanca.
 
-> Un problème avec PedTanca, ou une idée pour l'améliorer ? Expliquez-le avec vos mots : chaque détail compte.
-> Inutile d'indiquer des noms de joueurs ou des informations personnelles.
-
-Trois sections, les questions avec leur intitulé exact (apostrophes droites `'` comprises) :
-
-**Section 1**
-
-| Question | Type | Obligatoire |
-| --- | --- | --- |
-| `Votre message concerne` | Choix multiple : `Un problème` / `Une idée ou une suggestion` | Oui |
-| `Version de PedTanca` | Réponse courte | Non (remplie par l'application) |
-| `Appareil` | Choix multiple (4 choix, voir plus bas) | Non (coché par l'application) |
-
-Sur la question `Votre message concerne` : **⋮** → **Accéder à la section en fonction de la réponse** :
-`Un problème` → section 2, `Une idée ou une suggestion` → section 3.
-
-**Section 2 — Le problème** (après la section : *Envoyer le formulaire*)
-
-| Question | Type | Obligatoire |
-| --- | --- | --- |
-| `Que s'est-il passé ?` | Paragraphe | Oui |
-| `Qu'attendiez-vous ?` | Paragraphe | Non |
-| `Comment refaire le problème ?` | Paragraphe | Non |
-
-**Section 3 — Votre idée**
-
-| Question | Type | Obligatoire |
-| --- | --- | --- |
-| `Votre idée` | Paragraphe | Oui |
-| `En quoi vous aiderait-elle ?` | Paragraphe | Non |
-
-Paramètres → Réponses : **ne pas collecter les adresses e-mail**, ne pas limiter à une réponse
-(sinon Google impose la connexion).
-
-## Branchement dans l'application
-
-`src/shared/bugReport.ts` contient l'adresse du formulaire et les numéros de ses champs :
-`entry.1500313409` (Version de PedTanca, réponse courte) et `entry.1783423165` (Appareil, choix multiple :
-« Navigateur web (Google Chrome, Firefox, Edge, ...) », « Application de bureau (Windows) », « (MacOS) », « (Linux) »).
-Si une question est recréée ou un choix renommé dans le formulaire, mettre ce fichier à jour.
+Jusqu'à la version 3.6, ce bouton ouvrait un formulaire Google. Les anciennes versions installées l'utilisent encore, et le
+site le propose si l'API ne répond pas : ne pas le supprimer.

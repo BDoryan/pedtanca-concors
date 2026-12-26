@@ -74,14 +74,19 @@ test('compte facultatif : copie en ligne, second appareil, coupure, double versi
 
     const sidebar = a.locator('.sidebar')
     await sidebar.getByRole('button', { name: 'Se connecter' }).click()
-    await expect(account(a)).toContainText('Facultatif')
+    await expect(account(a)).toContainText('Gratuit et facultatif')
     await shot(a, '1-connexion')
     await signIn(a, 'mauvais-mot-de-passe')
     await expect(account(a).getByRole('alert')).toHaveText("L'adresse ou le mot de passe ne correspond pas.")
     await signIn(a)
     await expect(account(a)).toContainText('club@exemple.fr')
     await expect(account(a).getByRole('status')).toContainText('Vos concours sont enregistrés en ligne.')
-    await expect(sidebar.getByRole('button', { name: 'Enregistré en ligne' })).toBeVisible()
+    // Connecté : le menu dit avec quel compte, et ne propose plus de se connecter.
+    const me = sidebar.getByRole('button', { name: 'Connecté en tant que Camille Robert. Enregistré en ligne' })
+    await expect(me).toContainText('Camille Robert')
+    await expect(a.getByRole('button', { name: 'Se connecter' })).toHaveCount(0)
+    await me.click()
+    await expect(a.getByRole('heading', { name: 'Paramètres' })).toBeFocused()
     await shot(a, '2-connecte')
     expect(api.stored()).toHaveLength(1)
     // Ni le mot de passe ni la connexion ne restent dans la page.

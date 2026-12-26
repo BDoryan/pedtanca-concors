@@ -527,7 +527,7 @@ h3 {
   background: rgba(255, 255, 255, 0.12);
   color: var(--blanc);
 }
-.sidebar :is(.sidebar-link, .sidebar-restore, .sidebar-toggle):focus-visible {
+.sidebar :is(.sidebar-link, .sidebar-account, .sidebar-restore, .sidebar-toggle):focus-visible {
   outline: 2px solid var(--blanc);
   outline-offset: 2px;
 }
@@ -562,6 +562,48 @@ h3 {
   flex: none;
   gap: 0;
   margin-top: auto;
+}
+/* Personne connectée : dernière ligne du menu, avec l'état de l'enregistrement en ligne. */
+.sidebar-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 14px 10px 10px;
+  border: none;
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--blanc);
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar-account:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.sidebar-account .account-initial {
+  width: 36px;
+  height: 36px;
+  background: var(--blanc);
+  color: var(--graphite);
+  font-size: 16px;
+}
+.sidebar-account-copy {
+  flex: 1;
+  min-width: 0;
+}
+.sidebar-account-copy > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-account-copy > span {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+}
+.sidebar-account-copy > strong {
+  font-size: 15px;
 }
 /* « Créer un concours » : le bouton blanc des maquettes, seul bouton plein de la barre. */
 .sidebar .sidebar-actions .btn {
@@ -681,6 +723,15 @@ h3 {
     min-height: 48px;
     justify-content: center;
     padding: 0;
+  }
+  .sidebar-collapsed .sidebar-account {
+    width: 48px;
+    height: 48px;
+    margin-top: 0;
+    padding: 6px;
+  }
+  .sidebar-collapsed .sidebar-account > :not(.account-initial) {
+    display: none;
   }
   .sidebar-collapsed .sidebar-label {
     position: absolute;
@@ -833,6 +884,25 @@ h3 {
   display: block;
   font-size: 17px;
   color: var(--secondary);
+}
+.first-run-account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--perle);
+}
+.first-run-account strong {
+  display: block;
+  font-size: 17px;
+}
+.first-run-account .first-run-icon {
+  background: var(--blanc);
+}
+.first-run-account .btn {
+  flex: none;
+  margin-left: auto;
 }
 .first-run-icon {
   flex: 0 0 auto;
@@ -1071,42 +1141,99 @@ h3 {
   font-size: clamp(28px, 4vw, 38px);
 }
 .settings-card {
-  max-width: 680px;
-  padding: clamp(16px, 3vw, 28px);
+  max-width: 820px;
+  padding: clamp(18px, 3vw, 28px);
 }
 .settings-card + .settings-card {
   margin-top: 16px;
 }
-.settings-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
-}
 .settings-card h2 {
-  margin: 0 0 16px;
+  margin: 0 0 12px;
   font-size: 22px;
 }
-.settings-card .form-switch {
-  min-height: 44px;
-  white-space: normal;
-}
 .settings-card p {
-  margin: 8px 0 0;
+  margin: 12px 0 0;
   color: var(--texte-discret);
   line-height: 1.5;
   font-size: 15px;
 }
-/* Compte facultatif : connexion et état de la copie en ligne. */
+/* Une ligne par réglage : ce que c'est à gauche, ce qu'on peut faire à droite. */
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  min-height: 72px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-color);
+}
+.settings-row:last-child {
+  padding-bottom: 0;
+}
+.settings-row-copy {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.settings-row-copy > strong {
+  display: block;
+  font-size: 17px;
+}
+.settings-row-copy > span {
+  display: block;
+  margin-top: 2px;
+  color: var(--texte-discret);
+  font-size: 15px;
+  line-height: 1.45;
+}
+label.settings-row {
+  cursor: pointer;
+}
+.settings-card details {
+  margin-top: 4px;
+}
+.settings-card summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+/* Compte facultatif : à quoi il sert à gauche, la connexion à droite. */
+.account-signed-out {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 24px 48px;
+}
+.account-signed-out p:first-child {
+  margin-top: 0;
+}
+.account-signed-out .btn.outline-secondary {
+  margin-top: 16px;
+}
+.account-benefits {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.account-benefits li {
+  display: flex;
+  gap: 10px;
+  line-height: 1.4;
+}
+.account-benefits svg {
+  flex: none;
+  margin-top: 3px;
+}
 .account-form {
   display: grid;
+  align-content: start;
   gap: 14px;
   max-width: 420px;
-  margin-top: 20px;
 }
-.account-form .settings-actions {
-  margin-top: 0;
-  align-items: center;
+.settings-row + .account-form {
+  padding: 4px 0 20px;
 }
 .settings-card .account-error {
   margin: 0;
@@ -1116,7 +1243,12 @@ h3 {
 .account-error:empty {
   display: none;
 }
+.settings-card .account-suggested {
+  color: var(--body-color);
+  overflow-wrap: anywhere;
+}
 .account-link {
+  justify-self: center;
   min-height: 44px;
   padding: 0 4px;
   border: none;
@@ -1127,31 +1259,24 @@ h3 {
   text-underline-offset: 3px;
   cursor: pointer;
 }
-.settings-card .account-who {
-  margin-top: 16px;
-  color: var(--body-color);
-  overflow-wrap: anywhere;
-}
-.settings-card .account-state {
-  display: flex;
+.account-state {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  color: var(--body-color);
-  font-weight: 700;
+  gap: 8px;
 }
 .account-state.attention svg {
   color: var(--danger);
 }
-.account-state svg {
+.account-initial {
   flex: none;
-}
-
-.settings-card details {
-  margin-top: 16px;
-}
-.settings-card summary {
-  width: fit-content;
-  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--graphite);
+  color: var(--blanc);
+  font-size: 19px;
   font-weight: 700;
 }
 
@@ -4187,6 +4312,15 @@ button.score-side {
   .first-run-points {
     grid-template-columns: 1fr;
     gap: 16px;
+  }
+  .first-run-account {
+    flex-wrap: wrap;
+  }
+  .first-run-account > :nth-child(2) {
+    flex: 1;
+  }
+  .first-run-account .btn {
+    width: 100%;
   }
   .first-run-actions {
     flex-direction: column-reverse;

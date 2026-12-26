@@ -152,10 +152,13 @@ export function createWebApi(): PetanqueApi {
     installUpdate: async () => updater.install(),
     onUpdateChanged: (listener) => updater.subscribe(listener),
     openLink: async (target) => {
-      window.open(LINKS[target], '_blank', 'noopener')
+      // Un lien « mailto: » ouvre la messagerie : dans un nouvel onglet, il laisserait une page vide.
+      if (LINKS[target].startsWith('mailto:')) window.location.href = LINKS[target]
+      else window.open(LINKS[target], '_blank', 'noopener')
     },
-    reportBug: async () => {
-      window.open(bugReportUrl({ version: __APP_VERSION__, device: 'web' }), '_blank', 'noopener')
+    reportBug: async (context) => {
+      const url = bugReportUrl({ ...context, version: __APP_VERSION__, device: 'web', agent: navigator.userAgent })
+      window.open(url, '_blank', 'noopener')
     },
     getCloudStatus: async () => cloud.status,
     onCloudChanged: subscribeCloud,

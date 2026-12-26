@@ -80,8 +80,14 @@ interface CloudLink {
   deleted?: boolean
 }
 
+interface CloudUser {
+  id: string
+  email: string
+  name?: string
+}
+
 export interface CloudMemory {
-  account: { id: string; email: string } | null
+  account: CloudUser | null
   links: Record<string, CloudLink>
 }
 
@@ -175,9 +181,10 @@ const SIGN_IN_ERRORS: Record<string, string> = {
 const failure = (key: string): Result<null> => ({ ok: false, error: { key, params: {} } })
 const DONE: Result<null> = { ok: true, value: null }
 
-function userOf(response: CloudResponse): { id: string; email: string } | null {
-  const user = (response.data as { user?: { id?: unknown; email?: unknown } } | null)?.user
-  return typeof user?.id === 'string' && typeof user.email === 'string' ? { id: user.id, email: user.email } : null
+function userOf(response: CloudResponse): CloudUser | null {
+  const user = (response.data as { user?: { id?: unknown; email?: unknown; name?: unknown } } | null)?.user
+  if (typeof user?.id !== 'string' || typeof user.email !== 'string') return null
+  return { id: user.id, email: user.email, name: typeof user.name === 'string' ? user.name.trim() : '' }
 }
 
 export class Cloud {
@@ -195,6 +202,7 @@ export class Cloud {
     const { account } = this.memory()
     return {
       email: account?.email ?? null,
+      name: account?.name ?? '',
       state: account ? this.state : 'off',
       suggested: account ? null : this.suggested,
       elsewhere: account ? this.elsewhere : 0,
@@ -312,7 +320,14 @@ export class Cloud {
       const { request, contests } = this.options
       // Lue en premier : c'est elle qui prolonge la connexion. Elle dit aussi si quelqu'un d'autre s'est connecté.
       const session = await this.call(() => request('GET', '/auth/get-session'))
-      if (userOf(session)?.id !== account.id) return 'signin'
+      const user = userOf(session)
+      if (user?.id !== account.id) return 'signin'
+      // Nom ou adresse changés sur le site.
+      if (user.name !== account.name || user.email !== account.email) {
+        this.update((memory) => {
+          if (memory.account?.id === user.id) memory.account = user
+        })
+      }
 
       const list = await this.call(() => request('GET', '/compte/concours'))
       const remotes = new Map((list.data as { concours: RemoteEntry[] }).concours.map((entry) => [entry.id, entry]))
@@ -461,9 +476,9 @@ export class Cloud {
     if (this.memory().links[id]) this.update(({ links }) => delete links[id])
   }
 
-  private connect(account: { id: string; email: string }): void {
+  private connect(account: CloudUser): void {
     this.update((memory) => {
-      memory.account = { id: account.id, email: account.email }
+      memory.account = account
     })
     this.suggested = null
     void this.sync()

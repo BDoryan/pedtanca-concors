@@ -13,6 +13,29 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.7.0] — 27 décembre 2026
+
+### Ajouté
+
+- À l'accueil, un rappel de temps en temps : « Saviez-vous que vos concours peuvent vous suivre ? » présente le compte, et
+  « Concors vous plaît ? » propose d'en parler autour de vous, par Facebook, WhatsApp, e-mail ou en copiant le lien.
+  « Pas maintenant » suffit pour fermer. Ces rappels ne s'affichent jamais pendant un concours, ni plus d'une fois par semaine,
+  et trois fois au plus chacun.
+- À la première ouverture, Concors propose de se connecter. Ce n'est jamais obligatoire.
+- Paramètres : un bouton « Partager » pour faire connaître Concors quand vous voulez.
+
+### Modifié
+
+- Paramètres réorganisés : « Mon compte », « Confidentialité », puis « À propos de Concors ». Chaque réglage tient sur une ligne,
+  avec son bouton à droite.
+- « Un problème ? Une idée ? » ouvre maintenant le formulaire du site PedTanca, dans un nouvel onglet. La version, l'appareil et
+  le type de concours y sont déjà remplis, sans aucun nom : vous pouvez les effacer avant d'envoyer.
+- En bas du menu, « Se connecter » laisse la place à « Connecté en tant que… », avec l'état de l'enregistrement en ligne.
+
+### Corrigé
+
+- Statistiques : quand vous les refusez, le dernier morceau d'enregistrement encore en attente n'est plus envoyé.
+
 ## [3.6.0] — 27 décembre 2026
 
 ### Ajouté

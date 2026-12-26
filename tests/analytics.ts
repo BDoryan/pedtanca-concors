@@ -186,13 +186,15 @@ export async function checkAnalytics(page: Page, platform: 'web' | 'desktop', hi
   await toggle.uncheck()
   await expect(banner).toHaveCount(0)
   expect(await deviceId()).toBeNull()
-  // Refus : l'enregistrement s'arrête (seul ce qui était déjà en attente peut encore partir).
+  // Refus : l'enregistrement s'arrête. Ce qui était déjà en attente peut encore partir, mais rien de ce qui suit.
+  const refusedAt = await page.evaluate(() => Date.now())
   await page.waitForTimeout(3_000)
-  const recorded = recordings().length
   await page.mouse.move(300, 300)
   await page.mouse.click(10, 10)
   await page.waitForTimeout(4_000)
-  expect(recordings()).toHaveLength(recorded)
+  const captured = recordings().flatMap((recording) => recording.properties.$snapshot_data as { timestamp: number }[])
+  expect(captured.length).toBeGreaterThan(0)
+  expect(Math.max(...captured.map(({ timestamp }) => timestamp))).toBeLessThanOrEqual(refusedAt)
   await page.reload()
   await page.getByRole('button', { name: 'Paramètres' }).click()
   await expect(toggle).toBeVisible()
