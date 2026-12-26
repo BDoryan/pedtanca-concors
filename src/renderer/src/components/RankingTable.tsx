@@ -1,4 +1,4 @@
-import { pointsDifference, teamRanking, type ContestState } from '@engine/index'
+import { hasWithdrawn, pointsDifference, teamRanking, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { formatDifference } from '../lib/format'
 import { Num } from './ui'
@@ -29,6 +29,7 @@ export function RankingTable({ state, big = false }: { state: ContestState; big?
               <td className="name">
                 <span className="team-name">{t('team', { id: rank.team.id })}</span>
                 <span className="team-players"> — {rank.team.players.join(', ')}</span>
+                {hasWithdrawn(rank.team) && <span className="badge neutral">{t('team_withdrawn')}</span>}
               </td>
               <td>{rank.stats.wins}</td>
               <td>{rank.stats.losses}</td>

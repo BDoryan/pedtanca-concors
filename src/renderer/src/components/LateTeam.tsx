@@ -1,0 +1,97 @@
+import { useState } from 'react'
+import { faUserClock } from '@fortawesome/free-solid-svg-icons'
+import { FORMATION_SIZE, lateTeamOpponent, replay, type ContestState } from '@engine/index'
+import { t } from '@shared/i18n'
+import { upsertContest } from '../lib/contests'
+import { DialogFrame, useDialogs } from '../lib/dialogs'
+import { Icon } from './ui'
+
+interface LateTeamDialogProps {
+  state: ContestState
+  /** Ferme le formulaire si l'équipe est inscrite ; sinon il reste ouvert pour être corrigé. */
+  onSubmit: (players: string[], playNow: boolean) => Promise<void>
+  close: () => void
+}
+
+/** Équipe arrivée après le démarrage : ses joueurs, puis quand elle commence si une équipe est exemptée. */
+function LateTeamDialog({ state, onSubmit, close }: LateTeamDialogProps) {
+  const size = FORMATION_SIZE[state.configuration.formation]
+  const opponent = lateTeamOpponent(state)
+  const [players, setPlayers] = useState<string[]>(() => Array.from({ length: size }, () => ''))
+  return (
+    <DialogFrame
+      type="primary"
+      icon={faUserClock}
+      title={t('late_team_title')}
+      messages={[opponent === null ? t('late_team_message') : t('late_team_message_opponent', { id: opponent })]}
+      buttons={[
+        { label: t('cancel'), style: 'flat' },
+        ...(opponent === null
+          ? [{ label: t('contest_add_team'), style: 'success' as const }]
+          : [
+              { label: t('late_team_next_round'), style: 'flat' as const },
+              { label: t('late_team_play_now'), style: 'success' as const }
+            ])
+      ]}
+      onDismiss={close}
+      onButton={(index) => {
+        if (index === 0) close()
+        else void onSubmit(players, index === 2)
+      }}
+    >
+      <div className="late-team-fields">
+        {players.map((name, index) => (
+          <div key={index} className="field">
+            <label className="form-label" htmlFor={`late-player-${index}`}>
+              {t('player_number', { number: index + 1 })}
+            </label>
+            <input
+              id={`late-player-${index}`}
+              className="form-control lg"
+              maxLength={100}
+              autoComplete="off"
+              value={name}
+              onChange={(event) =>
+                setPlayers((current) => current.map((value, i) => (i === index ? event.target.value : value)))
+              }
+            />
+          </div>
+        ))}
+      </div>
+    </DialogFrame>
+  )
+}
+
+/** Bouton « Équipe en retard », sous la recherche, tant que le concours est en cours. */
+export function LateTeamButton({ state }: { state: ContestState }) {
+  const dialogs = useDialogs()
+  const open = () =>
+    dialogs.open((close) => (
+      <LateTeamDialog
+        state={state}
+        close={close}
+        onSubmit={async (players, playNow) => {
+          const entered = players.map((name) => name.trim()).filter((name) => name.length > 0)
+          if (entered.length === 0) {
+            void dialogs.message('danger', t('contest_add_team_error'), [t('complete_form')])
+            return
+          }
+          const result = await window.pm.dispatch(state.id, { type: 'addLateTeam', players: entered, playNow })
+          const file = dialogs.check(result, t('contest_add_team_error'))
+          if (!file) return
+          close()
+          upsertContest(file)
+          const id = replay(file).teams.at(-1)?.id ?? state.nextTeamId
+          void dialogs.message('success', t('contest_add_team_success_title'), [
+            t('contest_add_team_success_message', { players: entered.join(', '), id })
+          ])
+        }}
+      />
+    ))
+  return (
+    <button type="button" className="btn outline-secondary block" onClick={open}>
+      <Icon icon={faUserClock} />
+      {t('late_team_button')}
+    </button>
+  )
+}

@@ -136,6 +136,22 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await sendUpdate({ state: 'disabled', current: '2.0.0' })
     await shot(page, '01-accueil')
 
+    // Barre latérale : réduite à ses icônes, elle laisse la place au contenu et garde ses boutons.
+    const sidebar = page.locator('.sidebar')
+    const contentLeft = async () => (await page.locator('.dashboard-content').boundingBox())!.x
+    expect(await contentLeft()).toBe(300)
+    await sidebar.getByRole('button', { name: 'Fermer le menu' }).click()
+    await expect.poll(contentLeft).toBe(76)
+    await expect(sidebar.getByRole('button', { name: 'Tableau de bord' })).toBeVisible()
+    await expect(updatePanel).toBeHidden()
+    await shot(page, '01b-menu-ferme')
+    // Le choix est retenu à la prochaine ouverture.
+    await page.reload()
+    await expect.poll(contentLeft).toBe(76)
+    await sidebar.getByRole('button', { name: 'Ouvrir le menu' }).click()
+    await expect.poll(contentLeft).toBe(300)
+    await expect(updatePanel).toBeVisible()
+
     // Assistant : une question par écran ; déroulement et composition, sans autre choix possible, ne sont pas demandés.
     await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
     await expect(page.getByRole('heading', { name: 'Comment s’appelle votre concours ?' })).toBeVisible()
@@ -249,11 +265,19 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await shot(page, '06-saisie-score')
     await page.getByRole('dialog').getByRole('button', { name: '7', exact: true }).click()
     await expect(board.locator('.party-card').first().locator('.party-team.winner')).toHaveCount(1)
-    // Partie terminée : les points dans leur case, la durée en haut, plus de « contre ».
+    // Partie terminée : les points dans leur case, la durée en haut, et toujours « contre » entre les équipes.
     const finishedCard = board.locator('.party-card').first()
     await expect(finishedCard.locator('.party-points')).toHaveText(['13 points', '7 points'])
     await expect(finishedCard.locator('.party-time')).toHaveAttribute('aria-label', "Durée de la partie : moins d'1 min")
-    await expect(finishedCard.locator('.party-versus')).toHaveCount(0)
+    await expect(finishedCard.locator('.party-versus')).toHaveText('contre')
+    // Un clic sur le résultat ouvre la correction, comme pour la saisie.
+    await finishedCard.locator('.party-team.loser').click()
+    await expect(page.getByRole('dialog', { name: 'Corriger le résultat' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    // La gagnante ressort en doré, la perdante reste gris perle.
+    await expect(finishedCard.locator('.party-team.winner')).toHaveCSS('background-color', 'rgb(253, 240, 196)')
+    await expect(finishedCard.locator('.party-team.loser')).toHaveCSS('background-color', 'rgb(233, 236, 236)')
     await expect(finishedCard.locator('.party-time')).not.toHaveClass(/running/)
     await expect(board.locator('.party-card').nth(1).locator('.party-time')).toHaveClass(/running/)
 
@@ -284,6 +308,20 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
       .locator('.party-card, .bye-card')
       .evaluateAll((cards) => cards.map((card) => Math.round(card.getBoundingClientRect().top)))
     expect(new Set(tops).size).toBe(1)
+    // Toutes les équipes d'un tour ont la même hauteur, partie en cours, terminée ou équipe exemptée,
+    // même quand les noms d'une seule équipe passent à la ligne.
+    for (const row of await board.locator('.round-row').all()) {
+      const longest = row.locator('.party-team-players').first()
+      const names = await longest.innerText()
+      await longest.evaluate((element) => (element.textContent = 'Jean-Christophe DESCHAMPS-LEFEBVRE, Marie-Antoinette DE LA FONTAINE'))
+      const heights = await row
+        .locator('.party-team')
+        .evaluateAll((teams) => teams.map((team) => Math.round(team.getBoundingClientRect().height)))
+      expect(heights).toHaveLength(5)
+      expect(heights[0]).toBeGreaterThan(70)
+      expect(new Set(heights).size).toBe(1)
+      await longest.evaluate((element, text) => (element.textContent = text), names)
+    }
 
     // Ctrl + molette zoome, puis cliquer-glisser déplace la surface en X et en Y sans valider de partie.
     const viewport = board.locator('.board-viewport')
@@ -308,6 +346,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect.poll(() => viewport.evaluate((element) => element.scrollLeft + element.scrollTop)).toBe(0)
 
     // Page des équipes pendant le concours : parties en cours, puis la partie d'une équipe choisie.
+    const firstWinner = await board.locator('.round-row').first().locator('.party-team.winner .party-team-name').first().innerText()
     const viewSwitch = page.getByRole('group', { name: 'Affichage' })
     await expect(viewSwitch.getByRole('button', { name: 'Tableau', exact: true })).toHaveAttribute('aria-pressed', 'true')
     await viewSwitch.getByRole('button', { name: 'Équipes', exact: true }).click()
@@ -335,6 +374,69 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(page.getByRole('heading', { name: `Partie de l'équipe n°${playingId}` })).toBeVisible()
     await expect(mainPanel.locator('.party-row')).toHaveCount(1)
     await page.getByRole('button', { name: 'Toutes les parties' }).click()
+    await expect(mainPanel.locator('.party-row')).toHaveCount(2)
+
+    // Correction : la partie du tour 1 se retrouve par son équipe, et le résultat se change sans rien annuler.
+    await page.locator('.team-row').filter({ hasText: firstWinner }).click()
+    const old = mainPanel.locator('.party-row.finished').first()
+    await expect(old).toContainText('Tour 1 · Partie')
+    await old.getByRole('button', { name: /^Corriger la partie \d+ du tour 1$/ }).click()
+    const correction = page.getByRole('dialog', { name: 'Corriger le résultat' })
+    await expect(correction.locator('.score-button.current')).toHaveCount(1)
+    const loserBefore = await correction.locator('.score-side.loser .score-side-name').innerText()
+    // Un clic sur l'autre équipe la désigne gagnante ; les équipes restent à leur place.
+    await expect(correction).toContainText('Qui a gagné ?')
+    const places = await correction.locator('.score-side-name').allInnerTexts()
+    await correction.locator('.score-side.loser').click()
+    await expect(correction.locator('.score-side.winner .score-side-name')).toHaveText(loserBefore)
+    await expect(correction.locator('.score-side.loser .score-side-points')).toHaveText('?')
+    expect(await correction.locator('.score-side-name').allInnerTexts()).toEqual(places)
+    await shot(page, '07d-correction')
+    await correction.getByRole('button', { name: '4', exact: true }).click()
+    await expect(old.locator('.party-team.winner .party-team-name')).toHaveText(loserBefore)
+    await expect(old.locator('.party-team.loser .party-points')).toHaveText('4 points')
+    await shot(page, '07e-equipe-choisie')
+    await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
+    await expect(old.locator('.party-team.winner .party-team-name')).not.toHaveText(loserBefore)
+
+    // Équipe en retard : un nom déjà pris garde le formulaire ouvert, puis elle joue contre l'équipe exemptée.
+    await page.getByRole('button', { name: 'Équipe en retard' }).click()
+    const late = page.getByRole('dialog', { name: 'Inscrire une équipe en retard' })
+    await expect(late).toContainText('est exemptée')
+    await late.getByLabel('Joueur n°1').fill('Alice Martin')
+    await late.getByRole('button', { name: 'Jouer tout de suite' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: "D'accord" }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(1)
+    await expect(late).toBeVisible()
+    await late.getByLabel('Joueur n°1').fill('Zoé Retard')
+    await late.getByLabel('Joueur n°2').fill('Yves Retard')
+    await shot(page, '07f-equipe-en-retard')
+    await late.getByRole('button', { name: 'Jouer tout de suite' }).click()
+    await expect(page.getByRole('dialog')).toContainText("le numéro de l'équipe est 6")
+    await okay(page)
+    await page.getByRole('button', { name: 'Toutes les parties' }).click()
+    await expect(mainPanel.locator('.party-row')).toHaveCount(3)
+    await expect(mainPanel.locator('.party-row').last()).toContainText('Zoé Retard')
+
+    // Abandon : l'adversaire gagne la partie en cours 13 à 6, l'équipe est signalée.
+    await page.locator('.team-row').filter({ hasText: 'Zoé Retard' }).click()
+    await page.getByRole('button', { name: "Abandon de l'équipe" }).click()
+    const withdraw = page.getByRole('dialog', { name: "L'équipe n°6 abandonne ?" })
+    await expect(withdraw).toContainText('gagne la partie en cours 13 à 6')
+    await shot(page, '07g-abandon')
+    await withdraw.getByRole('button', { name: 'Oui' }).click()
+    await expect(page.locator('.team-row.withdrawn')).toContainText('Abandon')
+    await expect(page.getByRole('button', { name: "Abandon de l'équipe" })).toHaveCount(0)
+    await expect(mainPanel.locator('.party-row.finished .party-points')).toHaveText(['13 points', '6 points'])
+    await shot(page, '07h-equipe-abandon')
+    await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Tableau', exact: true }).click()
+    await shot(page, '07i-tableau-corriger')
+    await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Équipes', exact: true }).click()
+    // Retour à la situation d'avant : l'abandon puis l'inscription sont annulés.
+    await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
+    await expect(page.locator('.team-row.withdrawn')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
+    await expect(page.locator('.team-row')).toHaveCount(5)
     await expect(mainPanel.locator('.party-row')).toHaveCount(2)
 
     // Écran public des parties lancées.

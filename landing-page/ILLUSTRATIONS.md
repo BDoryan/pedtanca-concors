@@ -2,9 +2,7 @@
 
 Le site reprend la charte du logiciel. Les logos officiels (kit PEDTANCA) sont dans `src/renderer/src/assets/brand/`, les icônes de Font Awesome et les captures de `docs/captures/` ou `docs/wiki/images/`.
 
-Les illustrations éditoriales ont été créées avec ImageGen. Les scènes des trois planches sont enregistrées individuellement en WebP dans [src/assets/aplats/](src/assets/aplats/), de gauche à droite puis de haut en bas.
-
-> Les illustrations actuelles datent de l’ancienne charte (bordeaux, brun et or) : elles sont à refaire avec les consignes ci-dessous.
+Les illustrations éditoriales ont été régénérées avec ImageGen dans la palette graphite et menthe. Les scènes des trois planches sont enregistrées individuellement en WebP dans [src/assets/aplats/](src/assets/aplats/), de gauche à droite puis de haut en bas.
 
 ## Consignes de génération
 
@@ -27,6 +25,6 @@ Illustrations éditoriales de pétanque en aplats 2D et sans texture. Palette du
 ### Résultats et prise en main
 
 - `essai.webp` — un organisateur prépare son concours.
-- `classement.webp` — une coupe dorée et deux boules.
+- `classement.webp` — une coupe argentée et deux boules.
 - `ecran-public.webp` — les joueurs consultent les rencontres sous un auvent.
 - `boules.webp` — quelques boules et un cochonnet.
