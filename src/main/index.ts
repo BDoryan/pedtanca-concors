@@ -42,8 +42,8 @@ const configurationSchema = z.object({
   formation: z.enum(FORMATIONS),
   consolation: z.boolean().optional()
 })
-const printKind = z.enum(['confrontations', 'ranking-teams', 'ranking-players'])
-const publicKind = z.enum(['parties', 'ranking'])
+const printKind = z.enum(['confrontations', 'confrontations-players', 'ranking-teams', 'ranking-players'])
+const publicKind = z.enum(['parties', 'parties-players', 'ranking', 'ranking-players'])
 const linkTarget = z.enum(['repository', 'pedtanca'])
 
 // ---------------------------------------------------------------------------

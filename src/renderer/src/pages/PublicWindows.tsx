@@ -4,6 +4,7 @@ import { t } from '@shared/i18n'
 import { Num } from '../components/ui'
 import { RankingTable } from '../components/RankingTable'
 import { useContest } from '../lib/contests'
+import { playerParties, type Group, type PlayerParty } from '../lib/groups'
 import { partyPlace, playersOf, teamLabel, teamNumber, turnLabel } from '../lib/format'
 
 const SCROLL_SPEED = 40 // pixels par seconde
@@ -93,8 +94,31 @@ function Confrontation({ state, party }: { state: ContestState; party: Party }) 
   )
 }
 
-/** Écran public des parties lancées (ContestPartiesWindow), lisible de loin. */
-export function PublicPartiesWindow({ contestId }: { contestId: string }) {
+/** Un joueur et sa partie : son nom en grand, où il joue, avec qui et contre qui. */
+function PlayerLine({ state, line }: { state: ContestState; line: PlayerParty }) {
+  const { party } = line
+  const terrain = party.terrain !== null ? t('terrain', { number: party.terrain }) : isWaitingForTerrain(party) ? t('terrain_waiting') : ''
+  return (
+    <li className="player-line">
+      <div className="player-line-head">
+        <span className="player-line-name">{line.player}</span>
+        <span className="player-line-place">
+          {[terrain, t('party_number', { number: line.number })].filter(Boolean).join(' · ')}
+        </span>
+      </div>
+      <p>
+        {teamLabel(state, line.team)}
+        {line.partners.length > 0 && `, ${t('scrum_with', { players: line.partners.join(', ') })}`}
+      </p>
+      <p>
+        {t('versus')} {teamLabel(state, line.opponent)} : {playersOf(state, line.opponent)}
+      </p>
+    </li>
+  )
+}
+
+/** Écran public des parties lancées (ContestPartiesWindow), lisible de loin, par équipe ou par joueur. */
+export function PublicPartiesWindow({ contestId, group }: { contestId: string; group: Group }) {
   const { state } = useContest(contestId)
   const ref = useRef<HTMLDivElement>(null)
   useAutoScroll(ref)
@@ -105,6 +129,12 @@ export function PublicPartiesWindow({ contestId }: { contestId: string }) {
       <div className="scroll-area" ref={ref}>
         {parties.length === 0 ? (
           <div className="empty">{state?.status === 'START' ? t('public_waiting_draw') : t('no_parties_in_progress')}</div>
+        ) : state && group === 'players' ? (
+          <ul className="player-lines">
+            {playerParties(state).map((line) => (
+              <PlayerLine key={line.player} state={state} line={line} />
+            ))}
+          </ul>
         ) : (
           <div className="confrontations">
             {state &&
@@ -117,17 +147,17 @@ export function PublicPartiesWindow({ contestId }: { contestId: string }) {
 }
 
 /** Écran public du classement (ContestRankingWindow). */
-export function PublicRankingWindow({ contestId }: { contestId: string }) {
+export function PublicRankingWindow({ contestId, group }: { contestId: string; group: Group }) {
   const { state } = useContest(contestId)
   const ref = useRef<HTMLDivElement>(null)
   useAutoScroll(ref)
   return (
     <div className="public-window">
-      <PublicHeader state={state} subtitle={t('public_ranking_title')} />
+      <PublicHeader state={state} subtitle={t(group === 'teams' ? 'print_ranking_per_teams' : 'print_ranking_per_players')} />
       <div className="scroll-area" ref={ref}>
         {state && (
           <div className="ranking-card card">
-            <RankingTable state={state} big />
+            <RankingTable state={state} group={group} big />
           </div>
         )}
       </div>

@@ -1,38 +1,43 @@
 import { faTrashCan } from '@fortawesome/free-solid-svg-icons'
-import { entersPlayers, hasWithdrawn, isEditable, type ContestState, type Team } from '@engine/index'
+import { entersPlayers, hasWithdrawn, isEditable, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { entryLabel } from '../lib/format'
+import type { Participant } from '../lib/groups'
 import { Icon, Num } from './ui'
 
 interface TeamCardProps {
   state: ContestState
-  team: Team
+  participant: Participant
   selected?: boolean
   onSelect?: () => void
 }
 
-/** Une ligne de la liste des équipes : numéro, joueurs, et la corbeille tant que les inscriptions sont ouvertes. */
-export function TeamCard({ state, team, selected = false, onSelect }: TeamCardProps) {
+/**
+ * Une ligne de la liste des participants : une équipe et ses joueurs, ou un joueur et son équipe.
+ * La corbeille retire un inscrit, tant que les inscriptions sont ouvertes : jamais un seul joueur d'une équipe formée.
+ */
+export function TeamCard({ state, participant, selected = false, onSelect }: TeamCardProps) {
   const dialogs = useDialogs()
-  const editable = isEditable(state.status)
-  // Mêlée : la ligne peut être un joueur, avec son numéro d'inscription.
+  const { entry, number, name: title, detail } = participant
+  // Mêlée : on inscrit des joueurs seuls.
   const single = entersPlayers(state)
-  const title = entryLabel(state, team)
+  const removable = isEditable(state.status) && entry !== null && (single || !entry.players.includes(title))
+  const withdrawn = entry !== null && hasWithdrawn(entry)
 
   const remove = async () => {
+    if (!entry) return
     const confirmed = await dialogs.confirm('danger', t('delete_are_you_sure_title'), [
       single ? t('scrum_delete_player', { name: title }) : t('team_delete_are_you_sure_message')
     ])
     if (!confirmed) return
-    const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'removeTeam', teamId: team.id }))
+    const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'removeTeam', teamId: entry.id }))
     if (file) upsertContest(file)
   }
 
   return (
     <div
-      className={`team-row${hasWithdrawn(team) ? ' withdrawn' : ''}${onSelect ? ' selectable' : ''}${selected ? ' selected' : ''}`}
+      className={`team-row${withdrawn ? ' withdrawn' : ''}${onSelect ? ' selectable' : ''}${selected ? ' selected' : ''}`}
       role={onSelect ? 'button' : undefined}
       tabIndex={onSelect ? 0 : undefined}
       aria-pressed={onSelect ? selected : undefined}
@@ -44,15 +49,15 @@ export function TeamCard({ state, team, selected = false, onSelect }: TeamCardPr
         }
       }}
     >
-      <Num value={team.id} size={36} />
+      <Num value={number} size={36} />
       <div className="team-row-body">
         <div className="name">
           {title}
-          {hasWithdrawn(team) && <span className="badge neutral">{t('team_withdrawn')}</span>}
+          {withdrawn && <span className="badge neutral">{t('team_withdrawn')}</span>}
         </div>
-        {!single && <div className="players">{team.players.join(', ')}</div>}
+        {detail && <div className="players">{detail}</div>}
       </div>
-      {editable && (
+      {removable && (
         <button
           type="button"
           className="icon-btn delete"

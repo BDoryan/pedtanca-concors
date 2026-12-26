@@ -1939,6 +1939,39 @@ h3 {
   gap: 10px;
   padding: 16px 20px 12px;
 }
+/* « Par équipe | Par joueur » : deux moitiés d'une même barre, la choisie en blanc. */
+.group-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--perle);
+}
+.group-switch button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--secondary-color);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.group-switch button:hover {
+  color: var(--graphite);
+}
+.group-switch button[aria-pressed='true'] {
+  background: var(--blanc);
+  color: var(--graphite);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+.group-switch button:focus-visible {
+  outline: 2px solid var(--graphite);
+  outline-offset: 1px;
+}
 .search-field {
   display: flex;
   align-items: center;
@@ -3245,6 +3278,43 @@ button.score-side {
   height: 1px;
   background: var(--border-color);
 }
+/* Par joueur : une carte par personne, de gauche à droite dans l'ordre alphabétique. */
+.player-lines {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.player-line {
+  padding: 14px 22px;
+  border-radius: var(--radius-xl);
+  background: var(--body-bg);
+  color: var(--body-color);
+}
+.player-line-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+.player-line-name {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.player-line-place {
+  font-size: 24px;
+  font-weight: 700;
+}
+.player-line p {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--secondary-color);
+}
 .public-window .empty {
   font-family: var(--font-title);
   font-weight: 700;
@@ -3434,6 +3504,35 @@ button.score-side {
 }
 .print-sheet tr {
   break-inside: avoid;
+}
+/* Rencontres par joueur : le nom à gauche, puis sa partie, son équipe et ses adversaires. */
+.sheet-players {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11pt;
+}
+.sheet-players th {
+  padding: 4pt 6pt;
+  border-bottom: 1pt solid #000;
+  text-align: left;
+}
+.sheet-players td {
+  padding: 4pt 6pt;
+  vertical-align: top;
+}
+.sheet-players tr {
+  break-inside: avoid;
+}
+.sheet-players tbody tr:nth-child(odd) {
+  background: #f0f0f0;
+}
+.sheet-players td:first-child {
+  font-size: 12pt;
+  font-weight: 800;
+}
+.sheet-players td span {
+  display: block;
+  color: #444;
 }
 .sheet-ranking tbody tr:nth-child(odd) {
   background: #f0f0f0;

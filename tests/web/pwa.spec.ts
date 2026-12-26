@@ -87,7 +87,7 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
   const [publicPage] = await Promise.all([
     context.waitForEvent('page'),
     (async () => {
-      await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Équipes', exact: true }).click()
+      await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Participants', exact: true }).click()
       await page.getByRole('button', { name: 'Écran public' }).click()
       await page.getByRole('dialog').getByRole('button', { name: 'Parties en cours' }).click()
     })()

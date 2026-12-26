@@ -1,23 +1,21 @@
 import { useState } from 'react'
 import {
   faDisplay,
-  faHandshake,
-  faListOl,
   faPlay,
   faFlask,
   faPrint,
   faRotateLeft,
   faRotateRight,
   faTableCellsLarge,
-  faUser,
   faUsers
 } from '@fortawesome/free-solid-svg-icons'
-import { canRedo, canUndo, checkStart, entersPlayers, isEditable, newSeed, registersPlayers, replay, type ContestFile, type ContestState } from '@engine/index'
-import type { PrintKind } from '@shared/api'
+import { canRedo, canUndo, checkStart, isEditable, newSeed, registersPlayers, replay, type ContestFile, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
+import { defaultGroup, type Group } from '../lib/groups'
 import { ContestBoard } from './ContestBoard'
+import { DisplayDialog } from './GroupSwitch'
 import { useSimulation } from './Simulation'
 import { TeamsManagerPage } from './TeamsManagerPage'
 import { Icon } from './ui'
@@ -38,6 +36,9 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
   // Les noms des joueurs sont affichés par défaut.
   const [showPlayers, setShowPlayers] = useState(true)
   const [zoom, setZoom] = useState(1)
+  /** Participants par équipe ou par joueur ; sans choix, ce qui convient au concours. */
+  const [group, setGroup] = useState<Group | null>(null)
+  const shownGroup = group ?? defaultGroup(state)
 
   const start = async () => {
     const responses = checkStart(state)
@@ -76,46 +77,23 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
     if (next) upsertContest(next)
   }
 
-  const print = async () => {
-    // Équipes pas encore tirées, ou qui ne durent qu'un tour : le classement se fait par joueur.
-    const drawn = !entersPlayers(state)
-    const kinds: PrintKind[] = ['confrontations', ...(drawn ? (['ranking-teams'] as const) : []), 'ranking-players']
-    const choice = await dialogs.message(
-      'primary',
-      t('print_dialog_title'),
-      [t('print_dialog_message')],
-      [
-        { label: t('print_choice_confrontations'), caption: t('print_choice_confrontations_caption'), icon: faHandshake, style: 'choice' },
-        ...(drawn
-          ? [{ label: t('print_choice_teams'), caption: t('print_choice_ranking_caption'), icon: faUsers, style: 'choice' as const }]
-          : []),
-        { label: t('print_choice_players'), caption: t('print_choice_ranking_caption'), icon: faUser, style: 'choice' },
-        { label: t('cancel'), style: 'flat' }
-      ]
-    )
-    const kind = kinds[choice]
-    if (!kind) return
-    track('print_opened', { kind })
-    await window.pm.openPrintPreview(state.id, kind)
-  }
-
-  /** Fenêtre à montrer aux joueurs, sur un autre écran : on choisit ce qu'elle affiche. */
-  const openPublicScreen = async () => {
-    const kinds = ['parties', 'ranking'] as const
-    const choice = await dialogs.message(
-      'primary',
-      t('public_screens'),
-      [t('public_screen_message')],
-      [
-        { label: t('public_choice_parties'), caption: t('public_choice_parties_caption'), icon: faHandshake, style: 'choice' },
-        { label: t('public_choice_ranking'), caption: t('public_choice_ranking_caption'), icon: faListOl, style: 'choice' },
-        { label: t('cancel'), style: 'flat' }
-      ]
-    )
-    const kind = kinds[choice]
-    if (!kind) return
-    track('public_screen_opened', { kind })
-    await window.pm.openPublicWindow(state.id, kind)
+  /** Écran à montrer aux joueurs, ou feuille à imprimer : la fenêtre demande quoi, par équipe ou par joueur. */
+  const chooseDisplay = (target: 'public' | 'print') => {
+    dialogs.open((close) => (
+      <DisplayDialog
+        target={target}
+        initial={shownGroup}
+        close={close}
+        onPublic={(kind) => {
+          track('public_screen_opened', { kind })
+          void window.pm.openPublicWindow(state.id, kind)
+        }}
+        onPrint={(kind) => {
+          track('print_opened', { kind })
+          void window.pm.openPrintPreview(state.id, kind)
+        }}
+      />
+    ))
   }
 
   const started = !isEditable(state.status)
@@ -129,11 +107,11 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
             <button
               type="button"
               aria-pressed={panel === 'teams'}
-              title={t(entersPlayers(state) ? 'view_players_title' : 'view_teams_title')}
+              title={t('view_participants_title')}
               onClick={() => setPanel('teams')}
             >
               <Icon icon={faUsers} />
-              <span className="segmented-label">{t(entersPlayers(state) ? 'view_players' : 'view_teams')}</span>
+              <span className="segmented-label">{t('view_participants')}</span>
             </button>
             <button
               type="button"
@@ -192,13 +170,13 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
             className="tool"
             title={t('public_screens')}
             aria-label={t('public_screens')}
-            onClick={() => void openPublicScreen()}
+            onClick={() => chooseDisplay('public')}
           >
             <Icon icon={faDisplay} size={19} />
             <span className="tool-label">{t('public_screens')}</span>
           </button>
         )}
-        <button type="button" className="tool" title={t('print')} aria-label={t('print')} onClick={() => void print()}>
+        <button type="button" className="tool" title={t('print')} aria-label={t('print')} onClick={() => chooseDisplay('print')}>
           <Icon icon={faPrint} size={19} />
           <span className="tool-label">{t('print_short')}</span>
         </button>
@@ -230,7 +208,7 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
             setZoom={setZoom}
           />
         ) : (
-          <TeamsManagerPage state={state} />
+          <TeamsManagerPage state={state} group={shownGroup} onGroup={setGroup} />
         )}
       </div>
     </div>

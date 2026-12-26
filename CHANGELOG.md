@@ -15,8 +15,17 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 
 ## [3.4.0] — non publiée
 
+### Ajouté
+
+- Par équipe ou par joueur : un choix en haut de la liste des participants. Les joueurs sont rangés par ordre alphabétique,
+  avec leur équipe.
+- Écran public et impression : les parties en cours et le classement s'affichent au choix par équipe ou par joueur,
+  pour tous les concours. Par joueur, chacun trouve son nom, sa partie, ses partenaires et ses adversaires.
+  À la mêlée tournante, le classement par équipe porte sur le dernier tour.
+
 ### Modifié
 
+- La vue « Équipes » (ou « Joueurs » à la mêlée tournante) s'appelle maintenant « Participants ».
 - Parties : la durée, le terrain et la poule sont écrits en petit sous « Partie 1 », au tableau, dans les listes et dans
   les résultats d'une équipe. On voit d'abord les équipes et le score. Le crayon pour corriger reste à droite.
 

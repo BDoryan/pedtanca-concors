@@ -64,7 +64,7 @@ test('poules avec barrage, phase finale et concours B, jusqu’aux deux vainqueu
     context.waitForEvent('page'),
     (async () => {
       await page.getByRole('button', { name: 'Imprimer' }).click()
-      await page.getByRole('dialog').getByRole('button').filter({ hasText: /rencontres/i }).first().click()
+      await page.getByRole('dialog').getByRole('button').filter({ hasText: 'Parties en cours' }).click()
     })()
   ])
   await expect(sheet.locator('.sheet-pools li')).toHaveCount(3)
@@ -112,7 +112,7 @@ test('poules avec barrage, phase finale et concours B, jusqu’aux deux vainqueu
   await shot(page, '8-finales')
 
   // Fiche d'une équipe : sa poule, et les étapes par leur nom.
-  await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Équipes', exact: true }).click()
+  await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Participants', exact: true }).click()
   await page.locator('.team-row').first().click()
   await expect(page.locator('.team-sheet')).toContainText(/Poule [1-3]/)
   await expect(page.locator('.result-row').last()).toContainText('Poules, tour 1')

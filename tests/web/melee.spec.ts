@@ -64,16 +64,18 @@ test('mêlée : inscriptions une par une, tirage des équipes au démarrage, feu
   await page.getByRole('button', { name: 'Imprimer' }).click()
   const [sheet] = await Promise.all([
     context.waitForEvent('page'),
-    page.getByRole('dialog').getByRole('button', { name: 'Rencontres' }).click()
+    page.getByRole('dialog').getByRole('button', { name: 'Parties en cours' }).click()
   ])
   await expect(sheet.locator('.sheet-lookup li')).toHaveCount(11)
   await expect(sheet.locator('.sheet-lookup li').filter({ hasText: 'Alice Martin' })).toHaveText(/^Alice Martin → Équipe n°[1-4], partie [12]$/i)
   await shot(sheet, '4-feuille')
   await sheet.close()
 
-  // Annuler le démarrage rend la liste des joueurs.
+  // Annuler le démarrage rend la liste des joueurs ; les équipes ne sont pas encore tirées.
   await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
   await expect(page.locator('.team-row')).toHaveCount(11)
+  await page.getByRole('button', { name: 'Par équipe' }).click()
+  await expect(page.locator('.team-list')).toContainText('Les équipes seront tirées au sort au démarrage.')
 })
 
 test('mêlée tournante : option de la mêlée, nouvelles équipes à chaque tour, classement par joueur', async ({ page, context }) => {
@@ -129,8 +131,12 @@ test('mêlée tournante : option de la mêlée, nouvelles équipes à chaque tou
   expect((await names(2)).filter((team) => before.includes(team))).toEqual([])
   await shot(page, '6-tournante-tableau')
 
-  // Vue « Joueurs » : la fiche d'un joueur dit avec qui et contre qui il a joué.
-  await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Joueurs', exact: true }).click()
+  // Vue « Participants », par joueur : la fiche d'un joueur dit avec qui et contre qui il a joué.
+  await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Participants', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Par joueur' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Par équipe' }).click()
+  await expect(page.locator('.team-row')).toHaveCount(4)
+  await page.getByRole('button', { name: 'Par joueur' }).click()
   await expect(page.locator('.team-row')).toHaveCount(8)
   await expect(page.locator('.contest-pane .meta')).toHaveText('8 joueurs')
   await page.locator('.team-row').filter({ hasText: 'Alice Martin' }).click()
@@ -152,15 +158,19 @@ test('mêlée tournante : option de la mêlée, nouvelles équipes à chaque tou
   await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
   await expect(page.locator('.team-row.withdrawn')).toContainText('Alice Martin')
 
-  // Classement et impression : par joueur seulement.
-  await page.getByRole('button', { name: 'Imprimer' }).click()
-  await expect(page.getByRole('dialog').getByRole('button', { name: /^Équipes/ })).toHaveCount(0)
-  const [ranking] = await Promise.all([
-    context.waitForEvent('page'),
-    page.getByRole('dialog').getByRole('button', { name: /^Joueurs/ }).click()
-  ])
-  await expect(ranking.locator('.sheet-ranking tbody tr')).toHaveCount(9)
-  await ranking.close()
+  // Impression : par joueur ou par équipe, comme pour les autres concours.
+  const printRanking = async (group: string, rows: number) => {
+    await page.getByRole('button', { name: 'Imprimer' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: group }).click()
+    const [ranking] = await Promise.all([
+      context.waitForEvent('page'),
+      page.getByRole('dialog').getByRole('button', { name: 'Classement' }).click()
+    ])
+    await expect(ranking.locator('.sheet-ranking tbody tr')).toHaveCount(rows)
+    await ranking.close()
+  }
+  await printRanking('Par joueur', 9)
+  await printRanking('Par équipe', 4)
   await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Tableau', exact: true }).click()
   await play(2)
   await page.getByRole('button', { name: 'Terminer le concours' }).click()

@@ -4,13 +4,14 @@ Ouvrez votre concours, puis cliquez sur **Imprimer** dans la barre d'outils.
 
 ![Fenêtre du choix du document à imprimer](images/choix-impression.png)
 
-Trois documents sont disponibles.
+Choisissez d'abord **Par équipe** ou **Par joueur**, puis le document.
 
-| Choix | Contenu |
-| --- | --- |
-| **Rencontres** | Les parties encore en cours du tour, les numéros et noms des équipes, l'exemption éventuelle et un index pour retrouver son numéro de partie. |
-| **Équipes** | Le classement avec les équipes, victoires, défaites et différences de points. |
-| **Joueurs** | Le classement individuel, avec les résultats de l'équipe de chaque joueur. |
+| Document | Par équipe | Par joueur |
+| --- | --- | --- |
+| **Parties en cours** | Les parties encore en cours du tour, avec un index pour retrouver son numéro de partie. | Les joueurs par ordre alphabétique : la partie, l'équipe et les adversaires de chacun. |
+| **Classement** | Les équipes, avec leurs victoires, défaites et différences de points. À la mêlée tournante, celles du dernier tour. | Chaque joueur, avec les résultats de son équipe. |
+
+L'équipe exemptée est indiquée sur les deux feuilles des parties en cours.
 
 Le document s'ouvre dans une fenêtre ou un onglet d'aperçu. Vérifiez le contenu avant de l'imprimer.
 

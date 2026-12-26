@@ -2,7 +2,7 @@
 
 Une fois le résultat annoncé par les joueurs, ouvrez le concours.
 
-1. Retrouvez la rencontre dans le **Tableau** ou dans la vue **Équipes**.
+1. Retrouvez la rencontre dans le **Tableau** ou dans la vue **Participants**.
 2. Cliquez sur l'équipe qui a remporté la partie.
 3. Dans la fenêtre **Résultat de la partie**, vérifiez son numéro. Elle reçoit automatiquement 13 points.
 4. Cliquez sur le nombre de points marqués par l'équipe perdante (de 0 à 12).
@@ -25,7 +25,7 @@ La durée affichée sur chaque rencontre commence au moment où le tour est tir�
 
 ## Retrouver rapidement la partie d'un joueur
 
-1. Cliquez sur **Équipes** dans la barre d'outils.
+1. Cliquez sur **Participants** dans la barre d'outils. En haut de la liste, choisissez **Par équipe** ou **Par joueur**.
 2. Recherchez le nom du joueur ou son numéro d'équipe.
 3. Cliquez sur l'équipe dans la liste de gauche.
 4. Sa fiche s'affiche à droite : son classement, sa partie en cours et tous ses résultats.
@@ -33,7 +33,7 @@ La durée affichée sur chaque rencontre commence au moment où le tour est tir�
 
 Un message indique si l'équipe n'a aucune partie en cours, par exemple parce qu'elle a déjà terminé sa rencontre ou qu'elle est exemptée.
 
-![Vue Équipes pendant un concours](images/equipes-en-cours.png)
+![Vue Participants pendant un concours](images/equipes-en-cours.png)
 
 ## Parcourir le tableau
 

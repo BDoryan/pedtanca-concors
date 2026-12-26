@@ -32,7 +32,7 @@ Son résultat est déjà enregistré. Cliquez sur ce résultat pour [changer le 
 
 ## Une équipe arrive en retard ou s'en va
 
-Les deux sont possibles pendant le concours, depuis la vue **Équipes**. Suivez le guide [Corriger une erreur](Corriger-une-erreur.md#une-équipe-arrive-en-retard).
+Les deux sont possibles pendant le concours, depuis la vue **Participants**. Suivez le guide [Corriger une erreur](Corriger-une-erreur.md#une-équipe-arrive-en-retard).
 
 ## Deux équipes peuvent-elles jouer deux fois l'une contre l'autre ?
 

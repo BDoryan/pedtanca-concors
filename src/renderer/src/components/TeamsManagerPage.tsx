@@ -10,7 +10,6 @@ import {
 import {
   canFinish,
   isRoundComplete,
-  displayedTeams,
   entersPlayers,
   entriesOf,
   findEntry,
@@ -29,6 +28,8 @@ import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { entriesLabel, formationLabel, scrumTeamsLabel, turnLabel } from '../lib/format'
+import { participants, type Group, type Participant } from '../lib/groups'
+import { GroupSwitch } from './GroupSwitch'
 import { LateTeamButton } from './LateTeam'
 import { PartyCard } from './PartyCard'
 import { TerrainsStat } from './Terrains'
@@ -39,11 +40,11 @@ import { TeamDetails } from './TeamDetails'
 import { Icon, StatusBadge } from './ui'
 
 /** Recherche sur le nom d'un joueur ou le numéro d'équipe. */
-function matches(search: string, teamId: number, players: string[]): boolean {
+function matches(search: string, number: number, names: string): boolean {
   const query = search.trim().toLowerCase()
   if (query.length === 0) return true
-  if (/^\d+$/.test(query) && Number(query) === teamId) return true
-  return players.some((player) => player.toLowerCase().includes(query))
+  if (/^\d+$/.test(query) && Number(query) === number) return true
+  return names.toLowerCase().includes(query)
 }
 
 function Stat({ value, label }: { value: number; label: string }) {
@@ -55,13 +56,20 @@ function Stat({ value, label }: { value: number; label: string }) {
   )
 }
 
+interface TeamsManagerPageProps {
+  state: ContestState
+  /** Liste par équipe ou par joueur. */
+  group: Group
+  onGroup: (group: Group) => void
+}
+
 /**
- * Gestion des équipes (TeamsManagerPage).
- * En haut : le concours et ses chiffres. À gauche : les équipes, avec la recherche.
+ * Participants (TeamsManagerPage).
+ * En haut : le concours et ses chiffres. À gauche : les équipes ou les joueurs, avec la recherche.
  * À droite, selon l'avancement : l'inscription des équipes, les parties en cours, la partie d'une équipe
  * choisie dans la liste, ou le classement final.
  */
-export function TeamsManagerPage({ state }: { state: ContestState }) {
+export function TeamsManagerPage({ state, group, onGroup }: TeamsManagerPageProps) {
   const dialogs = useDialogs()
   const editable = isEditable(state.status)
   // Mêlée : on inscrit des joueurs seuls, un par un ; si elle est tournante, on les suit jusqu'à la fin.
@@ -73,6 +81,8 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
   const [search, setSearch] = useState('')
   const [players, setPlayers] = useState<string[]>(['', '', ''])
   const [selectedTeam, setSelectedTeam] = useState<number | null>(null)
+  /** Ligne cliquée : dans la liste des joueurs, les partenaires ne sont pas marqués avec elle. */
+  const [selectedKey, setSelectedKey] = useState<string | null>(null)
   /** Mêlée : dernier joueur inscrit, confirmé sous le champ sans fenêtre à fermer. */
   const [lastPlayer, setLastPlayer] = useState<string | null>(null)
   const firstField = useRef<HTMLInputElement>(null)
@@ -88,10 +98,21 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
     if (selectedTeam !== null && !entriesOf(state).some((entry) => entry.id === selectedTeam)) setSelectedTeam(null)
   }, [state, selectedTeam])
 
-  const teams = useMemo(
-    () => displayedTeams(state).filter((team) => matches(search, team.id, team.players)),
-    [state, search]
+  const rows = useMemo(
+    () => participants(state, group).filter((row) => matches(search, row.number, group === 'teams' ? row.detail : row.name)),
+    [state, search, group]
   )
+  const isSelected = (row: Participant) =>
+    row.entry !== null && row.entry.id === selectedTeam && (group === 'teams' || row.key === selectedKey)
+  const select = (row: Participant) => {
+    setSelectedTeam(isSelected(row) || !row.entry ? null : row.entry.id)
+    setSelectedKey(row.key)
+  }
+  const emptyList = () => {
+    if (group === 'players') return search.trim() ? 'scrum_no_player_found' : 'scrum_no_player_yet'
+    if (single && editable) return 'group_teams_not_drawn'
+    return search.trim() ? 'no_team_found' : 'no_team_yet'
+  }
   const inProgress = partiesInProgress(state)
   const selected = selectedTeam !== null ? findEntry(state, selectedTeam) : undefined
   const partyNumber = (partyId: string) => (lastRound?.parties.findIndex((party) => party.id === partyId) ?? 0) + 1
@@ -161,14 +182,15 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
       </header>
 
       <div className="teams-layout">
-        <section className="teams-panel" aria-label={t(single ? 'view_players' : 'teams_title')}>
+        <section className="teams-panel" aria-label={t('view_participants')}>
           <div className="panel-head">
+            <GroupSwitch value={group} onChange={onGroup} />
             <label className="search-field">
               <Icon icon={faMagnifyingGlass} />
               <input
                 type="search"
-                placeholder={t(single ? 'scrum_search' : 'contest_container_search_field_prompt_text')}
-                aria-label={t(single ? 'scrum_search' : 'contest_container_search_field_prompt_text')}
+                placeholder={t(single && editable ? 'scrum_search' : 'contest_container_search_field_prompt_text')}
+                aria-label={t(single && editable ? 'scrum_search' : 'contest_container_search_field_prompt_text')}
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
               />
@@ -176,18 +198,16 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
             {state.status === 'START' && !hasPools(state.configuration) && <LateTeamButton state={state} />}
           </div>
           <div className="team-list scroll">
-            {teams.map((team) => (
+            {rows.map((row) => (
               <TeamCard
-                key={team.id}
+                key={row.key}
                 state={state}
-                team={team}
-                selected={team.id === selectedTeam}
-                onSelect={editable ? undefined : () => setSelectedTeam(team.id === selectedTeam ? null : team.id)}
+                participant={row}
+                selected={isSelected(row)}
+                onSelect={editable || !row.entry ? undefined : () => select(row)}
               />
             ))}
-            {teams.length === 0 && (
-              <p className="empty-state">{t(single ? (search.trim() ? 'scrum_no_player_found' : 'scrum_no_player_yet') : search.trim() ? 'no_team_found' : 'no_team_yet')}</p>
-            )}
+            {rows.length === 0 && <p className="empty-state">{t(emptyList())}</p>}
           </div>
         </section>
 
@@ -293,7 +313,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                   <div className="section-head">
                     <h2>{t('final_ranking')}</h2>
                   </div>
-                  <RankingTable state={state} />
+                  <RankingTable state={state} group={group} />
                 </>
               )}
 

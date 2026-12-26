@@ -13,7 +13,7 @@ capture:
 
 ## Partir du tableau ou du nom d’un joueur
 
-Si vous connaissez le numéro de partie, utilisez le **Tableau**. Sinon, ouvrez **Équipes**, tapez le début du nom d’un joueur et sélectionnez son équipe. Sa rencontre en cours s’affiche à droite.
+Si vous connaissez le numéro de partie, utilisez le **Tableau**. Sinon, ouvrez **Participants**, tapez le début du nom d’un joueur et sélectionnez son équipe. Sa rencontre en cours s’affiche à droite.
 
 ## Enregistrer une victoire
 

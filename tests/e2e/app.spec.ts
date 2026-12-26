@@ -401,10 +401,10 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     const firstWinner = await board.locator('.round-row').first().locator('.party-team.winner .party-team-name').first().innerText()
     const viewSwitch = page.getByRole('group', { name: 'Affichage' })
     await expect(viewSwitch.getByRole('button', { name: 'Tableau', exact: true })).toHaveAttribute('aria-pressed', 'true')
-    await viewSwitch.getByRole('button', { name: 'Équipes', exact: true }).click()
-    await expect(viewSwitch.getByRole('button', { name: 'Équipes', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await viewSwitch.getByRole('button', { name: 'Participants', exact: true }).click()
+    await expect(viewSwitch.getByRole('button', { name: 'Participants', exact: true })).toHaveAttribute('aria-pressed', 'true')
     // La vue affichée est soulignée de vert menthe ; l'autre ne l'est pas.
-    await expect(viewSwitch.getByRole('button', { name: 'Équipes', exact: true })).toHaveCSS('box-shadow', /rgb\(43, 221, 170\)/)
+    await expect(viewSwitch.getByRole('button', { name: 'Participants', exact: true })).toHaveCSS('box-shadow', /rgb\(43, 221, 170\)/)
     await expect(viewSwitch.getByRole('button', { name: 'Tableau', exact: true })).not.toHaveCSS('box-shadow', /rgb\(43, 221, 170\)/)
     const mainPanel = page.locator('.main-panel')
     await expect(mainPanel.locator('.party-row')).toHaveCount(2)
@@ -492,7 +492,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await shot(page, '07h-equipe-abandon')
     await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Tableau', exact: true }).click()
     await shot(page, '07i-tableau-corriger')
-    await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Équipes', exact: true }).click()
+    await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Participants', exact: true }).click()
     // Retour à la situation d'avant : l'abandon puis l'inscription sont annulés.
     await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
     await expect(page.locator('.team-row.withdrawn')).toHaveCount(0)
@@ -512,15 +512,26 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(publicWindow.locator('.confrontation')).toHaveCount(2)
     await shot(publicWindow, '08-ecran-public-parties')
     await publicWindow.close()
+    // Le même écran, joueur par joueur.
+    await page.getByRole('button', { name: 'Écran public' }).click()
+    await publicChoice.getByRole('button', { name: 'Par joueur' }).click()
+    const [playersWindow] = await Promise.all([
+      app.waitForEvent('window'),
+      publicChoice.getByRole('button', { name: 'Parties en cours' }).click()
+    ])
+    await fitWindows(app)
+    await expect(playersWindow.locator('.player-line')).toHaveCount(8)
+    await shot(playersWindow, '08b-ecran-public-joueurs')
+    await playersWindow.close()
 
     // Aperçu d'impression du classement par équipes.
     const [printWindow] = await Promise.all([
       app.waitForEvent('window'),
       (async () => {
         await page.getByRole('button', { name: 'Imprimer' }).click()
-        await expect(page.getByRole('dialog').locator('.choice-tile')).toHaveCount(3)
+        await expect(page.getByRole('dialog').locator('.choice-tile')).toHaveCount(2)
         await shot(page, '09a-choix-impression')
-        await page.getByRole('dialog').getByRole('button', { name: 'Équipes Classement' }).click()
+        await page.getByRole('dialog').getByRole('button', { name: 'Classement' }).click()
       })()
     ])
     await fitWindows(app)

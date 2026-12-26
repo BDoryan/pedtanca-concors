@@ -6,8 +6,9 @@ export type Result<T> =
   | { ok: true; value: T }
   | { ok: false; error: { key: string; params: Record<string, string> } }
 
-export type PrintKind = 'confrontations' | 'ranking-teams' | 'ranking-players'
-export type PublicKind = 'parties' | 'ranking'
+export type PrintKind = 'confrontations' | 'confrontations-players' | 'ranking-teams' | 'ranking-players'
+/** Par équipe (« parties », « ranking ») ou par joueur. */
+export type PublicKind = 'parties' | 'parties-players' | 'ranking' | 'ranking-players'
 
 export interface LoadError {
   fileName: string
