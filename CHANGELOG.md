@@ -13,6 +13,14 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.3.1] — 26 décembre 2026
+
+### Corrigé
+
+- Saisie d'un score : quand on changeait d'équipe gagnante dans la fenêtre « Qui a gagné ? », c'est la première équipe
+  cliquée qui était enregistrée. L'équipe choisie dans la fenêtre est maintenant bien la gagnante. Ce défaut existait
+  depuis la version 3.1.0 : en cas de doute, vérifiez les résultats et cliquez dessus pour les corriger.
+
 ## [3.3.0] — 26 décembre 2026
 
 ### Ajouté

@@ -169,14 +169,15 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
   const dialogs = useDialogs()
   const playable = state.status === 'START' && party.winner === null
 
-  const chooseWinner = (winner: number) => {
+  const chooseWinner = (clicked: number) => {
     dialogs.open((close) => (
       <ScoreDialog
         state={state}
         party={party}
-        winner={winner}
+        winner={clicked}
         close={close}
-        onScore={async (_, loserScore) => {
+        // L'équipe gagnante est celle de la fenêtre : on a pu y changer d'avis après le clic sur la carte.
+        onScore={async (winner, loserScore) => {
           const result = await window.pm.dispatch(state.id, {
             type: 'setResult',
             partyId: party.id,
