@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/BDoryan/pedtanca-poc/main/resources/icon.png" width="100" alt="Logo PedTanca">
+  <img src="https://raw.githubusercontent.com/BDoryan/pedtanca-concors/main/resources/icon.png" width="100" alt="Logo PedTanca">
   <h1>Bienvenue dans le wiki de PedTanca</h1>
 </div>
 
@@ -39,4 +39,4 @@ PedTanca vous accompagne tout au long de votre concours de pétanque, des inscri
 - [Signaler un problème ou proposer une idée](Signaler-un-probleme.md).
 - [Développer et contribuer au projet](Contribuer-au-projet.md).
 
-Les tutoriels décrivent le parcours à nombre de parties libre, en équipes formées, avec les parties à 13 points.
+Les tutoriels décrivent le parcours à nombre de parties libre, en équipes formées, avec des parties en 13 points sans limite de temps.

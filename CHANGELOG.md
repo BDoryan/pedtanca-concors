@@ -1,7 +1,7 @@
 # Journal des modifications
 
 Toutes les évolutions de PedTanca, version par version, de la plus récente à la plus ancienne.
-Chaque version publiée correspond à une [Release GitHub](https://github.com/BDoryan/pedtanca-poc/releases),
+Chaque version publiée correspond à une [Release GitHub](https://github.com/BDoryan/pedtanca-concors/releases),
 dont les notes reprennent la section ci-dessous.
 
 Les numéros suivent la règle `majeure.mineure.correctif` :
@@ -12,6 +12,38 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
+
+## [3.4.0] — 26 décembre 2026
+
+### Ajouté
+
+- Par équipe ou par joueur : un choix en haut de la liste des participants. Les joueurs sont rangés par ordre alphabétique,
+  avec leur équipe.
+- Écran public et impression : les parties en cours et le classement s'affichent au choix par équipe ou par joueur,
+  pour tous les concours. Par joueur, chacun trouve son nom, sa partie, ses partenaires et ses adversaires.
+  À la mêlée tournante, le classement par équipe porte sur le dernier tour.
+- Mêlée tournante : un clic sur une équipe du tour montre sa partie et ses joueurs, et un clic sur un joueur ouvre sa fiche.
+- Création d'un concours : une étape « Parties » pour choisir le score à atteindre et la durée limite. Sans rien toucher,
+  on joue en 13 points, sans limite de temps.
+- Score à atteindre : 13, 11, 9 ou 7 points, ou « Autre » pour écrire le vôtre, de 5 à 21. Les victoires d'office suivent :
+  13 à 6, 11 à 5, 15 à 7…
+- Durée limite : 45 min, 1 h, 1 h 15 ou 1 h 30, ou « Autre » pour écrire la vôtre, de 5 à 240 minutes. Le temps qui reste
+  s'affiche sur chaque partie et sur l'écran public par équipe. Quand le temps arrête une partie, vous saisissez aussi les
+  points de l'équipe gagnante.
+
+### Modifié
+
+- La vue « Équipes » (ou « Joueurs » à la mêlée tournante) s'appelle maintenant « Participants ».
+- Parties : la durée, le terrain et la poule sont écrits en petit sous « Partie 1 », au tableau, dans les listes et dans
+  les résultats d'une équipe. On voit d'abord les équipes et le score. Le crayon pour corriger reste à droite.
+
+### Corrigé
+
+- Messages d'avertissement : le symbole « Attention » est orange, et non plus vert.
+
+### Technique
+
+- Le dépôt GitHub s'appelle maintenant `pedtanca-concors` : les liens et la recherche de mises à jour utilisent cette adresse.
 
 ## [3.3.1] — 26 décembre 2026
 

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { COMPOSITIONS, COURSES, DISCIPLINES, FORMATIONS } from '../engine/configuration'
+import { COMPOSITIONS, COURSES, DISCIPLINES, FORMATIONS, MINUTES_RANGE, POINTS_RANGE } from '../engine/configuration'
 import { MAX_TERRAINS } from '../engine/contest'
 import { CONTEST_FILE_FORMAT, type ContestAction, type ContestFile } from '../engine/types'
 
@@ -16,7 +16,8 @@ export const contestActionSchema = z.discriminatedUnion('type', [
     type: z.literal('setResult'),
     partyId: z.string().max(64),
     winner: z.number().int().positive(),
-    loserScore: z.number().int().min(0).max(12),
+    loserScore: z.number().int().min(0).max(POINTS_RANGE.max),
+    winnerScore: z.number().int().min(1).max(POINTS_RANGE.max).optional(),
     seed,
     at
   }),
@@ -25,7 +26,8 @@ export const contestActionSchema = z.discriminatedUnion('type', [
     type: z.literal('correctResult'),
     partyId: z.string().max(64),
     winner: z.number().int().positive(),
-    loserScore: z.number().int().min(0).max(12)
+    loserScore: z.number().int().min(0).max(POINTS_RANGE.max),
+    winnerScore: z.number().int().min(1).max(POINTS_RANGE.max).optional()
   }),
   z.object({
     type: z.literal('addLateTeam'),
@@ -50,7 +52,9 @@ export const contestFileSchema = z.object({
     course: z.enum(COURSES),
     composition: z.enum(COMPOSITIONS),
     formation: z.enum(FORMATIONS),
-    consolation: z.boolean().optional()
+    consolation: z.boolean().optional(),
+    points: z.number().int().min(POINTS_RANGE.min).max(POINTS_RANGE.max).optional(),
+    minutes: z.number().int().min(MINUTES_RANGE.min).max(MINUTES_RANGE.max).optional()
   }),
   actions: z.array(contestActionSchema),
   redo: z.array(contestActionSchema)

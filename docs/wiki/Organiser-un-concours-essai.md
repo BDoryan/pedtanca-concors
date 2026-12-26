@@ -29,7 +29,7 @@ La liste contient maintenant 8 équipes de 2 joueurs fictifs. Vous pouvez recher
 
 ## 4. Consulter et conserver le résultat
 
-Le classement final apparaît sous le tableau. Vous pouvez ouvrir le mode **Équipes**, afficher le classement pour le public, ou cliquer sur **Imprimer** pour obtenir le classement par équipes ou par joueurs.
+Le classement final apparaît sous le tableau. Vous pouvez ouvrir le mode **Participants**, afficher le classement pour le public, ou cliquer sur **Imprimer** pour obtenir le classement par équipes ou par joueurs.
 
 Pour essayer le cas d'un nombre impair d'équipes, créez un autre concours avec cinq équipes simulées. Vous verrez une équipe exemptée à chaque tour.
 

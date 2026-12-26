@@ -9,7 +9,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { isRoundComplete, sectionsOf, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
-import { playersOf, sectionLabel, teamLabel, turnLabel } from '../lib/format'
+import { awardedScore, playersOf, sectionLabel, teamLabel, turnLabel } from '../lib/format'
 import { PoolsOverview } from './Pools'
 import { clampZoom, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from '../lib/zoom'
 import { Icon } from './ui'
@@ -200,7 +200,7 @@ export function ContestBoard({ state, showPlayers, setShowPlayers, zoom, setZoom
                           )}
                         </span>
                       </div>
-                      <p className="bye-result">{t('bye_result')}</p>
+                      <p className="bye-result">{t('bye_result', awardedScore(state))}</p>
                     </article>
                   )}
                 </div>

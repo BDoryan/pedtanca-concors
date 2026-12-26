@@ -23,14 +23,14 @@ Les trois équipes ont le même nombre de points de parcours. L'équipe n°4 est
 
 Dans le classement de PedTanca, la colonne **points** affiche cette différence de points.
 
-![Classement final dans la vue Équipes](images/classement-final.png)
+![Classement final dans la vue Participants](images/classement-final.png)
 
 ## Où consulter le classement ?
 
 - Dans le **Tableau** après la fin du concours, sous les tours.
-- Dans la vue **Équipes**, après la fin du concours (cliquez sur **Classement final** si une équipe est sélectionnée).
+- Dans la vue **Participants**, après la fin du concours (cliquez sur **Classement final** si une équipe est sélectionnée).
 - Avec **Écran public** puis **Classement**, dans la barre d'outils d'un concours démarré.
-- Dans l'aperçu d'impression, à tout moment, via **Imprimer** puis **Équipes** ou **Joueurs**.
+- Dans l'aperçu d'impression, à tout moment, via **Imprimer**, puis **Par équipe** ou **Par joueur**, et **Classement**.
 
 Le classement par joueurs attribue à chaque joueur les résultats de son équipe. À la mêlée tournante, c'est le seul classement : il additionne les résultats des équipes où le joueur a joué.
 

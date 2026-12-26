@@ -4,6 +4,7 @@ import { entersPlayers, entrySize, lateTeamOpponent, replay, type ContestState }
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
+import { awardedScore } from '../lib/format'
 import { Icon } from './ui'
 
 interface LateTeamDialogProps {
@@ -24,7 +25,7 @@ function LateTeamDialog({ state, onSubmit, close }: LateTeamDialogProps) {
       type="primary"
       icon={faUserClock}
       title={t(single ? 'scrum_late_title' : 'late_team_title')}
-      messages={[opponent === null ? t(single ? 'scrum_late_message' : 'late_team_message') : t('late_team_message_opponent', { id: opponent })]}
+      messages={[opponent === null ? t(single ? 'scrum_late_message' : 'late_team_message', awardedScore(state)) : t('late_team_message_opponent', { id: opponent, ...awardedScore(state) })]}
       buttons={[
         { label: t('cancel'), style: 'flat' },
         ...(opponent === null

@@ -42,13 +42,22 @@ Cliquez sur **Suivant**.
 
 La mêlée se joue en doublette ou en triplette.
 
-Dans **Jeu**, sélectionnez la discipline appropriée (Pétanque, Pétanque provençale ou Pétanque lyonnaise). Le moteur utilise actuellement des parties à 13 points pour ces choix.
+Dans **Jeu**, sélectionnez la discipline appropriée (Pétanque, Pétanque provençale ou Pétanque lyonnaise).
 
 Cliquez sur **Suivant**.
 
 ![Choix de la formation et de la discipline](images/creation-formation.png)
 
-## 5. Vérifier la configuration
+## 5. Régler les parties
+
+Sans rien toucher, les parties se jouent en 13 points, sans limite de temps.
+
+- **Score à atteindre** : 13, 11, 9 ou 7 points. Cliquez sur **Autre** pour écrire votre score, de 5 à 21. Une victoire d'office suit ce score : 13 à 6, 11 à 5, 15 à 7…
+- **Durée limite** : sans limite, 45 min, 1 h, 1 h 15 ou 1 h 30. Cliquez sur **Autre** pour écrire votre durée, de 5 à 240 minutes. Le temps part du tirage, ou du moment où la partie reçoit son terrain.
+
+Ces réglages ne changent plus une fois le concours créé. Cliquez sur **Suivant**.
+
+## 6. Vérifier la configuration
 
 L'écran **Tout est bon ?** récapitule le nom du concours, sa formation et son déroulement. Utilisez **Modifier** pour revenir au choix concerné.
 

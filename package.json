@@ -1,14 +1,14 @@
 {
   "name": "petanquemanager",
   "productName": "Concors",
-  "version": "3.3.1",
+  "version": "3.4.0",
   "private": true,
   "description": "Logiciel de concours de pétanque",
   "author": "Doryan BESSIERE",
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/BDoryan/pedtanca-poc.git"
+    "url": "git+https://github.com/BDoryan/pedtanca-concors.git"
   },
   "engines": {
     "node": ">=22.12"
@@ -101,7 +101,7 @@
       {
         "provider": "github",
         "owner": "BDoryan",
-        "repo": "pedtanca-poc",
+        "repo": "pedtanca-concors",
         "releaseType": "release"
       }
     ]

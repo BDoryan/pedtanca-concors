@@ -41,6 +41,7 @@ test('poules avec barrage, phase finale et concours B, jusqu’aux deux vainqueu
   await next.click()
   await page.locator('.big-choice', { hasText: 'Doublette' }).click()
   await next.click()
+  await next.click()
   await expect(page.locator('.wizard-summary')).toContainText('concours B pour les autres')
   await shot(page, '2-verification')
   await page.getByRole('button', { name: 'Créer le concours' }).click()
@@ -64,7 +65,7 @@ test('poules avec barrage, phase finale et concours B, jusqu’aux deux vainqueu
     context.waitForEvent('page'),
     (async () => {
       await page.getByRole('button', { name: 'Imprimer' }).click()
-      await page.getByRole('dialog').getByRole('button').filter({ hasText: /rencontres/i }).first().click()
+      await page.getByRole('dialog').getByRole('button').filter({ hasText: 'Parties en cours' }).click()
     })()
   ])
   await expect(sheet.locator('.sheet-pools li')).toHaveCount(3)
@@ -75,9 +76,9 @@ test('poules avec barrage, phase finale et concours B, jusqu’aux deux vainqueu
   await playRound(page)
   await page.getByRole('button', { name: 'Tirer la suite des poules' }).click()
   await expect(rounds.nth(1).locator('.round-section h3')).toHaveText(['Entre gagnants', 'Entre perdants'])
-  // « Poule 2 » et la durée tiennent sur une seule ligne, sur toutes les cartes.
-  const heads = await rounds.first().locator('.party-head').evaluateAll((all) => all.map((head) => head.getBoundingClientRect().height))
-  expect(Math.max(...heads)).toBeLessThan(45)
+  // « Poule 2 » et la durée tiennent sur une seule ligne sous le titre, sur toutes les cartes.
+  const heads = await rounds.first().locator('.party-meta').evaluateAll((all) => all.map((head) => head.getBoundingClientRect().height))
+  expect(Math.max(...heads)).toBeLessThan(26)
   await shot(page, '5-tour2')
 
   // Le gagnant du premier tour ne change plus, seuls ses points se corrigent.
@@ -112,10 +113,19 @@ test('poules avec barrage, phase finale et concours B, jusqu’aux deux vainqueu
   await shot(page, '8-finales')
 
   // Fiche d'une équipe : sa poule, et les étapes par leur nom.
-  await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Équipes', exact: true }).click()
+  await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Participants', exact: true }).click()
   await page.locator('.team-row').first().click()
   await expect(page.locator('.team-sheet')).toContainText(/Poule [1-3]/)
-  await expect(page.locator('.result-row').last()).toContainText('Poules, tour 1')
+  // Dans une poule de 3, l'équipe qui attend ne joue qu'à partir du tour 2.
+  await expect(page.locator('.result-row').last()).toContainText(/Poules, tour [12]/)
+  // « Concours A · Demi-finales » ne passe pas sous le score.
+  const overlaps = await page.locator('.result-row').evaluateAll((rows) =>
+    rows.filter((row) => {
+      const round = row.querySelector('.result-round')!
+      return round.getBoundingClientRect().left + round.scrollWidth > row.querySelector('.result-score')!.getBoundingClientRect().left
+    }).length
+  )
+  expect(overlaps).toBe(0)
   await shot(page, '9-fiche')
   await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Tableau', exact: true }).click()
 

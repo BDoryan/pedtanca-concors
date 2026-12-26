@@ -21,7 +21,7 @@ Deux joueurs se présentent sous le nom de « Robert » ? Ajoutez leur nom de fa
 
 Au retour de la première partie, Nadia a oublié le numéro de son adversaire.
 
-1. Ouvrez **Équipes** et tapez « Nadia » dans la recherche.
+1. Ouvrez **Participants** et tapez « Nadia » dans la recherche.
 2. Sélectionnez sa ligne pour afficher sa rencontre en cours.
 3. Vérifiez le nom de l’adversaire avec elle avant de [saisir le score](../../fonctionnalites/scores/).
 
@@ -31,4 +31,4 @@ Si une personne arrive avant le démarrage, vous pouvez encore l’inscrire. Ave
 
 ## Remettre un classement nominatif
 
-Après le dernier tour, choisissez **Imprimer**, puis **Joueurs**. En tête-à-tête, la ligne de chaque joueur reflète directement ses victoires et sa différence de points.
+Après le dernier tour, choisissez **Imprimer**, **Par joueur**, puis **Classement**. En tête-à-tête, la ligne de chaque joueur reflète directement ses victoires et sa différence de points.

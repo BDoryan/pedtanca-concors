@@ -2,7 +2,7 @@ Vous pouvez utiliser PedTanca sur votre ordinateur ou directement dans un naviga
 
 ## Sur un ordinateur
 
-1. Ouvrez la page [Télécharger la dernière version](https://github.com/BDoryan/pedtanca-poc/releases/latest).
+1. Ouvrez la page [Télécharger la dernière version](https://github.com/BDoryan/pedtanca-concors/releases/latest).
 2. Descendez jusqu'à la section **Assets** (fichiers disponibles).
 3. Choisissez le fichier adapté à votre système.
 
@@ -22,7 +22,7 @@ Ouvrez le fichier `.exe`, suivez l'assistant d'installation, puis lancez PedTanc
 
 Ouvrez le fichier `.dmg`, glissez l'application dans le dossier Applications, puis lancez-la depuis ce dossier.
 
-Les installeurs Windows et macOS ne disposent actuellement pas de certificat de signature. Le système peut donc afficher un avertissement. Téléchargez toujours les fichiers depuis le [dépôt officiel](https://github.com/BDoryan/pedtanca-poc/releases/latest). Vous pouvez également utiliser la version navigateur.
+Les installeurs Windows et macOS ne disposent actuellement pas de certificat de signature. Le système peut donc afficher un avertissement. Téléchargez toujours les fichiers depuis le [dépôt officiel](https://github.com/BDoryan/pedtanca-concors/releases/latest). Vous pouvez également utiliser la version navigateur.
 
 ### Linux
 

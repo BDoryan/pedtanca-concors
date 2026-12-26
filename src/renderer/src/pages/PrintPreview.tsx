@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 import { faFilePdf, faPrint, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { findTeam, hasWithdrawn, isScrum, isWaitingForTerrain, partiesInProgress, playerRanking, pointsDifference, teamRanking, type ContestState } from '@engine/index'
+import { findTeam, isRotating, isScrum, isWaitingForTerrain, partiesInProgress, pointsDifference, registersPlayers, type ContestState } from '@engine/index'
 import type { PrintKind } from '@shared/api'
 import { t } from '@shared/i18n'
 import { useContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { formatDifference, partyPlace, playersOf, teamLabel, turnLabel } from '../lib/format'
+import { awardedScore, formatDifference, partyPlace, playersOf, teamLabel, turnLabel } from '../lib/format'
+import { playerParties, rankingRows, type Group } from '../lib/groups'
 import { Icon } from '../components/ui'
 
 /** En-tête commun des feuilles : nom du concours, puis ce que la feuille contient. */
@@ -77,7 +78,7 @@ function Confrontations({ state }: { state: ContestState }) {
       )}
       {round?.bye != null && parties.length > 0 && (
         <p className="sheet-bye">
-          <strong>{t('print_bye', { team: teamLabel(state, round.bye) })}</strong> {playersOf(state, round.bye)}
+          <strong>{t('print_bye', { team: teamLabel(state, round.bye), ...awardedScore(state) })}</strong> {playersOf(state, round.bye)}
         </p>
       )}
       {byPlayer.length > 0 && (
@@ -117,22 +118,72 @@ function SheetTeam({ state, team }: { state: ContestState; team: number }) {
   )
 }
 
-function Ranking({ state, byPlayers }: { state: ContestState; byPlayers: boolean }) {
-  const rows = byPlayers
-    ? playerRanking(state).map((rank) => ({ key: `${rank.teamId}-${rank.player}`, position: rank.position, name: rank.player, stats: rank.stats }))
-    : teamRanking(state).map((rank) => ({
-        key: String(rank.team.id),
-        position: rank.position,
-        name: `n°${rank.team.id} - ${rank.team.players.join(', ')}${hasWithdrawn(rank.team) ? ` (${t('team_withdrawn')})` : ''}`,
-        stats: rank.stats
-      }))
+/** Feuille des rencontres par joueur : chacun cherche son nom, puis lit sa partie, son équipe et ses adversaires. */
+function PlayerConfrontations({ state }: { state: ContestState }) {
+  const round = state.rounds.at(-1)
+  const lines = playerParties(state)
+  const date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  return (
+    <>
+      <SheetHeader
+        state={state}
+        title={round ? turnLabel(state, round.number) : t('print_confrontation')}
+        details={t('print_players_details', { count: lines.length, date })}
+      />
+      <table className="sheet-players">
+        <thead>
+          <tr>
+            <th>{t('player_name')}</th>
+            <th>{t('print_party')}</th>
+            <th>{t('print_team')}</th>
+            <th>{t('print_opponents')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map(({ player, team, partners, opponent, party, number }) => (
+            <tr key={player}>
+              <td>{player}</td>
+              <td>
+                <strong>{t('party_number', { number })}</strong>
+                {party.terrain !== null && <span>{t('terrain', { number: party.terrain })}</span>}
+                {party.terrain === null && isWaitingForTerrain(party) && <span>{t('print_terrain_waiting')}</span>}
+                {partyPlace(state, party) && <span>{partyPlace(state, party)}</span>}
+              </td>
+              <td>
+                <strong>{teamLabel(state, team)}</strong>
+                {partners.length > 0 && <span>{t('scrum_with', { players: partners.join(', ') })}</span>}
+              </td>
+              <td>
+                <strong>{teamLabel(state, opponent)}</strong>
+                <span>{playersOf(state, opponent)}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {round?.bye != null && lines.length > 0 && (
+        <p className="sheet-bye">
+          <strong>{t('print_bye', { team: teamLabel(state, round.bye), ...awardedScore(state) })}</strong> {playersOf(state, round.bye)}
+        </p>
+      )}
+    </>
+  )
+}
+
+function Ranking({ state, group }: { state: ContestState; group: Group }) {
+  const byPlayers = group === 'players'
+  const rows = rankingRows(state, group)
+  const details = t(byPlayers ? 'print_ranking_players_details' : 'print_ranking_teams_details', { count: rows.length })
+  // Mêlée tournante : le classement par équipe ne porte que sur le dernier tour.
+  const round = !byPlayers && isRotating(state.configuration) ? state.rounds.at(-1) : undefined
   return (
     <>
       <SheetHeader
         state={state}
         title={t(byPlayers ? 'print_ranking_per_players' : 'print_ranking_per_teams')}
-        details={t(byPlayers ? 'print_ranking_players_details' : 'print_ranking_teams_details', { count: rows.length })}
+        details={round ? `${details} · ${turnLabel(state, round.number)}` : details}
       />
+      {!byPlayers && registersPlayers(state) && <p>{t('group_teams_not_drawn')}</p>}
       <table className="sheet-ranking">
         <thead>
           <tr>
@@ -147,7 +198,11 @@ function Ranking({ state, byPlayers }: { state: ContestState; byPlayers: boolean
           {rows.map((row) => (
             <tr key={row.key}>
               <td>{row.position}</td>
-              <td>{row.name}</td>
+              <td>
+                {row.name}
+                {row.detail && ` - ${row.detail}`}
+                {row.withdrawn && ` (${t('team_withdrawn')})`}
+              </td>
               <td>{row.stats.wins}</td>
               <td>{row.stats.losses}</td>
               <td>{formatDifference(pointsDifference(row.stats))}</td>
@@ -161,6 +216,7 @@ function Ranking({ state, byPlayers }: { state: ContestState; byPlayers: boolean
 
 const TITLES: Record<PrintKind, string> = {
   confrontations: 'print_confrontation',
+  'confrontations-players': 'print_confrontation',
   'ranking-teams': 'print_ranking_per_teams',
   'ranking-players': 'print_ranking_per_players'
 }
@@ -201,8 +257,9 @@ export function PrintPreview({ contestId, kind }: { contestId: string; kind: Pri
       </div>
       <div className="print-sheet">
         {state && kind === 'confrontations' && <Confrontations state={state} />}
-        {state && kind === 'ranking-teams' && <Ranking state={state} byPlayers={false} />}
-        {state && kind === 'ranking-players' && <Ranking state={state} byPlayers />}
+        {state && kind === 'confrontations-players' && <PlayerConfrontations state={state} />}
+        {state && kind === 'ranking-teams' && <Ranking state={state} group="teams" />}
+        {state && kind === 'ranking-players' && <Ranking state={state} group="players" />}
       </div>
     </div>
   )

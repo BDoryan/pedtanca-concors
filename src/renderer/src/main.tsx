@@ -19,12 +19,14 @@ function route(hash: string): ReactNode {
   const [section, kind, id] = parts
   if (section === 'public' && id) {
     const publicKind = kind as PublicKind
-    if (publicKind === 'parties') return <PublicPartiesWindow contestId={id} />
-    if (publicKind === 'ranking') return <PublicRankingWindow contestId={id} />
+    if (publicKind === 'parties') return <PublicPartiesWindow contestId={id} group="teams" />
+    if (publicKind === 'parties-players') return <PublicPartiesWindow contestId={id} group="players" />
+    if (publicKind === 'ranking') return <PublicRankingWindow contestId={id} group="teams" />
+    if (publicKind === 'ranking-players') return <PublicRankingWindow contestId={id} group="players" />
   }
   if (section === 'print' && id) {
     const printKind = kind as PrintKind
-    if (printKind === 'confrontations' || printKind === 'ranking-teams' || printKind === 'ranking-players') {
+    if (['confrontations', 'confrontations-players', 'ranking-teams', 'ranking-players'].includes(printKind)) {
       return <PrintPreview contestId={id} kind={printKind} />
     }
   }

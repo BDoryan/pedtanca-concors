@@ -17,9 +17,9 @@ Vous pouvez recommencer autant de tours que nécessaire. Les équipes sont rappr
 
 Une fois le dernier tour souhaité terminé, cliquez sur **Terminer le concours** dans le panneau de fin de tour et confirmez.
 
-Le classement final apparaît sous le tableau des rencontres et dans la vue **Équipes**.
+Le classement final apparaît sous le tableau des rencontres et dans la vue **Participants**.
 
-Si vous avez déjà tiré un tour supplémentaire sans saisir aucun résultat, la vue **Équipes** permet de terminer le concours. Ce tour non joué est alors retiré, y compris son éventuelle exemption.
+Si vous avez déjà tiré un tour supplémentaire sans saisir aucun résultat, la vue **Participants** permet de terminer le concours. Ce tour non joué est alors retiré, y compris son éventuelle exemption.
 
 Si vous avez enregistré une partie du tour, terminez toutes les rencontres restantes avant de clôturer le concours. Les équipes disposeront ainsi du même nombre de tours comptabilisés (exemptions comprises).
 

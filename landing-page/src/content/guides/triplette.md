@@ -27,4 +27,4 @@ Indiquez à l’équipe exemptée de rester disponible pour le prochain tirage. 
 
 Avec neuf équipes et trois tours complets, douze parties ont été jouées et trois exemptions attribuées. Chaque équipe compte trois points de parcours. Vérifiez les scores puis consultez le [classement des équipes](../../fonctionnalites/classement/).
 
-Pour préparer des récompenses individuelles, ouvrez aussi le document **Joueurs**. Les trois partenaires d’une même équipe reprennent ses résultats.
+Pour préparer des récompenses individuelles, imprimez aussi le **Classement** avec **Par joueur**. Les trois partenaires d’une même équipe reprennent ses résultats.

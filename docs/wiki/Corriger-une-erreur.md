@@ -14,7 +14,7 @@ Cliquez sur **Rétablir** (flèche courbée vers la droite) pour rejouer la dern
 
 Chaque partie terminée peut être corrigée, même après d'autres tours ou une fois le concours terminé.
 
-1. Retrouvez la partie dans le **Tableau**, ou choisissez l'équipe dans la vue **Équipes** : ses résultats s'affichent à droite.
+1. Retrouvez la partie dans le **Tableau**, ou choisissez l'équipe dans la vue **Participants** : ses résultats s'affichent à droite.
 2. Cliquez sur le résultat, ou sur le crayon à côté. La fenêtre **Corriger le résultat** s'ouvre.
 3. Si le gagnant est faux, cliquez sur la bonne équipe, sous **Qui a gagné ?** : elle passe en doré.
 4. Choisissez le bon nombre de points pour l'équipe perdante.
@@ -24,7 +24,7 @@ Chaque partie terminée peut être corrigée, même après d'autres tours ou une
 
 ## Une équipe arrive en retard
 
-1. Dans la vue **Équipes**, cliquez sur **Équipe en retard**, sous la recherche.
+1. Dans la vue **Participants**, cliquez sur **Équipe en retard**, sous la recherche.
 2. Saisissez les noms des joueurs.
 3. Si une équipe est exemptée, choisissez **Jouer tout de suite** (elles jouent l'une contre l'autre) ou **Au tour suivant**. Sinon, cliquez sur **Ajouter cette équipe** : elle entre au prochain tirage.
 
@@ -34,12 +34,12 @@ Chaque tour manqué compte comme une défaite 6 à 13.
 
 ## Une équipe abandonne
 
-1. Dans la vue **Équipes**, choisissez l'équipe dans la liste.
+1. Dans la vue **Participants**, choisissez l'équipe dans la liste.
 2. En haut de sa fiche, cliquez sur **Abandon de l'équipe** et confirmez.
 
 Son adversaire gagne la partie en cours 13 à 6 ; vous pouvez ensuite corriger ce score. L'équipe garde ses résultats, mais n'est plus tirée. Il doit rester au moins deux équipes en jeu.
 
-À la mêlée tournante, on choisit le joueur dans la vue **Joueurs**, puis **Abandon du joueur**. Sa partie en cours continue pour ses partenaires : saisissez son score normalement. Il doit rester au moins quatre joueurs.
+À la mêlée tournante, on choisit le joueur dans la vue **Participants**, puis **Abandon du joueur**. Sa partie en cours continue pour ses partenaires : saisissez son score normalement. Il doit rester au moins quatre joueurs.
 
 ## Pourquoi un bouton est-il grisé ?
 

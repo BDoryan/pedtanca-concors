@@ -122,7 +122,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect.poll(openedUrls).toEqual([
       report.toString(),
       'https://www.pedtanca.fr/',
-      'https://github.com/BDoryan/pedtanca-poc'
+      'https://github.com/BDoryan/pedtanca-concors'
     ])
     // États envoyés comme le ferait le module de mise à jour.
     const sendUpdate = (status: object) =>
@@ -191,7 +191,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // Assistant : une question par écran.
     await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
     await expect(page.getByRole('heading', { name: 'Comment s’appelle votre concours ?' })).toBeVisible()
-    await expect(page.locator('.stepper li')).toHaveText(['1Nom', '2Déroulement', '3Inscription', '4Équipes', '5Vérification'])
+    await expect(page.locator('.stepper li')).toHaveText(['1Nom', '2Déroulement', '3Inscription', '4Équipes', '5Parties', '6Vérification'])
     const next = page.getByRole('button', { name: 'Suivant' })
     await expect(next).toBeDisabled()
     await page.getByLabel('Nom du concours').fill('Concours du dimanche')
@@ -212,6 +212,8 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await page.locator('.big-choice', { hasText: 'Doublette' }).click()
     await shot(page, '03-assistant-etape2')
     await next.click()
+    await expect(page.getByRole('heading', { name: 'Comment se jouent les parties ?' })).toBeVisible()
+    await next.click()
     const summary = page.locator('.wizard-summary')
     await expect(summary).toContainText('Concours du dimanche')
     await expect(summary).toContainText('Doublette · 2 joueurs · Pétanque')
@@ -219,6 +221,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // « Modifier » ramène à l'étape concernée, sans rien perdre.
     await summary.getByRole('button', { name: 'Modifier' }).first().click()
     await expect(page.getByLabel('Nom du concours')).toHaveValue('Concours du dimanche')
+    await next.click()
     await next.click()
     await next.click()
     await next.click()
@@ -279,18 +282,19 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     const header = (await board.locator('.round-header').first().boundingBox())!
     const firstCard = (await board.locator('.party-card').first().boundingBox())!
     expect(header.y + header.height).toBeLessThanOrEqual(firstCard.y)
-    // En-tête d'une partie : terrain et durée ne se chevauchent pas, et aucun texte ne passe à la ligne.
+    // En-tête d'une partie : terrain et durée sous le titre, sur une ligne, sans se chevaucher.
     const head = board.locator('.party-card').first().locator('.party-head')
     await expect(head.locator('.terrain-badge')).toHaveText('Terrain 1')
-    // Statut repéré par la couleur : la durée seule, « En cours » n'est plus écrit.
-    await expect(head.locator('.party-time')).toHaveClass(/running/)
+    // La durée seule : « En cours » est réservé aux lecteurs d'écran.
     await expect(head.locator('.party-time')).toHaveText("moins d'1 min")
     await expect(head.locator('.party-time')).toHaveAttribute('aria-label', "En cours depuis moins d'1 min")
     const badge = (await head.locator('.terrain-badge').boundingBox())!
     const time = (await head.locator('.party-time').boundingBox())!
-    const apart = time.y >= badge.y + badge.height || time.x >= badge.x + badge.width
-    expect(apart).toBe(true)
-    for (const part of ['.party-head-main', '.terrain-badge', '.party-time']) {
+    const title = (await head.locator('.party-title').boundingBox())!
+    expect(badge.y).toBeGreaterThanOrEqual(title.y + title.height)
+    expect(Math.round(time.y)).toBe(Math.round(badge.y))
+    expect(time.x).toBeGreaterThanOrEqual(badge.x + badge.width)
+    for (const part of ['.party-title', '.terrain-badge', '.party-time']) {
       expect((await head.locator(part).boundingBox())!.height).toBeLessThan(34)
     }
     await shot(page, '05-tableau-tour1')
@@ -325,8 +329,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // La gagnante ressort en doré, la perdante reste gris perle.
     await expect(finishedCard.locator('.party-team.winner')).toHaveCSS('background-color', 'rgb(253, 240, 196)')
     await expect(finishedCard.locator('.party-team.loser')).toHaveCSS('background-color', 'rgb(233, 236, 236)')
-    await expect(finishedCard.locator('.party-time')).not.toHaveClass(/running/)
-    await expect(board.locator('.party-card').nth(1).locator('.party-time')).toHaveClass(/running/)
+    await expect(board.locator('.party-card').nth(1).locator('.party-time')).toHaveAttribute('aria-label', /^En cours/)
+    // Le crayon reste en haut à droite de la carte.
+    const cardBox = (await finishedCard.boundingBox())!
+    const pencil = (await finishedCard.locator('.party-correct').boundingBox())!
+    expect(pencil.x + pencil.width).toBeGreaterThan(cardBox.x + cardBox.width - 16)
+    expect(pencil.y).toBeLessThan(cardBox.y + 16)
 
     // Annuler puis rétablir.
     await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
@@ -396,10 +404,10 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     const firstWinner = await board.locator('.round-row').first().locator('.party-team.winner .party-team-name').first().innerText()
     const viewSwitch = page.getByRole('group', { name: 'Affichage' })
     await expect(viewSwitch.getByRole('button', { name: 'Tableau', exact: true })).toHaveAttribute('aria-pressed', 'true')
-    await viewSwitch.getByRole('button', { name: 'Équipes', exact: true }).click()
-    await expect(viewSwitch.getByRole('button', { name: 'Équipes', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await viewSwitch.getByRole('button', { name: 'Participants', exact: true }).click()
+    await expect(viewSwitch.getByRole('button', { name: 'Participants', exact: true })).toHaveAttribute('aria-pressed', 'true')
     // La vue affichée est soulignée de vert menthe ; l'autre ne l'est pas.
-    await expect(viewSwitch.getByRole('button', { name: 'Équipes', exact: true })).toHaveCSS('box-shadow', /rgb\(43, 221, 170\)/)
+    await expect(viewSwitch.getByRole('button', { name: 'Participants', exact: true })).toHaveCSS('box-shadow', /rgb\(43, 221, 170\)/)
     await expect(viewSwitch.getByRole('button', { name: 'Tableau', exact: true })).not.toHaveCSS('box-shadow', /rgb\(43, 221, 170\)/)
     const mainPanel = page.locator('.main-panel')
     await expect(mainPanel.locator('.party-row')).toHaveCount(2)
@@ -487,7 +495,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await shot(page, '07h-equipe-abandon')
     await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Tableau', exact: true }).click()
     await shot(page, '07i-tableau-corriger')
-    await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Équipes', exact: true }).click()
+    await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Participants', exact: true }).click()
     // Retour à la situation d'avant : l'abandon puis l'inscription sont annulés.
     await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
     await expect(page.locator('.team-row.withdrawn')).toHaveCount(0)
@@ -507,15 +515,26 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(publicWindow.locator('.confrontation')).toHaveCount(2)
     await shot(publicWindow, '08-ecran-public-parties')
     await publicWindow.close()
+    // Le même écran, joueur par joueur.
+    await page.getByRole('button', { name: 'Écran public' }).click()
+    await publicChoice.getByRole('button', { name: 'Par joueur' }).click()
+    const [playersWindow] = await Promise.all([
+      app.waitForEvent('window'),
+      publicChoice.getByRole('button', { name: 'Parties en cours' }).click()
+    ])
+    await fitWindows(app)
+    await expect(playersWindow.locator('.player-line')).toHaveCount(8)
+    await shot(playersWindow, '08b-ecran-public-joueurs')
+    await playersWindow.close()
 
     // Aperçu d'impression du classement par équipes.
     const [printWindow] = await Promise.all([
       app.waitForEvent('window'),
       (async () => {
         await page.getByRole('button', { name: 'Imprimer' }).click()
-        await expect(page.getByRole('dialog').locator('.choice-tile')).toHaveCount(3)
+        await expect(page.getByRole('dialog').locator('.choice-tile')).toHaveCount(2)
         await shot(page, '09a-choix-impression')
-        await page.getByRole('dialog').getByRole('button', { name: 'Équipes Classement' }).click()
+        await page.getByRole('dialog').getByRole('button', { name: 'Classement' }).click()
       })()
     ])
     await fitWindows(app)

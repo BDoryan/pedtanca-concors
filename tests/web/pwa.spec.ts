@@ -74,6 +74,7 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
   await next.click()
   await page.locator('.big-choice', { hasText: 'Tête-à-tête' }).click()
   await next.click()
+  await next.click()
   await page.getByRole('button', { name: 'Créer le concours' }).click()
   await page.getByRole('button', { name: "Effectuer une simulation d'équipe" }).click()
   await page.getByLabel('Définir la quantité').fill('4')
@@ -87,7 +88,7 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
   const [publicPage] = await Promise.all([
     context.waitForEvent('page'),
     (async () => {
-      await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Équipes', exact: true }).click()
+      await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Participants', exact: true }).click()
       await page.getByRole('button', { name: 'Écran public' }).click()
       await page.getByRole('dialog').getByRole('button', { name: 'Parties en cours' }).click()
     })()

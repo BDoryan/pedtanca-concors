@@ -51,7 +51,7 @@ export interface Party {
 export interface Round {
   number: number
   parties: Party[]
-  /** Équipe exempte de ce tour, déclarée gagnante 13 à 6. */
+  /** Équipe exempte de ce tour, déclarée gagnante (13 à 6 en 13 points). */
   bye: number | null
 }
 
@@ -66,17 +66,20 @@ export interface Stats {
   byes: number
 }
 
-/** Actions enregistrées dans l'historique d'un concours. */
+/**
+ * Actions enregistrées dans l'historique d'un concours.
+ * `winnerScore` : points de l'équipe gagnante quand le temps a arrêté la partie avant le score à atteindre.
+ */
 export type ContestAction =
   | { type: 'addTeam'; players: string[] }
   | { type: 'removeTeam'; teamId: number }
   | { type: 'simulate'; count: number; seed: number }
   | { type: 'start'; seed: number; at?: string }
-  | { type: 'setResult'; partyId: string; winner: number; loserScore: number; seed: number; at?: string }
+  | { type: 'setResult'; partyId: string; winner: number; loserScore: number; winnerScore?: number; seed: number; at?: string }
   /** `noRematch` : tirage qui évite les revanches ; absent des tirages enregistrés avant la version 3.1. */
   | { type: 'nextRound'; seed: number; at?: string; noRematch?: boolean }
   /** Corrige le résultat d'une partie terminée, quel que soit son tour. */
-  | { type: 'correctResult'; partyId: string; winner: number; loserScore: number }
+  | { type: 'correctResult'; partyId: string; winner: number; loserScore: number; winnerScore?: number }
   /** Équipe inscrite après le démarrage ; `playNow` : elle joue tout de suite contre l'équipe exemptée. */
   | { type: 'addLateTeam'; players: string[]; playNow?: boolean; at?: string }
   | { type: 'withdrawTeam'; teamId: number; at?: string }

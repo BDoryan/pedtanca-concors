@@ -13,13 +13,13 @@ Le bouton **Imprimer** se trouve dans la barre d’outils du concours. Le choix 
 
 ## Après le tirage
 
-Choisissez **Rencontres** pour obtenir les parties en cours, les numéros et les noms des équipes. L’index permet à un joueur de retrouver sa partie à partir de son numéro. L’éventuelle équipe exemptée est également indiquée.
+Choisissez **Par équipe**, puis **Parties en cours**, pour obtenir les parties en cours, les numéros et les noms des équipes. L’index permet à un joueur de retrouver sa partie à partir de son numéro. Avec **Par joueur**, la feuille range les joueurs par ordre alphabétique. L’éventuelle équipe exemptée est également indiquée.
 
 > Imprimez la feuille juste après le tirage. Si deux scores sont déjà saisis, ces deux parties terminées ne figurent plus sur la liste des rencontres en cours.
 
 ## Pour la remise des prix
 
-Le document **Équipes** présente le classement avec les victoires, les défaites et les différences de points. Utilisez **Joueurs** pour remettre une liste nominative au responsable du club. Relisez les noms avant de lancer l’impression.
+Avec **Par équipe**, le **Classement** présente les équipes avec les victoires, les défaites et les différences de points. Utilisez **Par joueur** pour remettre une liste nominative au responsable du club. Relisez les noms avant de lancer l’impression.
 
 ## Garder un PDF
 

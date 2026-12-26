@@ -4,7 +4,9 @@ Les écrans publics permettent aux joueurs de suivre les rencontres et le classe
 
 1. Ouvrez un concours démarré.
 2. Cliquez sur **Écran public** dans la barre d'outils.
-3. Choisissez **Parties en cours**.
+3. Choisissez **Par équipe** ou **Par joueur**, puis **Parties en cours**.
+
+**Par joueur**, chacun trouve son nom dans l'ordre alphabétique, avec sa partie, son équipe et ses adversaires.
 
 Depuis l'accueil, le bouton **Afficher pour le public** d'un concours en cours donne aussi accès à cet écran.
 
@@ -14,7 +16,7 @@ Les numéros d'équipe et les noms des joueurs sont affichés en grand. Lorsqu'u
 
 ## Afficher le classement
 
-Cliquez sur **Écran public**, puis choisissez **Classement**. Les deux écrans peuvent rester ouverts en même temps.
+Cliquez sur **Écran public**, choisissez **Par équipe** ou **Par joueur**, puis **Classement**. Les deux écrans peuvent rester ouverts en même temps.
 
 Le classement se met à jour à mesure que vous enregistrez les résultats. Si la liste dépasse la hauteur disponible, elle défile automatiquement, avec une pause aux extrémités.
 

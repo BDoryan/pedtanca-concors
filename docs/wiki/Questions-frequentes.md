@@ -1,6 +1,6 @@
 ## PedTanca est-il gratuit ?
 
-Oui. PedTanca est un projet étudiant, gratuit et open source, distribué sous [licence GPL-3.0 ou ultérieure](https://github.com/BDoryan/pedtanca-poc/blob/main/LICENSE).
+Oui. PedTanca est un projet étudiant, gratuit et open source, distribué sous [licence GPL-3.0 ou ultérieure](https://github.com/BDoryan/pedtanca-concors/blob/main/LICENSE).
 
 ## Puis-je organiser un concours sans internet ?
 
@@ -32,7 +32,7 @@ Son résultat est déjà enregistré. Cliquez sur ce résultat pour [changer le 
 
 ## Une équipe arrive en retard ou s'en va
 
-Les deux sont possibles pendant le concours, depuis la vue **Équipes**. Suivez le guide [Corriger une erreur](Corriger-une-erreur.md#une-équipe-arrive-en-retard).
+Les deux sont possibles pendant le concours, depuis la vue **Participants**. Suivez le guide [Corriger une erreur](Corriger-une-erreur.md#une-équipe-arrive-en-retard).
 
 ## Deux équipes peuvent-elles jouer deux fois l'une contre l'autre ?
 

@@ -18,7 +18,7 @@ import { bugReportUrl } from '../shared/bugReport'
 import { LINKS } from '../shared/links'
 import { t } from '../shared/i18n'
 import { contestActionSchema } from '../shared/schema'
-import { COMPOSITIONS, COURSES, DISCIPLINES, FORMATIONS } from '../engine/configuration'
+import { COMPOSITIONS, COURSES, DISCIPLINES, FORMATIONS, MINUTES_RANGE, POINTS_RANGE } from '../engine/configuration'
 import { ContestStore } from './store'
 import { Updater } from './updater'
 
@@ -40,10 +40,12 @@ const configurationSchema = z.object({
   course: z.enum(COURSES),
   composition: z.enum(COMPOSITIONS),
   formation: z.enum(FORMATIONS),
-  consolation: z.boolean().optional()
+  consolation: z.boolean().optional(),
+  points: z.number().int().min(POINTS_RANGE.min).max(POINTS_RANGE.max).optional(),
+  minutes: z.number().int().min(MINUTES_RANGE.min).max(MINUTES_RANGE.max).optional()
 })
-const printKind = z.enum(['confrontations', 'ranking-teams', 'ranking-players'])
-const publicKind = z.enum(['parties', 'ranking'])
+const printKind = z.enum(['confrontations', 'confrontations-players', 'ranking-teams', 'ranking-players'])
+const publicKind = z.enum(['parties', 'parties-players', 'ranking', 'ranking-players'])
 const linkTarget = z.enum(['repository', 'pedtanca'])
 
 // ---------------------------------------------------------------------------

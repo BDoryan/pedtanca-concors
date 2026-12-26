@@ -1,6 +1,6 @@
+import { concededPoints, winningPoints } from './configuration'
 import { finishedPartiesOf, isEditable } from './contest'
 import { findEntry, teamsOfEntry } from './scrum'
-import { BYE_POINTS_CONCEDED, WINNER_POINTS } from './ranking'
 import type { ContestState, Party } from './types'
 
 /** Un tour vu par une équipe, ou par un joueur de mêlée tournante : sa partie jouée, son exemption, ou son absence si elle est arrivée en retard. */
@@ -23,6 +23,7 @@ export function teamResults(state: ContestState, entryId: number): TeamResult[] 
   if (isEditable(state.status)) return []
   const joined = findEntry(state, entryId)?.joinedRound ?? 1
   const teams = new Set(teamsOfEntry(state, entryId).map((team) => team.id))
+  const [win, conceded] = [winningPoints(state.configuration), concededPoints(state.configuration)]
   const played = finishedPartiesOf(state, entryId).map(({ party, number }): TeamResult => {
     const isA = teams.has(party.teamA)
     return {
@@ -39,11 +40,11 @@ export function teamResults(state: ContestState, entryId: number): TeamResult[] 
   })
   const others = state.rounds.flatMap((round): TeamResult[] => {
     if (round.number < joined) {
-      return [{ kind: 'missed', round: round.number, won: false, points: BYE_POINTS_CONCEDED, opponentPoints: WINNER_POINTS }]
+      return [{ kind: 'missed', round: round.number, won: false, points: conceded, opponentPoints: win }]
     }
     if (round.bye === null || !teams.has(round.bye)) return []
     return [
-      { kind: 'bye', round: round.number, won: true, points: WINNER_POINTS, opponentPoints: BYE_POINTS_CONCEDED, team: round.bye }
+      { kind: 'bye', round: round.number, won: true, points: win, opponentPoints: conceded, team: round.bye }
     ]
   })
   return [...played, ...others].sort((a, b) => b.round - a.round)

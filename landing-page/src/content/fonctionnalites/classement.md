@@ -6,7 +6,7 @@ ordre: 4
 couverture: ../../assets/aplats/classement.webp
 capture:
   image: ../../../../docs/wiki/images/classement-final.png
-  legende: Le classement final dans la vue Équipes
+  legende: Le classement final dans la vue Participants
 ---
 
 Après le dernier score, faut-il attendre qu’une personne additionne toutes les feuilles ? PedTanca actualise le classement chaque fois que vous enregistrez un résultat.

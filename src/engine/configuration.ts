@@ -29,6 +29,32 @@ export interface ContestConfiguration {
   formation: Formation
   /** Poules : les équipes éliminées jouent un concours B. */
   consolation?: boolean
+  /** Points pour gagner une partie ; absent : 13. */
+  points?: number
+  /** Durée limite d'une partie, en minutes ; absent : sans limite. */
+  minutes?: number
+}
+
+export const DEFAULT_POINTS = 13
+/** Choix courants proposés à la création, en plus d'une valeur sur mesure ; null : sans limite de temps. */
+export const POINTS_CHOICES: readonly number[] = [13, 11, 9, 7]
+export const MINUTES_CHOICES: readonly (number | null)[] = [null, 45, 60, 75, 90]
+/** Valeurs acceptées, à la création comme dans un fichier. */
+export const POINTS_RANGE = { min: 5, max: 21 }
+export const MINUTES_RANGE = { min: 5, max: 240 }
+
+export function isWithin(value: number | undefined, { min, max }: { min: number; max: number }): boolean {
+  return value === undefined || (Number.isInteger(value) && value >= min && value <= max)
+}
+
+/** Points de l'équipe qui gagne une partie jouée jusqu'au bout. */
+export function winningPoints(configuration: ContestConfiguration): number {
+  return configuration.points ?? DEFAULT_POINTS
+}
+
+/** Points encaissés lors d'une victoire d'office : 6 quand on joue en 13 points, 5 en 11 points. */
+export function concededPoints(configuration: ContestConfiguration): number {
+  return Math.floor(winningPoints(configuration) / 2)
 }
 
 /** Nombre de joueurs par équipe. */
@@ -132,6 +158,9 @@ export function validateConfiguration(configuration: ContestConfiguration): stri
   }
   if (!COMPOSITION_FORMATIONS[composition].includes(formation)) {
     return 'contest_configuration_failed_caused_by_invalid_formation'
+  }
+  if (!isWithin(configuration.points, POINTS_RANGE) || !isWithin(configuration.minutes, MINUTES_RANGE)) {
+    return 'contest_configuration_not_available'
   }
   if (!isCourseAvailable(course) || !isCompositionAvailable(composition)) {
     return 'contest_configuration_not_available'
