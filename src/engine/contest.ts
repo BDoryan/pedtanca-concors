@@ -3,6 +3,7 @@ import { generatePlayerName } from './names'
 import { pairTeams, meetingsOf } from './pairing'
 import { BYE_POINTS_CONCEDED, computeTeamStats, teamRanking, WINNER_POINTS } from './ranking'
 import { MINIMUM_TEAMS } from './rules'
+import { drawScrumTeams, isScrum, MINIMUM_SCRUM_PLAYERS, registersPlayers } from './scrum'
 import { createRng, randomInt, shuffle, type Rng } from './rng'
 import {
   CONTEST_FILE_FORMAT,
@@ -163,8 +164,14 @@ export function applyAction(state: ContestState, action: ContestAction): Contest
   }
 }
 
-function statusForTeams(teamCount: number): ContestStatus {
-  return teamCount >= MINIMUM_TEAMS ? 'READY' : 'WAITING'
+/** Prêt à démarrer : assez d'équipes, ou assez de joueurs pour une mêlée. */
+function statusForEntries(state: ContestState, count: number): ContestStatus {
+  return count >= (isScrum(state.configuration) ? MINIMUM_SCRUM_PLAYERS : MINIMUM_TEAMS) ? 'READY' : 'WAITING'
+}
+
+/** Joueurs par inscription : un seul tant que les équipes de la mêlée ne sont pas tirées. */
+export function entrySize(state: ContestState): number {
+  return registersPlayers(state) ? 1 : FORMATION_SIZE[state.configuration.formation]
 }
 
 function assertEditable(state: ContestState): void {
@@ -175,7 +182,7 @@ function assertEditable(state: ContestState): void {
 function checkPlayers(state: ContestState, rawPlayers: readonly string[]): string[] {
   // Comme dans l'ancienne version, une équipe peut être inscrite incomplète :
   // de 1 joueur jusqu'au nombre prévu par la formation. Les champs vides sont ignorés.
-  const size = FORMATION_SIZE[state.configuration.formation]
+  const size = entrySize(state)
   const players = rawPlayers.map((name) => name.trim()).filter((name) => name.length > 0)
   if (players.length === 0 || players.length > size) {
     throw new ContestError('complete_form')
@@ -189,7 +196,10 @@ function checkPlayers(state: ContestState, rawPlayers: readonly string[]): strin
   const taken = new Set(state.teams.flatMap((team) => team.players.map((p) => p.toLowerCase())))
   const duplicate = players.find((name) => taken.has(name.toLowerCase()))
   if (duplicate) {
-    throw new ContestError('contest_add_team_exception_players_already_in_list', { username: duplicate })
+    throw new ContestError(
+      registersPlayers(state) ? 'scrum_player_already_registered' : 'contest_add_team_exception_players_already_in_list',
+      { username: duplicate }
+    )
   }
   return players
 }
@@ -198,14 +208,14 @@ function addTeam(state: ContestState, rawPlayers: readonly string[]): ContestSta
   assertEditable(state)
   const players = checkPlayers(state, rawPlayers)
   const teams = [...state.teams, { id: state.nextTeamId, players }]
-  return { ...state, teams, nextTeamId: state.nextTeamId + 1, status: statusForTeams(teams.length) }
+  return { ...state, teams, nextTeamId: state.nextTeamId + 1, status: statusForEntries(state, teams.length) }
 }
 
 function removeTeam(state: ContestState, teamId: number): ContestState {
   assertEditable(state)
   if (!state.teams.some((team) => team.id === teamId)) throw new ContestError('contest_team_not_found')
   const teams = state.teams.filter((team) => team.id !== teamId)
-  return { ...state, teams, status: statusForTeams(teams.length) }
+  return { ...state, teams, status: statusForEntries(state, teams.length) }
 }
 
 function simulate(state: ContestState, count: number, rng: Rng): ContestState {
@@ -213,7 +223,7 @@ function simulate(state: ContestState, count: number, rng: Rng): ContestState {
   if (!Number.isInteger(count) || count < 1 || count > MAX_SIMULATED_TEAMS) {
     throw new ContestError('simulate_invalid_count', { max: String(MAX_SIMULATED_TEAMS) })
   }
-  const size = FORMATION_SIZE[state.configuration.formation]
+  const size = entrySize(state)
   const taken = new Set(state.teams.flatMap((team) => team.players.map((p) => p.toLowerCase())))
   let next = state
   for (let i = 0; i < count; i++) {
@@ -228,13 +238,17 @@ function simulate(state: ContestState, count: number, rng: Rng): ContestState {
   return next
 }
 
+/** Démarrage : une mêlée tire d'abord ses équipes, gardées jusqu'à la fin ; puis le premier tour est tiré. */
 function start(state: ContestState, rng: Rng, at: string | null): ContestState {
   if (state.status !== 'READY') throw new ContestError('contest_not_ready')
+  const { configuration } = state
+  const teams = isScrum(configuration) ? drawScrumTeams(state.teams, configuration.formation, rng) : state.teams
+  const nextTeamId = isScrum(configuration) ? teams.length + 1 : state.nextTeamId
   const startOrder = shuffle(
-    state.teams.map((team) => team.id),
+    teams.map((team) => team.id),
     rng
   )
-  const started: ContestState = { ...state, status: 'START', startOrder, rounds: [] }
+  const started: ContestState = { ...state, status: 'START', teams, nextTeamId, startOrder, rounds: [] }
   return { ...started, rounds: [generateRound(started, 1, rng, at)] }
 }
 

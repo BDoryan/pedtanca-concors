@@ -48,7 +48,7 @@ describe('création', () => {
     expect(validateConfiguration({ ...DEFAULT_CONFIGURATION, course: 'POOLS_DAM' })).toBe(
       'contest_configuration_not_available'
     )
-    expect(validateConfiguration({ ...DEFAULT_CONFIGURATION, composition: 'SCRUM', formation: 'DOUBLETS' })).toBe(
+    expect(validateConfiguration({ ...DEFAULT_CONFIGURATION, composition: 'ROTATING_SCRUM', formation: 'DOUBLETS' })).toBe(
       'contest_configuration_not_available'
     )
     expect(validateConfiguration({ ...DEFAULT_CONFIGURATION, formation: 'TRIPLETS' })).toBeNull()

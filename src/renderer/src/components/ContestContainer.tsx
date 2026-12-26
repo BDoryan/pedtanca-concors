@@ -12,7 +12,7 @@ import {
   faUser,
   faUsers
 } from '@fortawesome/free-solid-svg-icons'
-import { canRedo, canUndo, checkStart, isEditable, newSeed, type ContestFile, type ContestState } from '@engine/index'
+import { canRedo, canUndo, checkStart, isEditable, newSeed, registersPlayers, replay, type ContestFile, type ContestState } from '@engine/index'
 import type { PrintKind } from '@shared/api'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
@@ -65,7 +65,7 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
     }
     const next = dialogs.check(await window.pm.dispatch(state.id, { type: 'start', seed: newSeed() }))
     if (next) {
-      track('contest_started', { teams: state.teams.length })
+      track('contest_started', { teams: replay(next).teams.length })
       upsertContest(next)
       setPanel('board')
     }
@@ -77,14 +77,18 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
   }
 
   const print = async () => {
-    const kinds: PrintKind[] = ['confrontations', 'ranking-teams', 'ranking-players']
+    // Mêlée pas encore tirée : il n'y a pas d'équipes à imprimer.
+    const drawn = !registersPlayers(state)
+    const kinds: PrintKind[] = ['confrontations', ...(drawn ? (['ranking-teams'] as const) : []), 'ranking-players']
     const choice = await dialogs.message(
       'primary',
       t('print_dialog_title'),
       [t('print_dialog_message')],
       [
         { label: t('print_choice_confrontations'), caption: t('print_choice_confrontations_caption'), icon: faHandshake, style: 'choice' },
-        { label: t('print_choice_teams'), caption: t('print_choice_ranking_caption'), icon: faUsers, style: 'choice' },
+        ...(drawn
+          ? [{ label: t('print_choice_teams'), caption: t('print_choice_ranking_caption'), icon: faUsers, style: 'choice' as const }]
+          : []),
         { label: t('print_choice_players'), caption: t('print_choice_ranking_caption'), icon: faUser, style: 'choice' },
         { label: t('cancel'), style: 'flat' }
       ]
@@ -205,8 +209,8 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
             <button
               type="button"
               className="tool"
-              title={t('simulate_teams')}
-              aria-label={t('simulate_teams')}
+              title={t(registersPlayers(state) ? 'scrum_simulate' : 'simulate_teams')}
+              aria-label={t(registersPlayers(state) ? 'scrum_simulate' : 'simulate_teams')}
               onClick={simulate}
             >
               <Icon icon={faFlask} size={19} />

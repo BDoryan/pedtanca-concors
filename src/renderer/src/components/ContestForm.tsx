@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { faCheck, faChevronLeft, faChevronRight, faPen, faUser, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons'
+import { faCheck, faChevronLeft, faChevronRight, faPen, faShuffle, faUser, faUserGroup, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons'
 import {
   AVAILABLE_COURSES,
   COMPOSITION_FORMATIONS,
@@ -15,6 +15,7 @@ import {
 } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
+import { formationLabel } from '../lib/format'
 import { useDialogs } from '../lib/dialogs'
 import { Icon } from './ui'
 import { track } from '../lib/analytics'
@@ -96,8 +97,8 @@ function Players({ formation }: { formation: Formation }) {
 
 /**
  * Assistant de création, pensé pour des personnes peu habituées à l'informatique : une question par
- * écran, sans jargon. Les étapes où un seul choix est disponible (déroulement, composition) ne sont
- * pas montrées ; elles reviendront d'elles-mêmes quand d'autres choix seront pris en charge.
+ * écran, sans jargon. Une étape où un seul choix est disponible (déroulement) n'est pas montrée ;
+ * elle reviendra d'elle-même quand d'autres choix seront pris en charge.
  */
 export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => void }) {
   const dialogs = useDialogs()
@@ -208,6 +209,7 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
             options={compositions}
             title={(composition) => t(LABELS.composition[composition][0])}
             caption={(composition) => t(LABELS.composition[composition][1])}
+            visual={(composition) => <Icon icon={composition === 'SELECTION' ? faUserGroup : faShuffle} />}
             onChange={(composition) => {
               update({ composition })
               if (formation && !COMPOSITION_FORMATIONS[composition].includes(formation)) setFormation(null)
@@ -258,7 +260,7 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
             <div>
               <dt>{t('wizard_summary_teams')}</dt>
               <dd>
-                {t(LABELS.formation[formation][0])} · {playersLabel(formation)} ·{' '}
+                {formationLabel({ ...configuration, formation })} · {playersLabel(formation)} ·{' '}
                 {t(LABELS.discipline[configuration.discipline][0])}
               </dd>
               <button type="button" className="btn outline-secondary sm" onClick={() => goTo('teams')}>

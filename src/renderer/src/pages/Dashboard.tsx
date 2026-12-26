@@ -11,7 +11,8 @@ import { Icon } from '../components/ui'
 import { upsertContest, useContest, useContests } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { IMAGES } from '../lib/icons'
-import { describe, formationLabel, teamsLabel, Welcome } from './Welcome'
+import { entriesLabel, formationLabel } from '../lib/format'
+import { describe, Welcome } from './Welcome'
 
 type View = { kind: 'empty' } | { kind: 'form'; key: number } | { kind: 'contest'; id: string }
 
@@ -33,12 +34,12 @@ function ContestCard({ file, active, onOpen, onDeleted }: { file: ContestFile; a
   return (
     <div className={`contest-pane${active ? ' active' : ''}`}>
       <button type="button" className="contest-pane-open" aria-current={active ? 'page' : undefined} onClick={onOpen}>
-        <span className="title" title={`${file.name} · ${formationLabel(file)}`}>
+        <span className="title" title={`${file.name} · ${formationLabel(file.configuration)}`}>
           {file.name}
         </span>
         <span className="subtitle">
           <span className={`pane-tag ${info.tone}`}>{info.tag}</span>
-          <span className="meta">{teamsLabel(state.teams.length)}</span>
+          <span className="meta">{entriesLabel(state)}</span>
         </span>
       </button>
       <div className="pane-actions">

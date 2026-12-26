@@ -15,7 +15,17 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 
 ## [3.2.0] — non publiée
 
+### Ajouté
+
+- Mêlée : les joueurs s'inscrivent seuls, un nom après l'autre, et les équipes sont tirées au sort au démarrage.
+  Elles restent les mêmes jusqu'à la fin. Il faut au moins 8 joueurs.
+- Mêlée : si le compte ne tombe pas juste, quelques triplettes complètent les doublettes, ou l'inverse.
+  Tout le monde joue et personne n'est exempté au premier tour. La répartition s'affiche avant de démarrer.
+- Mêlée : la feuille des rencontres liste les joueurs par ordre alphabétique, avec leur équipe et leur partie.
+
 ### Modifié
+
+- Création d'un concours : une question de plus, « Comment sont formées les équipes ? ».
 
 - Écran public : un seul bouton, dans la barre du haut. On choisit ensuite ce que les joueurs verront,
   les parties en cours ou le classement.

@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { MAX_SIMULATED_TEAMS, newSeed, type ContestState } from '@engine/index'
+import { MAX_SIMULATED_TEAMS, newSeed, registersPlayers, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
 import { track } from '../lib/analytics'
 
-function SimulationDialog({ onSubmit, close }: { onSubmit: (count: number) => void; close: () => void }) {
+function SimulationDialog({ single, onSubmit, close }: { single: boolean; onSubmit: (count: number) => void; close: () => void }) {
   const [value, setValue] = useState('')
   const count = Number(value)
   const valid = Number.isInteger(count) && count >= 1 && count <= MAX_SIMULATED_TEAMS
@@ -13,7 +13,7 @@ function SimulationDialog({ onSubmit, close }: { onSubmit: (count: number) => vo
     <DialogFrame
       type="warning"
       title={t('simulate_dialog_title')}
-      messages={[t('simulate_dialog_message')]}
+      messages={[t(single ? 'scrum_simulate_message' : 'simulate_dialog_message')]}
       buttons={[
         { label: t('cancel'), style: 'flat' },
         { label: t('continue'), style: 'success' }
@@ -51,6 +51,7 @@ export function useSimulation(state: ContestState): () => void {
   return () => {
     dialogs.open((close) => (
       <SimulationDialog
+        single={registersPlayers(state)}
         close={close}
         onSubmit={async (count) => {
           const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'simulate', count, seed: newSeed() }))

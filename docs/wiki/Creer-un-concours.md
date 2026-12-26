@@ -8,7 +8,16 @@ Cliquez sur **Suivant**.
 
 ![Nom du concours dans l’assistant](images/creation-nom.png)
 
-## 2. Choisir la formation et le jeu
+## 2. Choisir comment se forment les équipes
+
+À la question **Comment sont formées les équipes ?**, choisissez :
+
+- **Équipes déjà formées** : les joueurs s'inscrivent ensemble, par équipe ;
+- **Mêlée** : chacun s'inscrit seul, et les équipes sont tirées au sort au démarrage. Elles restent les mêmes jusqu'à la fin.
+
+Cliquez sur **Suivant**.
+
+## 3. Choisir la formation et le jeu
 
 À la question **Combien de joueurs par équipe ?**, choisissez la formation prévue.
 
@@ -18,13 +27,15 @@ Cliquez sur **Suivant**.
 | Doublette | 2 |
 | Triplette | 3 |
 
+La mêlée se joue en doublette ou en triplette.
+
 Dans **Jeu**, sélectionnez la discipline appropriée (Pétanque, Pétanque provençale ou Pétanque lyonnaise). Le moteur utilise actuellement des parties à 13 points pour ces choix.
 
 Cliquez sur **Suivant**.
 
 ![Choix de la formation et de la discipline](images/creation-formation.png)
 
-## 3. Vérifier la configuration
+## 4. Vérifier la configuration
 
 L'écran **Tout est bon ?** récapitule le nom du concours, sa formation et son déroulement. Utilisez **Modifier** pour revenir au choix concerné.
 
@@ -34,9 +45,9 @@ Cliquez sur **Créer le concours**. Il apparaît dans la liste **Mes concours** 
 
 ## Quel déroulement choisir ?
 
-Le déroulement disponible est celui à nombre de parties non défini, en équipes formées. PedTanca applique automatiquement ces réglages. Vous décidez du nombre de tours au fil du concours.
+Le déroulement disponible est celui à nombre de parties non défini, en équipes formées ou à la mêlée. PedTanca applique automatiquement ces réglages. Vous décidez du nombre de tours au fil du concours.
 
-Les parcours par poules, les éliminations directes, le parcours où toutes les équipes se rencontrent, ainsi que la mêlée et la mêlée tournante, ne sont pas encore pris en charge.
+Les parcours par poules, les éliminations directes, le parcours où toutes les équipes se rencontrent, ainsi que la mêlée tournante, ne sont pas encore pris en charge.
 
 Chaque concours a ses propres inscriptions et résultats. Vous pouvez en créer plusieurs et revenir sur chacun depuis **Mes concours**.
 

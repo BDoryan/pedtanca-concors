@@ -135,10 +135,10 @@ L'affichage est prévu pour les écrans d'au moins 1024 pixels de large : ordina
 
 ## Déroulement d'un concours
 
-PedTanca gère aujourd'hui le **parcours avec nombre de parties non défini**, en **équipes formées**,
-avec un score fixe en 13 points.
+PedTanca gère aujourd'hui le **parcours avec nombre de parties non défini**, en **équipes formées** ou à la **mêlée**
+(équipes tirées au sort au démarrage), avec un score fixe en 13 points.
 
-1. **Inscriptions** : au moins 4 équipes. L'ordre de départ est tiré au sort au lancement du concours.
+1. **Inscriptions** : au moins 4 équipes, ou 8 joueurs pour une mêlée. L'ordre de départ est tiré au sort au lancement du concours.
 2. **Tours** : les équipes sont appariées dans l'ordre du classement (1re contre 2e, 3e contre 4e…),
    en évitant les rencontres déjà jouées tant qu'un autre tirage est possible.
    S'il y a un nombre impair d'équipes, l'une d'elles est exemptée et gagne 13 à 6. Elle est tirée au sort

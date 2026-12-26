@@ -51,6 +51,7 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
   await page.getByLabel('Nom du concours').fill('Concours du club')
   const next = page.getByRole('button', { name: 'Suivant' })
   await next.click()
+  await next.click()
   await page.locator('.big-choice', { hasText: 'Tête-à-tête' }).click()
   await next.click()
   await page.getByRole('button', { name: 'Créer le concours' }).click()
