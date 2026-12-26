@@ -2602,7 +2602,9 @@ button.result-row:hover .result-edit {
   color: #5c4300;
 }
 .party-place {
+  font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
   color: var(--texte-discret);
 }
 .confrontation-place {

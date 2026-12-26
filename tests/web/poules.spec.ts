@@ -75,6 +75,9 @@ test('poules avec barrage, phase finale et concours B, jusqu’aux deux vainqueu
   await playRound(page)
   await page.getByRole('button', { name: 'Tirer la suite des poules' }).click()
   await expect(rounds.nth(1).locator('.round-section h3')).toHaveText(['Entre gagnants', 'Entre perdants'])
+  // « Poule 2 » et la durée tiennent sur une seule ligne, sur toutes les cartes.
+  const heads = await rounds.first().locator('.party-head').evaluateAll((all) => all.map((head) => head.getBoundingClientRect().height))
+  expect(Math.max(...heads)).toBeLessThan(45)
   await shot(page, '5-tour2')
 
   // Le gagnant du premier tour ne change plus, seuls ses points se corrigent.
