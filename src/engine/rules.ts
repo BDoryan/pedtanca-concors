@@ -1,4 +1,4 @@
-import type { ContestConfiguration } from './configuration'
+import { concededPoints, winningPoints, type ContestConfiguration } from './configuration'
 import { hasPools, MINIMUM_POOL_TEAMS } from './pools'
 import { isScrum, scrumPlayersFor } from './scrum'
 import type { ContestState } from './types'
@@ -43,7 +43,7 @@ export function checkStart(state: ContestState): RuleResponse[] {
     responses.push({ type: 'REGULATION', key: 'framing_rules_four_teams_minumum' })
   }
   if (teams % 2 !== 0) {
-    responses.push({ type: 'CONDITION', key: 'framing_no_limit_impair_composition' })
+    responses.push({ type: 'CONDITION', key: 'framing_no_limit_impair_composition', params: { win: String(winningPoints(state.configuration)), lose: String(concededPoints(state.configuration)) } })
   }
   return responses
 }

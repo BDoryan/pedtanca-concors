@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { isWaitingForTerrain, partiesInProgress, type ContestState, type Party } from '@engine/index'
 import { t } from '@shared/i18n'
 import { Num } from '../components/ui'
+import { PartyTime } from '../components/PartyCard'
 import { RankingTable } from '../components/RankingTable'
 import { useContest } from '../lib/contests'
 import { playerParties, type Group, type PlayerParty } from '../lib/groups'
@@ -87,6 +88,11 @@ function Confrontation({ state, party }: { state: ContestState; party: Party }) 
       {party.terrain !== null && <div className="confrontation-terrain">{t('terrain', { number: party.terrain })}</div>}
       {isWaitingForTerrain(party) && <div className="confrontation-terrain waiting">{t('terrain_waiting')}</div>}
       {place && <div className="confrontation-place">{place}</div>}
+      {state.configuration.minutes !== undefined && (
+        <div className="confrontation-place">
+          <PartyTime state={state} party={party} />
+        </div>
+      )}
       {side(teamA)}
       <div className="versus">{t('versus')}</div>
       {side(teamB)}

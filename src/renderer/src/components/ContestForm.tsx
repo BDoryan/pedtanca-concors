@@ -1,23 +1,27 @@
 import { useState } from 'react'
-import { faCheck, faChevronLeft, faChevronRight, faPen, faRotate, faShuffle, faSitemap, faUser, faUserGroup, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons'
+import { faCheck, faChevronLeft, faChevronRight, faFlagCheckered, faPen, faRotate, faShuffle, faSitemap, faUser, faUserGroup, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons'
 import {
   AVAILABLE_COURSES,
   COMPOSITION_FORMATIONS,
   COURSE_COMPOSITIONS,
   DEFAULT_CONFIGURATION,
+  DEFAULT_POINTS,
   DISCIPLINES,
   FORMATION_SIZE,
   hasPools,
   isCompositionAvailable,
   LABELS,
+  MINUTES_CHOICES,
+  POINTS_CHOICES,
+  winningPoints,
   type ContestConfiguration,
   type ContestFile,
   type Formation
 } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
-import { formationLabel } from '../lib/format'
-import { useDialogs } from '../lib/dialogs'
+import { durationLabel, formationLabel, partySettingsLabel } from '../lib/format'
+import { DialogFrame, useDialogs } from '../lib/dialogs'
 import { Icon } from './ui'
 import { track } from '../lib/analytics'
 
@@ -96,6 +100,74 @@ function Players({ formation }: { formation: Formation }) {
   )
 }
 
+type PartySettings = Pick<ContestConfiguration, 'points' | 'minutes'>
+
+/** Une question à choix unique, en pastilles. */
+function PillChoices<T>({ name, legend, value, options, label, onChange }: {
+  name: string
+  legend: string
+  value: T
+  options: readonly T[]
+  label: (option: T) => string
+  onChange: (option: T) => void
+}) {
+  return (
+    <fieldset className="pill-choices">
+      <legend>{legend}</legend>
+      {options.map((option) => (
+        <label key={String(option)} className="pill">
+          <input type="radio" name={name} checked={option === value} onChange={() => onChange(option)} />
+          {label(option)}
+        </label>
+      ))}
+    </fieldset>
+  )
+}
+
+/** Réglages facultatifs des parties : score à atteindre et durée limite. */
+function PartySettingsDialog({ configuration, close, onSave }: {
+  configuration: ContestConfiguration
+  close: () => void
+  onSave: (settings: PartySettings) => void
+}) {
+  const [points, setPoints] = useState(winningPoints(configuration))
+  const [minutes, setMinutes] = useState(configuration.minutes ?? null)
+  return (
+    <DialogFrame
+      type="primary"
+      icon={faFlagCheckered}
+      title={t('party_settings_title')}
+      buttons={[
+        { label: t('cancel'), style: 'flat' },
+        { label: t('okay'), style: 'success' }
+      ]}
+      onDismiss={close}
+      onButton={(index) => {
+        close()
+        if (index === 1) onSave({ points: points === DEFAULT_POINTS ? undefined : points, minutes: minutes ?? undefined })
+      }}
+    >
+      <PillChoices
+        name="points"
+        legend={t('party_settings_points')}
+        value={points}
+        options={POINTS_CHOICES}
+        label={(option) => t('party_settings_points_option', { points: option })}
+        onChange={setPoints}
+      />
+      <PillChoices
+        name="minutes"
+        legend={t('party_settings_minutes')}
+        value={minutes}
+        options={MINUTES_CHOICES}
+        label={(option) => (option === null ? t('party_settings_no_limit') : durationLabel(option))}
+        onChange={setMinutes}
+      />
+      <p className="score-note">{t(minutes === null ? 'party_settings_note_free' : 'party_settings_note_timed')}</p>
+    </DialogFrame>
+  )
+}
+
 /**
  * Assistant de création, pensé pour des personnes peu habituées à l'informatique : une question par
  * écran, sans jargon. Une étape où un seul choix est disponible (déroulement) n'est pas montrée ;
@@ -136,8 +208,14 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
       return
     }
     if (!formation) return
-    const { consolation, ...base } = configuration
-    const final: ContestConfiguration = { ...base, formation, ...(hasPools(configuration) && consolation ? { consolation } : {}) }
+    const { consolation, points, minutes, ...base } = configuration
+    const final: ContestConfiguration = {
+      ...base,
+      formation,
+      ...(hasPools(configuration) && consolation ? { consolation } : {}),
+      ...(points === undefined ? {} : { points }),
+      ...(minutes === undefined ? {} : { minutes })
+    }
     setBusy(true)
     const file = dialogs.check(await window.pm.createContest(name.trim(), final), t('add_contest_failed_title'))
     setBusy(false)
@@ -316,6 +394,19 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
                 {t(hasPools(configuration) ? (configuration.consolation ? 'pools_summary_consolation' : 'pools_summary') : 'wizard_summary_course_text')}
               </dd>
               <button type="button" className="btn outline-secondary sm" onClick={() => goTo('course')}>
+                <Icon icon={faPen} />
+                {t('wizard_change')}
+              </button>
+            </div>
+            <div>
+              <dt>{t('wizard_summary_parties')}</dt>
+              <dd>{partySettingsLabel(configuration)}</dd>
+              <button
+                type="button"
+                className="btn outline-secondary sm"
+                aria-label={t('party_settings_change')}
+                onClick={() => dialogs.open((close) => <PartySettingsDialog configuration={configuration} close={close} onSave={update} />)}
+              >
                 <Icon icon={faPen} />
                 {t('wizard_change')}
               </button>

@@ -27,7 +27,7 @@ import {
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { entriesLabel, formationLabel, scrumTeamsLabel, turnLabel } from '../lib/format'
+import { entriesLabel, formationLabel, partySettingsLabel, scrumTeamsLabel, turnLabel } from '../lib/format'
 import { participants, type Group, type Participant } from '../lib/groups'
 import { GroupSwitch } from './GroupSwitch'
 import { LateTeamButton } from './LateTeam'
@@ -177,6 +177,7 @@ export function TeamsManagerPage({ state, group, onGroup }: TeamsManagerPageProp
               {t(LABELS.discipline[state.configuration.discipline][0])} ·{' '}
               {formationLabel(state.configuration)}
               {hasPools(state.configuration) && ` · ${t('pools_title')}`}
+              {(state.configuration.points ?? state.configuration.minutes) !== undefined && ` · ${partySettingsLabel(state.configuration)}`}
             </span>
           </div>
         </div>

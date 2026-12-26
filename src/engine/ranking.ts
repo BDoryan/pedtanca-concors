@@ -1,10 +1,7 @@
+import { concededPoints, winningPoints } from './configuration'
 import { progressOf } from './pools'
 import { teamsOfEntry } from './scrum'
 import type { ContestState, Stats, Team } from './types'
-
-/** Score d'une partie gagnée, et score d'une exemption (13 à 6), comme dans l'ancienne version. */
-export const WINNER_POINTS = 13
-export const BYE_POINTS_CONCEDED = 6
 
 export function emptyStats(): Stats {
   return {
@@ -35,6 +32,7 @@ export function computeTeamStats(state: ContestState): Map<number, Stats> {
     return s
   }
 
+  const [win, conceded] = [winningPoints(state.configuration), concededPoints(state.configuration)]
   for (const round of state.rounds) {
     // Équipe arrivée en retard : chaque tour manqué est perdu 6 à 13, l'inverse d'une exemption.
     for (const team of state.teams) {
@@ -42,16 +40,16 @@ export function computeTeamStats(state: ContestState): Map<number, Stats> {
       const s = get(team.id)
       s.losses++
       s.coursePoints++
-      s.pointsScored += BYE_POINTS_CONCEDED
-      s.pointsConceded += WINNER_POINTS
+      s.pointsScored += conceded
+      s.pointsConceded += win
     }
     if (round.bye !== null) {
       const s = get(round.bye)
       s.wins++
       s.byes++
       s.coursePoints++
-      s.pointsScored += WINNER_POINTS
-      s.pointsConceded += BYE_POINTS_CONCEDED
+      s.pointsScored += win
+      s.pointsConceded += conceded
     }
     for (const party of round.parties) {
       if (party.winner === null || party.pointsA === null || party.pointsB === null) continue
@@ -90,8 +88,8 @@ function computeEntrantStats(state: ContestState): Map<number, Stats> {
       const missed = state.rounds.filter((round) => entrant.joinedRound !== undefined && round.number < entrant.joinedRound).length
       total.losses += missed
       total.coursePoints += missed
-      total.pointsScored += missed * BYE_POINTS_CONCEDED
-      total.pointsConceded += missed * WINNER_POINTS
+      total.pointsScored += missed * concededPoints(state.configuration)
+      total.pointsConceded += missed * winningPoints(state.configuration)
       return [entrant.id, total]
     })
   )

@@ -1597,6 +1597,19 @@ h3 {
   opacity: 0;
   pointer-events: none;
 }
+/* Pastilles d'un réglage, sous leur question. */
+.pill-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 14px;
+  padding: 0;
+  border: none;
+}
+.pill-choices legend {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
 .pill:has(input:checked) {
   border-color: var(--primary);
   background: var(--primary);
@@ -2695,6 +2708,11 @@ button.result-row:hover .result-edit {
 .party-time {
   font-variant-numeric: tabular-nums;
 }
+/* Temps écoulé : la seule durée qui demande d'agir. */
+.party-time.over {
+  font-weight: 700;
+  color: var(--graphite);
+}
 .party-head {
   display: flex;
   flex-direction: column;
@@ -3091,7 +3109,24 @@ button.score-side {
   cursor: pointer;
   font-variant-numeric: tabular-nums;
 }
-.score-button:hover {
+.score-button:disabled {
+  border-color: var(--border-color);
+  color: var(--texte-discret);
+  opacity: 0.5;
+  cursor: default;
+}
+/* Durée limite : points de l'équipe gagnante, en doré comme elle. */
+.score-grid.small .score-button {
+  min-height: 46px;
+  font-size: 19px;
+}
+.score-button.chosen,
+.score-button.chosen:hover {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--graphite);
+}
+.score-button:hover:not(:disabled, .chosen) {
   background: var(--primary);
   color: #fff;
 }

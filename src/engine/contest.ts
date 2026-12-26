@@ -1,7 +1,7 @@
-import { FORMATION_SIZE, validateConfiguration, type ContestConfiguration } from './configuration'
+import { concededPoints, FORMATION_SIZE, validateConfiguration, winningPoints, type ContestConfiguration } from './configuration'
 import { generatePlayerName } from './names'
 import { pairTeams, meetingsOf } from './pairing'
-import { BYE_POINTS_CONCEDED, computeTeamStats, teamRanking, WINNER_POINTS } from './ranking'
+import { computeTeamStats, teamRanking } from './ranking'
 import { drawPools, hasPools, knockoutComplete, nextFixtures, type Fixture } from './pools'
 import { minimumEntries } from './rules'
 import {
@@ -160,11 +160,11 @@ export function applyAction(state: ContestState, action: ContestAction): Contest
     case 'start':
       return start(state, createRng(action.seed), action.at ?? null)
     case 'setResult':
-      return setResult(state, action.partyId, action.winner, action.loserScore, createRng(action.seed), action.at ?? null)
+      return setResult(state, action, createRng(action.seed), action.at ?? null)
     case 'nextRound':
       return nextRound(state, createRng(action.seed), action.at ?? null, action.noRematch ?? false)
     case 'correctResult':
-      return correctResult(state, action.partyId, action.winner, action.loserScore)
+      return correctResult(state, action)
     case 'addLateTeam':
       return addLateTeam(state, action.players, action.playNow ?? false, action.at ?? null)
     case 'withdrawTeam':
@@ -283,7 +283,7 @@ function drawPoolRound(state: ContestState, rng: Rng, at: string | null): Contes
     const gone = (id: number): boolean => state.teams.some((team) => team.id === id && hasWithdrawn(team))
     if (!gone(party.teamA) && !gone(party.teamB)) return party
     const winner = gone(party.teamA) ? party.teamB : party.teamA
-    return { ...withResult(party, winner, BYE_POINTS_CONCEDED), terrain: null, startedAt: at, finishedAt: at }
+    return { ...withResult(state, party, { winner, loserScore: concededPoints(state.configuration) }), terrain: null, startedAt: at, finishedAt: at }
   })
   // Un terrain donné à une partie gagnée d'office passe à la première partie qui attend.
   return assignFreeTerrains({ ...state, rounds: [...state.rounds, { number, parties, bye: null }] }, at)
@@ -405,25 +405,35 @@ function setTerrains(state: ContestState, count: number, at: string | null): Con
   return assignFreeTerrains({ ...state, terrains: count }, at)
 }
 
-/** La partie avec son résultat : 13 points pour l'équipe gagnante, de 0 à 12 pour l'autre. */
-function withResult(party: Party, winner: number, loserScore: number): Party {
+interface Result {
+  winner: number
+  loserScore: number
+  winnerScore?: number
+}
+
+/**
+ * La partie avec son résultat : le score à atteindre pour l'équipe gagnante, moins pour l'autre.
+ * Avec une durée limite, l'équipe gagnante peut avoir moins de points, mais toujours plus que l'autre.
+ */
+function withResult(state: ContestState, party: Party, { winner, loserScore, winnerScore }: Result): Party {
   if (winner !== party.teamA && winner !== party.teamB) throw new ContestError('contest_party_invalid_winner')
-  if (!Number.isInteger(loserScore) || loserScore < 0 || loserScore >= WINNER_POINTS) {
+  const target = winningPoints(state.configuration)
+  const points = winnerScore ?? target
+  const allowed = Number.isInteger(points) && (points === target || (points < target && state.configuration.minutes !== undefined))
+  if (!allowed || !Number.isInteger(loserScore) || loserScore < 0 || loserScore >= points) {
     throw new ContestError('contest_party_invalid_score')
   }
   return {
     ...party,
     winner,
-    pointsA: winner === party.teamA ? WINNER_POINTS : loserScore,
-    pointsB: winner === party.teamB ? WINNER_POINTS : loserScore
+    pointsA: winner === party.teamA ? points : loserScore,
+    pointsB: winner === party.teamB ? points : loserScore
   }
 }
 
 function setResult(
   state: ContestState,
-  partyId: string,
-  winner: number,
-  loserScore: number,
+  { partyId, ...result }: Result & { partyId: string },
   rng: Rng,
   at: string | null
 ): ContestState {
@@ -432,7 +442,7 @@ function setResult(
   const party = current?.parties.find((p) => p.id === partyId)
   if (!current || !party) throw new ContestError('contest_party_not_found')
   if (party.winner !== null) throw new ContestError('contest_party_already_finished')
-  const finished: Party = { ...withResult(party, winner, loserScore), finishedAt: at }
+  const finished: Party = { ...withResult(state, party, result), finishedAt: at }
   const round: Round = {
     ...current,
     parties: current.parties.map((p) => (p.id === partyId ? finished : p))
@@ -448,13 +458,13 @@ function setResult(
  * Corrige le résultat d'une partie déjà terminée, même d'un ancien tour ou d'un concours terminé.
  * Le classement est recalculé ; les tours déjà tirés gardent leurs rencontres.
  */
-function correctResult(state: ContestState, partyId: string, winner: number, loserScore: number): ContestState {
+function correctResult(state: ContestState, { partyId, ...result }: Result & { partyId: string }): ContestState {
   if (isEditable(state.status)) throw new ContestError('contest_not_in_progress')
   const party = state.rounds.flatMap((round) => round.parties).find((p) => p.id === partyId)
   if (!party) throw new ContestError('contest_party_not_found')
   if (party.winner === null) throw new ContestError('contest_party_not_finished')
-  if (winner !== party.winner && isWinnerLocked(state, party)) throw new ContestError('pools_winner_locked')
-  const corrected = withResult(party, winner, loserScore)
+  if (result.winner !== party.winner && isWinnerLocked(state, party)) throw new ContestError('pools_winner_locked')
+  const corrected = withResult(state, party, result)
   const rounds = state.rounds.map((round) =>
     round.parties.includes(party) ? { ...round, parties: round.parties.map((p) => (p === party ? corrected : p)) } : round
   )
@@ -522,7 +532,7 @@ function withdrawTeam(state: ContestState, teamId: number, at: string | null): C
   const parties = current.parties.map((party) => {
     if (party.winner !== null || (party.teamA !== teamId && party.teamB !== teamId)) return party
     const opponent = party.teamA === teamId ? party.teamB : party.teamA
-    return { ...withResult(party, opponent, BYE_POINTS_CONCEDED), finishedAt: at }
+    return { ...withResult(state, party, { winner: opponent, loserScore: concededPoints(state.configuration) }), finishedAt: at }
   })
   // Le terrain libéré passe à la première partie qui l'attendait.
   return assignFreeTerrains({ ...state, teams, rounds: [...state.rounds.slice(0, -1), { ...current, parties }] }, at)

@@ -5,7 +5,7 @@ import type { PrintKind } from '@shared/api'
 import { t } from '@shared/i18n'
 import { useContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { formatDifference, partyPlace, playersOf, teamLabel, turnLabel } from '../lib/format'
+import { awardedScore, formatDifference, partyPlace, playersOf, teamLabel, turnLabel } from '../lib/format'
 import { playerParties, rankingRows, type Group } from '../lib/groups'
 import { Icon } from '../components/ui'
 
@@ -78,7 +78,7 @@ function Confrontations({ state }: { state: ContestState }) {
       )}
       {round?.bye != null && parties.length > 0 && (
         <p className="sheet-bye">
-          <strong>{t('print_bye', { team: teamLabel(state, round.bye) })}</strong> {playersOf(state, round.bye)}
+          <strong>{t('print_bye', { team: teamLabel(state, round.bye), ...awardedScore(state) })}</strong> {playersOf(state, round.bye)}
         </p>
       )}
       {byPlayer.length > 0 && (
@@ -163,7 +163,7 @@ function PlayerConfrontations({ state }: { state: ContestState }) {
       </table>
       {round?.bye != null && lines.length > 0 && (
         <p className="sheet-bye">
-          <strong>{t('print_bye', { team: teamLabel(state, round.bye) })}</strong> {playersOf(state, round.bye)}
+          <strong>{t('print_bye', { team: teamLabel(state, round.bye), ...awardedScore(state) })}</strong> {playersOf(state, round.bye)}
         </p>
       )}
     </>

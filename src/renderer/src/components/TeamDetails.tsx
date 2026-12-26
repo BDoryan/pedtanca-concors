@@ -16,7 +16,7 @@ import {
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { entryLabel, formatDifference, partyPlace, playersOf, teamLabel, turnLabel } from '../lib/format'
+import { awardedScore, entryLabel, formatDifference, partyPlace, playersOf, teamLabel, turnLabel } from '../lib/format'
 import { participants, type Participant } from '../lib/groups'
 import { PartyCard, PartyMeta, useCorrection } from './PartyCard'
 import { poolIdleText } from './Pools'
@@ -55,7 +55,7 @@ function ResultRow({ state, entry, result }: { state: ContestState; entry: Team;
               : t('party_of_round', { round: result.round, number: result.number ?? 0 })
             : turnLabel(state, result.round)}
         </span>
-        {party && <PartyMeta party={party} />}
+        {party && <PartyMeta state={state} party={party} />}
       </span>
       <span className={`result-score ${result.won ? 'won' : 'lost'}`}>
         <span className="result-outcome">
@@ -140,8 +140,8 @@ export function TeamDetails({ state, team, partyNumber, onClose }: TeamDetailsPr
     }
     const opponent = party ? (party.teamA === team.id ? party.teamB : party.teamA) : null
     const confirmed = await dialogs.confirm('danger', t('withdraw_title', { id: team.id }), [
-      ...(opponent === null ? [] : [t('withdraw_opponent', { id: opponent })]),
-      t(pools ? 'pools_withdraw_message' : 'withdraw_message', { id: team.id })
+      ...(opponent === null ? [] : [t('withdraw_opponent', { id: opponent, ...awardedScore(state) })]),
+      t(pools ? 'pools_withdraw_message' : 'withdraw_message', { id: team.id, ...awardedScore(state) })
     ])
     if (confirmed) await send()
   }

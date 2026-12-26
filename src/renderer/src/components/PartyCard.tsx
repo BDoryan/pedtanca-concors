@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { isWaitingForTerrain, isWinnerLocked, newSeed, partyMinutes, WINNER_POINTS, type ContestState, type Party } from '@engine/index'
+import { isWaitingForTerrain, isWinnerLocked, newSeed, partyMinutes, winningPoints, type ContestState, type Party } from '@engine/index'
 import { faCircleInfo, faHourglassHalf, faLocationDot, faPen, faStopwatch, faTrophy } from '@fortawesome/free-solid-svg-icons'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
@@ -14,7 +14,7 @@ interface ScoreDialogProps {
   /** Correction d'un résultat déjà enregistré : on peut aussi changer l'équipe gagnante. */
   correction?: boolean
   close: () => void
-  onScore: (winner: number, loserScore: number) => void
+  onScore: (result: { winner: number; loserScore: number; winnerScore?: number }) => void
 }
 
 interface ScoreSideProps {
@@ -28,7 +28,7 @@ interface ScoreSideProps {
 }
 
 /**
- * Une équipe dans la saisie du score : gagnante (13) ou perdante (score en cours de choix).
+ * Une équipe dans la saisie du score : gagnante ou perdante (score en cours de choix).
  * Un clic la désigne gagnante, comme sur la carte de la partie.
  */
 function ScoreSide({ state, teamId, winner, points, locked, onSelect }: ScoreSideProps) {
@@ -57,7 +57,8 @@ function ScoreSide({ state, teamId, winner, points, locked, onSelect }: ScoreSid
 
 /**
  * Saisie du résultat : les deux équipes face à face, à la même place que sur la carte, la gagnante
- * avec ses 13 points, puis un clic sur le score de la perdante. Le score survolé s'affiche aussitôt en face.
+ * avec ses points, puis un clic sur le score de la perdante. Le score survolé s'affiche aussitôt en face.
+ * Quand les parties ont une durée limite, on peut aussi choisir les points de la gagnante.
  */
 function ScoreDialog({ state, party, winner: initialWinner, correction = false, close, onScore }: ScoreDialogProps) {
   const [winner, setWinner] = useState(initialWinner)
@@ -65,14 +66,19 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
   // Points déjà enregistrés pour l'équipe perdante, à corriger.
   const recorded = correction && winner === party.winner ? (winner === party.teamA ? party.pointsB : party.pointsA) : null
   const locked = correction && isWinnerLocked(state, party)
+  const target = winningPoints(state.configuration)
+  const timed = state.configuration.minutes !== undefined
+  const [winnerScore, setWinnerScore] = useState(
+    (correction ? (initialWinner === party.teamA ? party.pointsA : party.pointsB) : null) ?? target
+  )
   const loser = party.teamA === winner ? party.teamB : party.teamA
-  const scores = Array.from({ length: WINNER_POINTS }, (_, score) => score)
+  const scores = Array.from({ length: target }, (_, score) => score)
   const side = (teamId: number) => (
     <ScoreSide
       state={state}
       teamId={teamId}
       winner={teamId === winner}
-      points={teamId === winner ? WINNER_POINTS : (preview ?? recorded)}
+      points={teamId === winner ? winnerScore : (preview ?? recorded)}
       locked={locked}
       onSelect={() => setWinner(teamId)}
     />
@@ -93,9 +99,38 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
         <span className="score-versus">{t('versus')}</span>
         {side(party.teamB)}
       </div>
-      <p className="score-question">{t('score_question', { id: teamNumber(state, loser) })}</p>
+      {timed && (
+        <>
+          <p className="score-question" id="winner-points">
+            {t('score_question', { id: teamNumber(state, winner) })}
+          </p>
+          <div
+            className="score-grid small"
+            role="group"
+            aria-labelledby="winner-points"
+            style={{ gridTemplateColumns: `repeat(${target}, minmax(0, 1fr))` }}
+          >
+            {scores.map((score) => (
+              <button
+                key={score}
+                type="button"
+                className={`score-button${score + 1 === winnerScore ? ' chosen' : ''}`}
+                aria-pressed={score + 1 === winnerScore}
+                onClick={() => setWinnerScore(score + 1)}
+              >
+                {score + 1}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <p className="score-question" id="loser-points">
+        {t('score_question', { id: teamNumber(state, loser) })}
+      </p>
       <div
         className="score-grid"
+        role="group"
+        aria-labelledby="loser-points"
         style={{ gridTemplateColumns: `repeat(${scores.length}, minmax(0, 1fr))` }}
         onMouseLeave={() => setPreview(null)}
       >
@@ -104,13 +139,14 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
             key={score}
             type="button"
             className={`score-button${score === recorded ? ' current' : ''}`}
+            disabled={score >= winnerScore}
             onMouseEnter={() => setPreview(score)}
             onFocus={(event) => {
               if (event.currentTarget.matches(':focus-visible')) setPreview(score)
             }}
             onClick={() => {
               close()
-              onScore(winner, score)
+              onScore({ winner, loserScore: score, ...(winnerScore === target ? {} : { winnerScore }) })
             }}
           >
             {score}
@@ -131,7 +167,8 @@ export function useCorrection(state: ContestState): (party: Party) => void {
   return (party) => {
     const recordedWinner = party.winner
     if (recordedWinner === null) return
-    const recordedScore = recordedWinner === party.teamA ? party.pointsB : party.pointsA
+    const [recordedPoints, recordedScore] = recordedWinner === party.teamA ? [party.pointsA, party.pointsB] : [party.pointsB, party.pointsA]
+    const target = winningPoints(state.configuration)
     dialogs.open((close) => (
       <ScoreDialog
         state={state}
@@ -139,10 +176,11 @@ export function useCorrection(state: ContestState): (party: Party) => void {
         winner={recordedWinner}
         correction
         close={close}
-        onScore={async (winner, loserScore) => {
-          if (winner === recordedWinner && loserScore === recordedScore) return
+        onScore={async (result) => {
+          const same = result.winner === recordedWinner && result.loserScore === recordedScore
+          if (same && (result.winnerScore ?? target) === recordedPoints) return
           const file = dialogs.check(
-            await window.pm.dispatch(state.id, { type: 'correctResult', partyId: party.id, winner, loserScore })
+            await window.pm.dispatch(state.id, { type: 'correctResult', partyId: party.id, ...result })
           )
           if (file) upsertContest(file)
         }}
@@ -177,12 +215,11 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
         winner={clicked}
         close={close}
         // L'équipe gagnante est celle de la fenêtre : on a pu y changer d'avis après le clic sur la carte.
-        onScore={async (winner, loserScore) => {
+        onScore={async (score) => {
           const result = await window.pm.dispatch(state.id, {
             type: 'setResult',
             partyId: party.id,
-            winner,
-            loserScore,
+            ...score,
             seed: newSeed()
           })
           const file = dialogs.check(result)
@@ -251,7 +288,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
       <article className="party-row card" aria-label={label}>
         <span className="party-row-number">
           {t('party_number', { number })}
-          <PartyMeta party={party} place={place} />
+          <PartyMeta state={state} party={party} place={place} />
         </span>
         {row(party.teamA, party.pointsA)}
         {separator}
@@ -264,7 +301,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
     <article className={`party-card card${finished ? ' finished' : ''}`} aria-label={label}>
       <header className="party-head">
         <span className="party-title">{t('party_number', { number })}</span>
-        <PartyMeta party={party} place={place} />
+        <PartyMeta state={state} party={party} place={place} />
       </header>
       {row(party.teamA, party.pointsA)}
       {separator}
@@ -275,12 +312,12 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
 }
 
 /** Précisions d'une partie, sur une ligne discrète sous son titre : poule ou étape, terrain, durée. */
-export function PartyMeta({ party, place = '' }: { party: Party; place?: string }) {
+export function PartyMeta({ state, party, place = '' }: { state: ContestState; party: Party; place?: string }) {
   return (
     <span className="party-meta">
       {place && <span className="party-place">{place}</span>}
       <TerrainBadge party={party} />
-      <PartyTime party={party} />
+      <PartyTime state={state} party={party} />
     </span>
   )
 }
@@ -318,16 +355,26 @@ function useMinutes(party: Party): number | null {
 
 /**
  * Durée de la partie, en cours ou finale. Le résultat affiché sur la carte suffit à distinguer les deux ;
- * le texte complet est lu par les lecteurs d'écran.
+ * le texte complet est lu par les lecteurs d'écran. Avec une durée limite, c'est le temps qui reste.
  */
-function PartyTime({ party }: { party: Party }) {
+export function PartyTime({ state, party }: { state: ContestState; party: Party }) {
   const minutes = useMinutes(party)
   if (isWaitingForTerrain(party) || minutes === null) return null
   const running = party.winner === null
+  const limit = state.configuration.minutes
+  if (running && limit !== undefined) {
+    const over = minutes >= limit
+    return (
+      <span className={`party-time${over ? ' over' : ''}`}>
+        <Icon icon={faStopwatch} />
+        {over ? t('time_over') : t('time_left', { duration: formatMinutes(limit - minutes) })}
+      </span>
+    )
+  }
   const duration = formatMinutes(minutes)
   const label = t(running ? 'party_running_for' : 'party_duration', { duration })
   return (
-    <span className={`party-time${running ? ' running' : ''}`} title={label} aria-label={label}>
+    <span className="party-time" title={label} aria-label={label}>
       <Icon icon={faStopwatch} />
       {duration}
     </span>

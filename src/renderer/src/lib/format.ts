@@ -1,4 +1,5 @@
 import {
+  concededPoints,
   entersPlayers,
   entriesOf,
   hasPools,
@@ -9,6 +10,7 @@ import {
   isScrum,
   LABELS,
   scrumTeamSizes,
+  winningPoints,
   type ContestConfiguration,
   type ContestState,
   type ContestStatus,
@@ -110,6 +112,23 @@ export type PartySide = 'winner' | 'loser' | null
 export function sideOf(party: Party, teamId: number): PartySide {
   if (party.winner === null) return null
   return party.winner === teamId ? 'winner' : 'loser'
+}
+
+/** Score d'une victoire d'office, pour les textes : « 13 à 6 ». */
+export function awardedScore(state: ContestState): { win: number; lose: number } {
+  return { win: winningPoints(state.configuration), lose: concededPoints(state.configuration) }
+}
+
+/** « En 13 points, sans limite de temps », « En 11 points, 1 h au plus ». */
+export function partySettingsLabel(configuration: ContestConfiguration): string {
+  const { minutes } = configuration
+  const points = winningPoints(configuration)
+  return minutes === undefined ? t('party_settings_free', { points }) : t('party_settings_timed', { points, duration: durationLabel(minutes) })
+}
+
+/** Durée limite : « 45 min », « 1 h », « 1 h 15 ». */
+export function durationLabel(minutes: number): string {
+  return minutes % 60 === 0 ? t('duration_full_hours', { hours: minutes / 60 }) : formatMinutes(minutes)
 }
 
 /** Durée lisible : « 42 min », « 1 h 05 ». */
