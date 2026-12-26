@@ -13,6 +13,13 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.4.0] — non publiée
+
+### Modifié
+
+- Parties : la durée, le terrain et la poule sont écrits en petit sous « Partie 1 », au tableau, dans les listes et dans
+  les résultats d'une équipe. On voit d'abord les équipes et le score. Le crayon pour corriger reste à droite.
+
 ## [3.3.1] — non publiée
 
 ### Corrigé

@@ -251,9 +251,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
       <article className="party-row card" aria-label={label}>
         <span className="party-row-number">
           {t('party_number', { number })}
-          {place && <span className="party-place">{place}</span>}
-          <TerrainBadge party={party} />
-          <PartyTime party={party} />
+          <PartyMeta party={party} place={place} />
         </span>
         {row(party.teamA, party.pointsA)}
         {separator}
@@ -265,12 +263,8 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
   return (
     <article className={`party-card card${finished ? ' finished' : ''}`} aria-label={label}>
       <header className="party-head">
-        <span className="party-head-main">
-          {t('party_number', { number })}
-          {place && <span className="party-place">{place}</span>}
-          <TerrainBadge party={party} />
-        </span>
-        <PartyTime party={party} />
+        <span className="party-title">{t('party_number', { number })}</span>
+        <PartyMeta party={party} place={place} />
       </header>
       {row(party.teamA, party.pointsA)}
       {separator}
@@ -280,8 +274,19 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
   )
 }
 
+/** Précisions d'une partie, sur une ligne discrète sous son titre : poule ou étape, terrain, durée. */
+export function PartyMeta({ party, place = '' }: { party: Party; place?: string }) {
+  return (
+    <span className="party-meta">
+      {place && <span className="party-place">{place}</span>}
+      <TerrainBadge party={party} />
+      <PartyTime party={party} />
+    </span>
+  )
+}
+
 /** Terrain de la partie, ou « En attente » tant qu'aucun terrain n'est libre. */
-export function TerrainBadge({ party }: { party: Party }) {
+function TerrainBadge({ party }: { party: Party }) {
   if (party.terrain !== null) {
     return (
       <span className="terrain-badge">
@@ -312,10 +317,10 @@ function useMinutes(party: Party): number | null {
 }
 
 /**
- * Durée de la partie : pastille jaune tant qu'elle se joue, chronomètre discret une fois terminée.
- * La couleur suffit à distinguer les deux ; le texte complet est lu par les lecteurs d'écran.
+ * Durée de la partie, en cours ou finale. Le résultat affiché sur la carte suffit à distinguer les deux ;
+ * le texte complet est lu par les lecteurs d'écran.
  */
-export function PartyTime({ party }: { party: Party }) {
+function PartyTime({ party }: { party: Party }) {
   const minutes = useMinutes(party)
   if (isWaitingForTerrain(party) || minutes === null) return null
   const running = party.winner === null

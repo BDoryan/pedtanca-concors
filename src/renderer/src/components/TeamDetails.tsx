@@ -17,7 +17,7 @@ import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { entryLabel, formatDifference, partyPlace, playersOf, teamLabel, turnLabel } from '../lib/format'
-import { PartyCard, PartyTime, TerrainBadge, useCorrection } from './PartyCard'
+import { PartyCard, PartyMeta, useCorrection } from './PartyCard'
 import { poolIdleText } from './Pools'
 import { Icon, Num } from './ui'
 
@@ -53,12 +53,7 @@ function ResultRow({ state, entry, result }: { state: ContestState; entry: Team;
               : t('party_of_round', { round: result.round, number: result.number ?? 0 })
             : turnLabel(state, result.round)}
         </span>
-        {party && (
-          <span className="result-meta">
-            <TerrainBadge party={party} />
-            <PartyTime party={party} />
-          </span>
-        )}
+        {party && <PartyMeta party={party} />}
       </span>
       <span className={`result-score ${result.won ? 'won' : 'lost'}`}>
         <span className="result-outcome">

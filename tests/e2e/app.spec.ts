@@ -279,18 +279,19 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     const header = (await board.locator('.round-header').first().boundingBox())!
     const firstCard = (await board.locator('.party-card').first().boundingBox())!
     expect(header.y + header.height).toBeLessThanOrEqual(firstCard.y)
-    // En-tête d'une partie : terrain et durée ne se chevauchent pas, et aucun texte ne passe à la ligne.
+    // En-tête d'une partie : terrain et durée sous le titre, sur une ligne, sans se chevaucher.
     const head = board.locator('.party-card').first().locator('.party-head')
     await expect(head.locator('.terrain-badge')).toHaveText('Terrain 1')
-    // Statut repéré par la couleur : la durée seule, « En cours » n'est plus écrit.
-    await expect(head.locator('.party-time')).toHaveClass(/running/)
+    // La durée seule : « En cours » est réservé aux lecteurs d'écran.
     await expect(head.locator('.party-time')).toHaveText("moins d'1 min")
     await expect(head.locator('.party-time')).toHaveAttribute('aria-label', "En cours depuis moins d'1 min")
     const badge = (await head.locator('.terrain-badge').boundingBox())!
     const time = (await head.locator('.party-time').boundingBox())!
-    const apart = time.y >= badge.y + badge.height || time.x >= badge.x + badge.width
-    expect(apart).toBe(true)
-    for (const part of ['.party-head-main', '.terrain-badge', '.party-time']) {
+    const title = (await head.locator('.party-title').boundingBox())!
+    expect(badge.y).toBeGreaterThanOrEqual(title.y + title.height)
+    expect(Math.round(time.y)).toBe(Math.round(badge.y))
+    expect(time.x).toBeGreaterThanOrEqual(badge.x + badge.width)
+    for (const part of ['.party-title', '.terrain-badge', '.party-time']) {
       expect((await head.locator(part).boundingBox())!.height).toBeLessThan(34)
     }
     await shot(page, '05-tableau-tour1')
@@ -325,8 +326,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // La gagnante ressort en doré, la perdante reste gris perle.
     await expect(finishedCard.locator('.party-team.winner')).toHaveCSS('background-color', 'rgb(253, 240, 196)')
     await expect(finishedCard.locator('.party-team.loser')).toHaveCSS('background-color', 'rgb(233, 236, 236)')
-    await expect(finishedCard.locator('.party-time')).not.toHaveClass(/running/)
-    await expect(board.locator('.party-card').nth(1).locator('.party-time')).toHaveClass(/running/)
+    await expect(board.locator('.party-card').nth(1).locator('.party-time')).toHaveAttribute('aria-label', /^En cours/)
+    // Le crayon reste en haut à droite de la carte.
+    const cardBox = (await finishedCard.boundingBox())!
+    const pencil = (await finishedCard.locator('.party-correct').boundingBox())!
+    expect(pencil.x + pencil.width).toBeGreaterThan(cardBox.x + cardBox.width - 16)
+    expect(pencil.y).toBeLessThan(cardBox.y + 16)
 
     // Annuler puis rétablir.
     await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
