@@ -127,7 +127,7 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
   await expect(page.locator('.contest-pane')).toHaveCount(2)
-  await expect(page.locator('.welcome-hero')).toHaveCSS('font-family', /Inter/)
+  await expect(page.locator('.welcome-hero')).toHaveCSS('font-family', /DM Sans/)
   await shot(page, '02-hors-ligne')
   await context.setOffline(false)
 })

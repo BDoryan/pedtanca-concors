@@ -55,7 +55,11 @@ Mettre à jour les tests quand un texte ou un écran change, et regarder les cap
 - Textes de l'interface dans `src/shared/i18n/fr.json`, jamais en dur dans les composants.
 - Le moteur (`src/engine`) reste pur et rejoue les actions enregistrées : tout nouveau champ d'action
   doit rester facultatif pour que les concours déjà enregistrés s'ouvrent à l'identique.
-- Design : charte PedTanca (bordeaux #7C2B25, brun #452A1E, or #DDA200, titres Bevan, texte Inter) ;
+- Design : charte PEDTANCA « Graphite et menthe » du kit d'identité (graphite #1B1D21 pour les textes,
+  les boutons et la barre de gauche, vert menthe #2BDDAA pour ce qui reste à saisir, toujours avec un libellé
+  et jamais comme couleur de texte sur fond clair, blanc #FFFFFF, gris perle #E9ECEC pour les fonds
+  secondaires ; DM Sans partout, gras pour les titres, scores et gagnants ; logos SVG dans
+  `src/renderer/src/assets/brand/`, Blanc-Menthe sur fond sombre, Graphite-Menthe sur fond clair) ;
   pas d'effets « gadget », barres d'outils sur une ligne, garder toutes les fonctions existantes.
 
 ## Environnement

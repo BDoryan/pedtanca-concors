@@ -1,0 +1,15 @@
+/* DM Sans, police de la charte PEDTANCA (licence SIL OFL, voir ../assets/fonts/OFL.txt). */
+@font-face {
+  font-family: 'DM Sans';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('../assets/fonts/DMSans_400Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('../assets/fonts/DMSans_700Bold.woff2') format('woff2');
+}

@@ -134,8 +134,7 @@ export function Dashboard() {
           {t('menu')}
         </button>
         <button type="button" className="mobile-brand" onClick={() => setView({ kind: 'empty' })}>
-          <img src={IMAGES.logo} alt="" />
-          PedTanca
+          <img src={IMAGES.logoHorizontal} alt="PedTanca" />
         </button>
       </header>
       <div className="sidebar-backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />

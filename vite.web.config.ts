@@ -53,8 +53,8 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#f8f9fa',
-        theme_color: '#452A1E',
+        background_color: '#FFFFFF',
+        theme_color: '#1B1D21',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -63,7 +63,7 @@ export default defineConfig({
       },
       workbox: {
         // Tout ce qu'il faut pour fonctionner sans internet, polices comprises.
-        globPatterns: ['**/*.{html,js,css,png,svg,woff2,webmanifest}'],
+        globPatterns: ['**/*.{html,js,css,png,svg,ico,woff2,webmanifest}'],
         // version.json reste toujours lu sur le réseau.
         globIgnores: ['version.json'],
         cleanupOutdatedCaches: true

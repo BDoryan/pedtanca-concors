@@ -52,7 +52,7 @@ function createWindow(route: string, options: Electron.BrowserWindowConstructorO
     minWidth: 1024,
     minHeight: 640,
     show: false,
-    backgroundColor: '#14181B',
+    backgroundColor: '#FFFFFF',
     title: t('app_title', { version: app.getVersion() }),
     icon: join(app.getAppPath(), 'resources', 'icon.png'),
     ...options,

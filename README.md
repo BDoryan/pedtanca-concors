@@ -9,7 +9,7 @@
 [![Build](https://github.com/BDoryan/pedtanca-poc/actions/workflows/build.yml/badge.svg)](https://github.com/BDoryan/pedtanca-poc/actions/workflows/build.yml)
 [![Dernière version](https://img.shields.io/github/v/release/BDoryan/pedtanca-poc?label=version&color=7C2B25)](https://github.com/BDoryan/pedtanca-poc/releases/latest)
 [![Version web](https://img.shields.io/badge/version%20web-en%20ligne-452A1E)](https://www.pedtanca.fr/app/)
-[![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-DDA200)](LICENSE)
+[![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-1B1D21)](LICENSE)
 
 [**Découvrir PedTanca**](https://www.pedtanca.fr/) · [**Ouvrir la version web**](https://www.pedtanca.fr/app/) · [Captures](#captures) · [Nouveautés](CHANGELOG.md) · [Pour les développeurs](#pour-les-développeurs)
 

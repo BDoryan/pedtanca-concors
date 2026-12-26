@@ -1,9 +1,7 @@
 ---
-import '@fontsource/bevan/latin-400.css'
-import '@fontsource-variable/inter'
 import '../styles/global.css'
-import logo from '../../../src/renderer/src/assets/logo.png'
-import favicon from '../../../src/web/public/favicon.png'
+import logo from '../../../src/renderer/src/assets/brand/logo-horizontal-blanc.svg'
+import favicon from '../../../src/web/public/favicon.svg'
 import Icon from '../components/Icon.astro'
 import Metadata from '../components/Metadata.astro'
 import Statistics from '../components/Statistics.astro'
@@ -36,8 +34,8 @@ if (label) crumbs.push({ name: label, href: path })
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#452a1e" />
-    <link rel="icon" type="image/png" href={favicon.src} />
+    <meta name="theme-color" content="#1b1d21" />
+    <link rel="icon" type="image/svg+xml" href={favicon.src} />
     {path === home.href && (
       <script is:inline>
         // Anciennes icônes et liens des écrans publics créés avant le passage sous /app/.
@@ -53,8 +51,7 @@ if (label) crumbs.push({ name: label, href: path })
     <header class="masthead">
       <div class="wrap bar">
         <a class="brand" href={url()} aria-label="PedTanca, accueil">
-          <img src={logo.src} alt="PedTanca" width="48" height="48" />
-          <span aria-hidden="true">PedTanca</span>
+          <img src={logo.src} alt="PedTanca" width="194" height="35" />
         </a>
         <button class="toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Menu">
           <Icon name="menu" /><Icon name="close" />
@@ -82,7 +79,7 @@ if (label) crumbs.push({ name: label, href: path })
     <footer>
       <div class="wrap directory">
         <div>
-          <a class="brand" href={url()} aria-label="PedTanca, accueil"><img src={logo.src} alt="" width="72" height="72" />PedTanca</a>
+          <a class="brand" href={url()} aria-label="PedTanca, accueil"><img src={logo.src} alt="" width="222" height="40" /></a>
           <p>Le logiciel libre et gratuit pour organiser vos concours de pétanque.</p>
         </div>
         <nav aria-label="Le logiciel">
@@ -135,48 +132,48 @@ if (label) crumbs.push({ name: label, href: path })
     position: relative;
     z-index: 1;
     border-bottom: 1px solid var(--line);
-    background-color: var(--brown);
-    color: #fff;
+    border-bottom-color: transparent;
+    background-color: var(--wine);
+    color: var(--paper);
   }
   .masthead :focus-visible, footer :focus-visible { outline-color: var(--gold); }
   .bar, #navigation, .brand, .crumbs { display: flex; align-items: center; }
   .bar { min-height: 64px; justify-content: space-between; gap: 1.25rem; }
-  .brand { font: 1.75rem var(--display); gap: .55rem; letter-spacing: -.04em; }
-  .bar .brand { font-size: 1.35rem; gap: .5rem; flex-shrink: 0; }
+  .brand { gap: .55rem; }
+  .bar .brand { flex-shrink: 0; }
   #navigation { gap: clamp(.9rem, 1.8vw, 1.75rem); }
   header nav a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     font-size: .95rem;
-    font-weight: 550;
+    font-weight: 400;
     text-underline-offset: .35em;
     transition: color .15s;
   }
   header nav a:is(:hover, [aria-current]) {
-    color: var(--gold-subtle);
+    color: #fff;
     text-decoration: underline;
     text-decoration-color: var(--gold);
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 3px;
   }
-  .launch { min-height: 44px; padding: .5rem .85rem; font-size: .95rem; border-color: #ffffff66; white-space: nowrap; }
+  .launch { min-height: 44px; padding: .5rem 1.1rem; font-size: .95rem; color: var(--wine); background: #fff; border-color: #fff; white-space: nowrap; }
+  .launch:hover { color: var(--wine); background: var(--cream); border-color: var(--cream); }
   .toggle { display: none; }
   .crumbs { padding-top: 1.4rem; flex-wrap: wrap; font-size: .9rem; color: var(--body); }
-  .crumbs a { color: var(--wine); font-weight: 660; }
+  .crumbs a { color: var(--wine); font-weight: 700; }
   .crumbs a::after { content: "/"; margin-inline: .8rem; color: var(--body); font-weight: 400; }
   footer { color: var(--paper); background: var(--brown); }
   .directory { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 2rem; padding-block: 3rem; }
-  footer p { max-width: 17rem; margin-top: 1rem; color: #f8f9fa; }
+  footer p { max-width: 17rem; margin-top: 1rem; color: #ffffffd9; }
   footer nav { display: flex; flex-direction: column; align-items: start; gap: .5rem; }
-  footer strong { color: var(--gold-subtle); margin-bottom: .35rem; }
+  footer strong { color: var(--sky); margin-bottom: .35rem; }
   .credit { border-top: 1px solid #ffffff36; padding-block: 1.2rem; font-size: .9rem; }
   .footer-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .footer-link[hidden] { display: none; }
   .credit a, footer a:hover, .footer-link:hover, .crumbs a:hover { text-decoration: underline; text-underline-offset: .25em; }
   @media (max-width: 68rem) {
-    .brand { font-size: 1.45rem; }
-    .brand img { width: 3.6rem; height: auto; }
-    .bar .brand img { width: 48px; }
+    .bar .brand img { width: 160px; height: auto; }
     .launch :global(svg) { display: none; }
   }
   @media (max-width: 62rem) {
@@ -201,20 +198,19 @@ if (label) crumbs.push({ name: label, href: path })
       align-items: stretch;
       gap: .25rem;
       padding: .75rem 6% 1.5rem;
-      background: var(--brown);
-      border-bottom: 2px solid var(--gold);
+      background: var(--wine);
     }
     .directory { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 32rem) {
     .bar { gap: .35rem; }
-    .brand { font-size: 1.18rem; gap: .35rem; }
-    .brand img { width: 3rem; }
+    .bar .brand img { width: 132px; }
     .launch { padding-inline: .65rem; font-size: .875rem; }
     .directory { gap: 1.6rem .8rem; }
     .directory > div, footer nav:last-child { grid-column: 1 / -1; }
   }
-  @media (max-width: 26rem) {
-    .bar .brand span { display: none; }
+  @media (max-width: 22rem) {
+    .bar .brand img { width: 100px; }
+    .launch { padding-inline: .55rem; }
   }
 </style>
