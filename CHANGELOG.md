@@ -13,7 +13,7 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
-## [3.1.0] — non publiée
+## [3.1.0] — 26 décembre 2026
 
 ### Ajouté
 
@@ -26,6 +26,8 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 - Abandon : choisissez une équipe dans la liste pour indiquer qu'elle s'en va. Elle garde ses résultats,
   n'est plus tirée, et son adversaire gagne la partie en cours 13 à 6.
 - En choisissant une équipe dans la liste, on voit aussi toutes les parties qu'elle a déjà jouées.
+- Le menu de gauche peut se fermer pour laisser plus de place au concours : il ne reste que ses icônes.
+  PedTanca se souvient de votre choix.
 
 ### Modifié
 
@@ -35,12 +37,14 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 - Tableau : les titres sont mieux équilibrés. « Partie 1 » a la même taille que les noms d'équipe,
   et les deux équipes d'une partie sont écrites de la même façon.
 - Toutes les équipes d'un tour ont la même hauteur, même quand des noms longs prennent deux lignes.
+- « Contre » reste affiché entre les deux équipes une fois la partie terminée.
 - Les illustrations du site, des articles et des guides reprennent la palette graphite et menthe de PedTanca.
 
 ### Corrigé
 
 - Tablette tenue à l'horizontale : dans la vue Équipes, les deux équipes d'une partie s'affichent l'une sous
-  l'autre, au lieu d'être écrasées dans une colonne trop étroite.
+  l'autre, au lieu d'être écrasées dans une colonne trop étroite. En haut du concours, les compteurs ne
+  recouvrent plus le nom du jeu.
 
 ## [3.0.0] — 26 décembre 2026
 

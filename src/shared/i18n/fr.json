@@ -278,6 +278,8 @@
   "wizard_summary_course_text": "Vous lancez chaque tour, et vous arrêtez le concours quand vous voulez.",
   "wizard_change": "Modifier",
   "menu": "Menu",
+  "sidebar_open": "Ouvrir le menu",
+  "sidebar_close": "Fermer le menu",
   "start_contest_short": "Démarrer",
   "party_duration": "Durée de la partie : %duration%",
   "party_running_for": "En cours depuis %duration%",

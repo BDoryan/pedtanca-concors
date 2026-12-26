@@ -136,6 +136,22 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await sendUpdate({ state: 'disabled', current: '2.0.0' })
     await shot(page, '01-accueil')
 
+    // Barre latérale : réduite à ses icônes, elle laisse la place au contenu et garde ses boutons.
+    const sidebar = page.locator('.sidebar')
+    const contentLeft = async () => (await page.locator('.dashboard-content').boundingBox())!.x
+    expect(await contentLeft()).toBe(300)
+    await sidebar.getByRole('button', { name: 'Fermer le menu' }).click()
+    await expect.poll(contentLeft).toBe(76)
+    await expect(sidebar.getByRole('button', { name: 'Tableau de bord' })).toBeVisible()
+    await expect(updatePanel).toBeHidden()
+    await shot(page, '01b-menu-ferme')
+    // Le choix est retenu à la prochaine ouverture.
+    await page.reload()
+    await expect.poll(contentLeft).toBe(76)
+    await sidebar.getByRole('button', { name: 'Ouvrir le menu' }).click()
+    await expect.poll(contentLeft).toBe(300)
+    await expect(updatePanel).toBeVisible()
+
     // Assistant : une question par écran ; déroulement et composition, sans autre choix possible, ne sont pas demandés.
     await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
     await expect(page.getByRole('heading', { name: 'Comment s’appelle votre concours ?' })).toBeVisible()
@@ -249,11 +265,11 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await shot(page, '06-saisie-score')
     await page.getByRole('dialog').getByRole('button', { name: '7', exact: true }).click()
     await expect(board.locator('.party-card').first().locator('.party-team.winner')).toHaveCount(1)
-    // Partie terminée : les points dans leur case, la durée en haut, plus de « contre ».
+    // Partie terminée : les points dans leur case, la durée en haut, et toujours « contre » entre les équipes.
     const finishedCard = board.locator('.party-card').first()
     await expect(finishedCard.locator('.party-points')).toHaveText(['13 points', '7 points'])
     await expect(finishedCard.locator('.party-time')).toHaveAttribute('aria-label', "Durée de la partie : moins d'1 min")
-    await expect(finishedCard.locator('.party-versus')).toHaveCount(0)
+    await expect(finishedCard.locator('.party-versus')).toHaveText('contre')
     // Un clic sur le résultat ouvre la correction, comme pour la saisie.
     await finishedCard.locator('.party-team.loser').click()
     await expect(page.getByRole('dialog', { name: 'Corriger le résultat' })).toBeVisible()

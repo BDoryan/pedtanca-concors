@@ -233,8 +233,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false, s
   }
 
   const label = `${t('party_number', { number })} : ${t('team', { id: party.teamA })} ${t('versus')} ${t('team', { id: party.teamB })}`
-  // « contre » seulement tant que la partie se joue : ensuite, la colonne des points sépare les équipes.
-  const separator = finished ? null : <span className="party-versus">{t('versus')}</span>
+  const separator = <span className="party-versus">{t('versus')}</span>
 
   if (inline) {
     return (
@@ -245,7 +244,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false, s
           <PartyTime party={party} />
         </span>
         {row(party.teamA, party.pointsA)}
-        {separator ?? <span aria-hidden="true" />}
+        {separator}
         {row(party.teamB, party.pointsB)}
         {correctButton}
       </article>

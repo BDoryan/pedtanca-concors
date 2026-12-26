@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { faBars, faDownload, faFileImport, faHouse, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faAnglesLeft, faBars, faDownload, faFileImport, faHouse, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { replay, type ContestFile } from '@engine/index'
 import { t } from '@shared/i18n'
 import { ContestContainer } from '../components/ContestContainer'
@@ -73,7 +73,29 @@ function OpenContest({ id }: { id: string }) {
   return <ContestContainer key={id} file={file} state={state} />
 }
 
-/** Fenêtre principale (DashboardPage) : barre latérale de 300 px et zone de contenu. */
+const SIDEBAR_KEY = 'pedtanca:sidebar'
+
+/** Barre latérale réduite à ses icônes, sur les écrans larges ; le choix est gardé sur l'appareil. */
+function useCollapsedSidebar(): [boolean, (collapsed: boolean) => void] {
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_KEY) === 'collapsed'
+    } catch {
+      return false
+    }
+  })
+  const save = (next: boolean) => {
+    setCollapsed(next)
+    try {
+      localStorage.setItem(SIDEBAR_KEY, next ? 'collapsed' : 'open')
+    } catch {
+      // Stockage indisponible : le choix vaut jusqu'à la fermeture.
+    }
+  }
+  return [collapsed, save]
+}
+
+/** Fenêtre principale (DashboardPage) : barre latérale (300 px, ou réduite à ses icônes) et zone de contenu. */
 export function Dashboard() {
   const dialogs = useDialogs()
   const { contests, loaded, loadErrors } = useContests()
@@ -110,6 +132,8 @@ export function Dashboard() {
   const [menuOpen, setMenuOpen] = useState(false)
   useEffect(() => setMenuOpen(false), [view])
 
+  const [collapsed, setCollapsed] = useCollapsedSidebar()
+
   const create = () => setView({ kind: 'form', key: Date.now() })
 
   // Version web : restauration d'une sauvegarde, ouverte aussitôt.
@@ -121,7 +145,7 @@ export function Dashboard() {
   }
 
   return (
-    <div className={`dashboard${menuOpen ? ' menu-open' : ''}`}>
+    <div className={`dashboard${menuOpen ? ' menu-open' : ''}${collapsed ? ' sidebar-collapsed' : ''}`}>
       <header className="mobile-bar">
         <button
           type="button"
@@ -139,6 +163,18 @@ export function Dashboard() {
       </header>
       <div className="sidebar-backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />
       <aside id="sidebar" className="sidebar">
+        <button
+          type="button"
+          className="sidebar-toggle"
+          aria-expanded={!collapsed}
+          aria-controls="sidebar"
+          title={t(collapsed ? 'sidebar_open' : 'sidebar_close')}
+          aria-label={t(collapsed ? 'sidebar_open' : 'sidebar_close')}
+          onClick={() => setCollapsed(!collapsed)}
+        >
+          <Icon icon={collapsed ? faBars : faAnglesLeft} size={20} />
+          {collapsed && <span>{t('menu')}</span>}
+        </button>
         <button type="button" className="brand" title={t('home')} onClick={() => setView({ kind: 'empty' })}>
           <img className="logo" src={IMAGES.logo} alt="PedTanca" />
         </button>
@@ -147,19 +183,25 @@ export function Dashboard() {
             type="button"
             className={`sidebar-home${view.kind === 'empty' ? ' active' : ''}`}
             aria-current={view.kind === 'empty' ? 'page' : undefined}
+            title={collapsed ? t('home') : undefined}
             onClick={() => setView({ kind: 'empty' })}
           >
             <Icon icon={faHouse} />
-            {t('home')}
+            <span className="sidebar-label">{t('home')}</span>
           </button>
-          <button type="button" className="btn block" onClick={create}>
+          <button type="button" className="btn block" title={collapsed ? t('create_contest') : undefined} onClick={create}>
             <Icon icon={faPlus} />
-            {t('create_contest')}
+            <span className="sidebar-label">{t('create_contest')}</span>
           </button>
           {window.pm.importContest && (
-            <button type="button" className="btn outline-light block" onClick={() => void importContest()}>
+            <button
+              type="button"
+              className="btn outline-light block"
+              title={collapsed ? t('import_contest') : undefined}
+              onClick={() => void importContest()}
+            >
               <Icon icon={faFileImport} />
-              {t('import_contest')}
+              <span className="sidebar-label">{t('import_contest')}</span>
             </button>
           )}
         </nav>
