@@ -39,6 +39,8 @@ export interface Participant {
   key: string
   /** Inscrit dont la fiche s'ouvre ; null pour une équipe qui ne dure qu'un tour. */
   entry: Team | null
+  /** Équipe d'un seul tour (mêlée tournante), qui a sa propre fiche. */
+  roundTeam?: Team
   number: number
   name: string
   detail: string
@@ -51,6 +53,7 @@ export function participants(state: ContestState, group: Group): Participant[] {
     return teamsToShow(state).map((team) => ({
       key: `team-${team.id}`,
       entry: lasting ? team : null,
+      ...(lasting ? {} : { roundTeam: team }),
       number: team.number ?? team.id,
       name: teamLabel(state, team.id),
       detail: team.players.join(', ')

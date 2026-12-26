@@ -2289,6 +2289,9 @@ h3 {
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
+.team-players-list {
+  padding: 6px 8px;
+}
 .team-block {
   display: flex;
   flex-direction: column;

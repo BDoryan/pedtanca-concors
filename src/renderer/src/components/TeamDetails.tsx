@@ -17,8 +17,10 @@ import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { entryLabel, formatDifference, partyPlace, playersOf, teamLabel, turnLabel } from '../lib/format'
+import { participants, type Participant } from '../lib/groups'
 import { PartyCard, PartyMeta, useCorrection } from './PartyCard'
 import { poolIdleText } from './Pools'
+import { TeamCard } from './TeamCard'
 import { Icon, Num } from './ui'
 
 function Figure({ value, label }: { value: string | number; label: string }) {
@@ -218,6 +220,61 @@ export function TeamDetails({ state, team, partyNumber, onClose }: TeamDetailsPr
           </ul>
         </section>
       )}
+    </>
+  )
+}
+
+interface RoundTeamDetailsProps extends TeamDetailsProps {
+  /** Ouvre la fiche d'un joueur de l'équipe. */
+  onPlayer: (row: Participant) => void
+}
+
+/** Fiche d'une équipe de mêlée tournante, qui ne dure qu'un tour : sa partie, puis ses joueurs, chacun avec sa fiche. */
+export function RoundTeamDetails({ state, team, partyNumber, onClose, onPlayer }: RoundTeamDetailsProps) {
+  const running = state.status === 'START'
+  const round = state.rounds.at(-1)
+  const party = round?.parties.find((entry) => entry.teamA === team.id || entry.teamB === team.id)
+  const players = participants(state, 'players').filter((row) => team.players.includes(row.name))
+  return (
+    <>
+      <button type="button" className="back-link" onClick={onClose}>
+        <Icon icon={faArrowLeft} />
+        {t(running ? 'show_all_parties' : 'show_final_ranking')}
+      </button>
+
+      <section className="team-sheet card" aria-labelledby="team-sheet-title">
+        <header className="team-sheet-head">
+          <Num value={team.number ?? team.id} size={56} />
+          <div className="team-sheet-identity">
+            <h2 id="team-sheet-title">{teamLabel(state, team.id)}</h2>
+            {round && <p>{turnLabel(state, round.number)}</p>}
+          </div>
+        </header>
+      </section>
+
+      <section className="team-block">
+        <h3>{t('round_team_party')}</h3>
+        {party ? (
+          <PartyCard state={state} party={party} number={partyNumber(party.id)} showPlayers inline />
+        ) : (
+          <p className="team-idle">{t('result_bye')}</p>
+        )}
+        {party && party.winner === null && (
+          <p className="note">
+            <Icon icon={faHandPointer} />
+            {t('click_winner_hint')}
+          </p>
+        )}
+      </section>
+
+      <section className="team-block">
+        <h3>{t('round_team_players')}</h3>
+        <div className="team-players-list card">
+          {players.map((row) => (
+            <TeamCard key={row.key} state={state} participant={row} onSelect={() => onPlayer(row)} />
+          ))}
+        </div>
+      </section>
     </>
   )
 }

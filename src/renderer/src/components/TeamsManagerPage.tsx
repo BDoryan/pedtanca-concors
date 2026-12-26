@@ -36,7 +36,7 @@ import { TerrainsStat } from './Terrains'
 import { NextRoundPanel, useRoundActions } from './RoundActions'
 import { RankingTable } from './RankingTable'
 import { TeamCard } from './TeamCard'
-import { TeamDetails } from './TeamDetails'
+import { RoundTeamDetails, TeamDetails } from './TeamDetails'
 import { Icon, StatusBadge } from './ui'
 
 /** Recherche sur le nom d'un joueur ou le numéro d'équipe. */
@@ -83,6 +83,8 @@ export function TeamsManagerPage({ state, group, onGroup }: TeamsManagerPageProp
   const [selectedTeam, setSelectedTeam] = useState<number | null>(null)
   /** Ligne cliquée : dans la liste des joueurs, les partenaires ne sont pas marqués avec elle. */
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
+  /** Mêlée tournante : équipe du tour choisie dans la liste par équipe. */
+  const [selectedRoundTeam, setSelectedRoundTeam] = useState<number | null>(null)
   /** Mêlée : dernier joueur inscrit, confirmé sous le champ sans fenêtre à fermer. */
   const [lastPlayer, setLastPlayer] = useState<string | null>(null)
   const firstField = useRef<HTMLInputElement>(null)
@@ -103,9 +105,11 @@ export function TeamsManagerPage({ state, group, onGroup }: TeamsManagerPageProp
     [state, search, group]
   )
   const isSelected = (row: Participant) =>
-    row.entry !== null && row.entry.id === selectedTeam && (group === 'teams' || row.key === selectedKey)
+    row.entry ? row.entry.id === selectedTeam && (group === 'teams' || row.key === selectedKey) : row.roundTeam?.id === selectedRoundTeam
   const select = (row: Participant) => {
-    setSelectedTeam(isSelected(row) || !row.entry ? null : row.entry.id)
+    const opened = isSelected(row)
+    setSelectedTeam(opened ? null : (row.entry?.id ?? null))
+    setSelectedRoundTeam(opened ? null : (row.roundTeam?.id ?? null))
     setSelectedKey(row.key)
   }
   const emptyList = () => {
@@ -115,6 +119,9 @@ export function TeamsManagerPage({ state, group, onGroup }: TeamsManagerPageProp
   }
   const inProgress = partiesInProgress(state)
   const selected = selectedTeam !== null ? findEntry(state, selectedTeam) : undefined
+  // L'équipe d'un ancien tour n'est plus dans la liste : sa fiche se ferme au tirage suivant.
+  const roundTeam =
+    selectedRoundTeam === null ? undefined : participants(state, 'teams').find((row) => row.roundTeam?.id === selectedRoundTeam)?.roundTeam
   const partyNumber = (partyId: string) => (lastRound?.parties.findIndex((party) => party.id === partyId) ?? 0) + 1
   const done = lastRound ? lastRound.parties.filter((party) => party.winner !== null).length : 0
 
@@ -204,7 +211,7 @@ export function TeamsManagerPage({ state, group, onGroup }: TeamsManagerPageProp
                 state={state}
                 participant={row}
                 selected={isSelected(row)}
-                onSelect={editable || !row.entry ? undefined : () => select(row)}
+                onSelect={editable ? undefined : () => select(row)}
               />
             ))}
             {rows.length === 0 && <p className="empty-state">{t(emptyList())}</p>}
@@ -279,6 +286,20 @@ export function TeamsManagerPage({ state, group, onGroup }: TeamsManagerPageProp
             <div className="panel-section">
               {selected ? (
                 <TeamDetails state={state} team={selected} partyNumber={partyNumber} onClose={() => setSelectedTeam(null)} />
+              ) : roundTeam ? (
+                <RoundTeamDetails
+                  state={state}
+                  team={roundTeam}
+                  partyNumber={partyNumber}
+                  onClose={() => setSelectedRoundTeam(null)}
+                  onPlayer={(row) => {
+                    // La liste suit : elle passe aux joueurs, avec celui-ci marqué.
+                    onGroup('players')
+                    setSelectedRoundTeam(null)
+                    setSelectedTeam(row.entry?.id ?? null)
+                    setSelectedKey(row.key)
+                  }}
+                />
               ) : state.status === 'START' ? (
                 <>
                   <div className="section-head">
@@ -317,7 +338,7 @@ export function TeamsManagerPage({ state, group, onGroup }: TeamsManagerPageProp
                 </>
               )}
 
-              {selectedTeam === null && state.status === 'START' && !isRoundComplete(state) && (
+              {!selected && !roundTeam && state.status === 'START' && !isRoundComplete(state) && (
                 <div className="aside-action">
                   <div>
                     <h3>{t('finish_title')}</h3>

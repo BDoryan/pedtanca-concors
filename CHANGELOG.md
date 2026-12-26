@@ -22,6 +22,7 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 - Écran public et impression : les parties en cours et le classement s'affichent au choix par équipe ou par joueur,
   pour tous les concours. Par joueur, chacun trouve son nom, sa partie, ses partenaires et ses adversaires.
   À la mêlée tournante, le classement par équipe porte sur le dernier tour.
+- Mêlée tournante : un clic sur une équipe du tour montre sa partie et ses joueurs, et un clic sur un joueur ouvre sa fiche.
 
 ### Modifié
 

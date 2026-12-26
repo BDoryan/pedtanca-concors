@@ -181,6 +181,8 @@
   "group_label": "Présentation",
   "group_teams": "Par équipe",
   "group_players": "Par joueur",
+  "round_team_party": "Partie de ce tour",
+  "round_team_players": "Joueurs",
   "group_teams_not_drawn": "Les équipes seront tirées au sort au démarrage.",
   "display_parties": "Parties en cours",
   "display_parties_teams": "Qui joue contre qui",
