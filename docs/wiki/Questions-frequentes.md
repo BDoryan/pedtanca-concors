@@ -1,6 +1,6 @@
 ## PedTanca est-il gratuit ?
 
-Oui. PedTanca est un projet étudiant, gratuit et open source, distribué sous [licence GPL-3.0 ou ultérieure](https://github.com/BDoryan/pedtanca-poc/blob/main/LICENSE).
+Oui. PedTanca est un projet étudiant, gratuit et open source, distribué sous [licence GPL-3.0 ou ultérieure](https://github.com/BDoryan/pedtanca-concors/blob/main/LICENSE).
 
 ## Puis-je organiser un concours sans internet ?
 

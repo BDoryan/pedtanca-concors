@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/BDoryan/pedtanca-poc/main/resources/icon.png" width="100" alt="Logo PedTanca">
+  <img src="https://raw.githubusercontent.com/BDoryan/pedtanca-concors/main/resources/icon.png" width="100" alt="Logo PedTanca">
   <h1>Bienvenue dans le wiki de PedTanca</h1>
 </div>
 

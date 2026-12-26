@@ -6,8 +6,8 @@
 
 **Organisez vos concours de pétanque simplement : inscriptions, tirage des parties, scores et classement.**
 
-[![Build](https://github.com/BDoryan/pedtanca-poc/actions/workflows/build.yml/badge.svg)](https://github.com/BDoryan/pedtanca-poc/actions/workflows/build.yml)
-[![Dernière version](https://img.shields.io/github/v/release/BDoryan/pedtanca-poc?label=version&color=7C2B25)](https://github.com/BDoryan/pedtanca-poc/releases/latest)
+[![Build](https://github.com/BDoryan/pedtanca-concors/actions/workflows/build.yml/badge.svg)](https://github.com/BDoryan/pedtanca-concors/actions/workflows/build.yml)
+[![Dernière version](https://img.shields.io/github/v/release/BDoryan/pedtanca-concors?label=version&color=7C2B25)](https://github.com/BDoryan/pedtanca-concors/releases/latest)
 [![Version web](https://img.shields.io/badge/version%20web-en%20ligne-452A1E)](https://www.pedtanca.fr/app/)
 [![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-1B1D21)](LICENSE)
 
@@ -55,7 +55,7 @@ Il fonctionne **entièrement sans internet** : les concours restent sur votre ap
 
 ### Sur ordinateur
 
-Téléchargez l'installeur de votre système sur la page de la **[dernière version](https://github.com/BDoryan/pedtanca-poc/releases/latest)** :
+Téléchargez l'installeur de votre système sur la page de la **[dernière version](https://github.com/BDoryan/pedtanca-concors/releases/latest)** :
 
 | Système | Fichier à télécharger |
 | --- | --- |
@@ -89,7 +89,7 @@ Pour vous rassurer :
 
 - le code source est entièrement public, dans ce dépôt ;
 - les installeurs ne sont pas fabriqués sur mon ordinateur, mais par GitHub Actions à partir de ce code
-  (voir l'onglet [Actions](https://github.com/BDoryan/pedtanca-poc/actions)) ;
+  (voir l'onglet [Actions](https://github.com/BDoryan/pedtanca-concors/actions)) ;
 - l'application n'envoie aucune donnée de vos concours : elle consulte ce dépôt pour savoir si une nouvelle version
   existe, n'envoie des statistiques anonymes que si vous l'avez accepté, et « Un problème ? Une idée ? » n'envoie que
   ce que vous y écrivez ;

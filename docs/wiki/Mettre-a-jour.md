@@ -12,7 +12,7 @@ PedTanca effectue également des vérifications automatiques.
 
 Une mise à jour disponible peut se télécharger en arrière-plan. Quand PedTanca indique que la nouvelle version est prête, vous pouvez fermer normalement l'application pour qu'elle s'installe ou cliquer sur **Redémarrer maintenant**.
 
-Si la mise à jour automatique échoue, téléchargez l'installeur de votre système sur la [page de la dernière version](https://github.com/BDoryan/pedtanca-poc/releases/latest) et suivez le guide [Installer PedTanca](Installer-PedTanca.md).
+Si la mise à jour automatique échoue, téléchargez l'installeur de votre système sur la [page de la dernière version](https://github.com/BDoryan/pedtanca-concors/releases/latest) et suivez le guide [Installer PedTanca](Installer-PedTanca.md).
 
 ## macOS
 

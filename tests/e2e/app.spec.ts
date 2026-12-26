@@ -122,7 +122,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect.poll(openedUrls).toEqual([
       report.toString(),
       'https://www.pedtanca.fr/',
-      'https://github.com/BDoryan/pedtanca-poc'
+      'https://github.com/BDoryan/pedtanca-concors'
     ])
     // États envoyés comme le ferait le module de mise à jour.
     const sendUpdate = (status: object) =>

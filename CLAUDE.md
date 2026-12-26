@@ -65,5 +65,5 @@ Mettre à jour les tests quand un texte ou un écran change, et regarder les cap
 ## Environnement
 
 - Ne jamais utiliser `sudo` ni demander un accès administrateur ; ne pas affaiblir le bac à sable d'Electron.
-- `gh` n'est pas connecté : suivre la CI avec l'API publique (`curl https://api.github.com/repos/BDoryan/pedtanca-poc/...`).
-- Dépôt : `git@github.com:BDoryan/pedtanca-poc.git` (public). Version web : https://bdoryan.github.io/pedtanca-poc/
+- `gh` n'est pas connecté : suivre la CI avec l'API publique (`curl https://api.github.com/repos/BDoryan/pedtanca-concors/...`).
+- Dépôt : `git@github.com:BDoryan/pedtanca-concors.git` (public). Version web : https://www.pedtanca.fr/

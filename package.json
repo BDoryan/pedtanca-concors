@@ -8,7 +8,7 @@
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/BDoryan/pedtanca-poc.git"
+    "url": "git+https://github.com/BDoryan/pedtanca-concors.git"
   },
   "engines": {
     "node": ">=22.12"
@@ -101,7 +101,7 @@
       {
         "provider": "github",
         "owner": "BDoryan",
-        "repo": "pedtanca-poc",
+        "repo": "pedtanca-concors",
         "releaseType": "release"
       }
     ]
