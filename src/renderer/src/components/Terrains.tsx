@@ -90,12 +90,10 @@ export function TerrainsStat({ state }: { state: ContestState }) {
       />
     ))
   return (
-    <button type="button" className="stat stat-button" disabled={finished} onClick={open}>
-      <span className="stat-value">{state.terrains > 0 ? state.terrains : '–'}</span>
-      <span className="stat-label">
-        {t('stat_terrains')}
-        {!finished && <Icon icon={faPen} />}
-      </span>
+    <button type="button" className="header-setting" disabled={finished} onClick={open}>
+      <span>{t('stat_terrains')}</span>
+      <strong>{state.terrains > 0 ? state.terrains : '–'}</strong>
+      {!finished && <Icon icon={faPen} />}
     </button>
   )
 }

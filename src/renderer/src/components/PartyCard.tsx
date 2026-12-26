@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { isWaitingForTerrain, isWinnerLocked, newSeed, partyMinutes, winningPoints, type ContestState, type Party } from '@engine/index'
+import { canStopEarly, isWaitingForTerrain, isWinnerLocked, newSeed, partyMinutes, winningPoints, type ContestState, type Party } from '@engine/index'
 import { faCircleInfo, faHourglassHalf, faLocationDot, faPen, faStopwatch, faTrophy } from '@fortawesome/free-solid-svg-icons'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
@@ -67,7 +67,7 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
   const recorded = correction && winner === party.winner ? (winner === party.teamA ? party.pointsB : party.pointsA) : null
   const locked = correction && isWinnerLocked(state, party)
   const target = winningPoints(state.configuration)
-  const timed = state.configuration.minutes !== undefined
+  const timed = canStopEarly(state, party)
   const [winnerScore, setWinnerScore] = useState(
     (correction ? (initialWinner === party.teamA ? party.pointsA : party.pointsB) : null) ?? target
   )

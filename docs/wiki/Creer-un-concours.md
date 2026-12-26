@@ -55,7 +55,9 @@ Sans rien toucher, les parties se jouent en 13 points, sans limite de temps.
 - **Score à atteindre** : 13, 11, 9 ou 7 points. Cliquez sur **Autre** pour écrire votre score, de 5 à 21. Une victoire d'office suit ce score : 13 à 6, 11 à 5, 15 à 7…
 - **Durée limite** : sans limite, 45 min, 1 h, 1 h 15 ou 1 h 30. Cliquez sur **Autre** pour écrire votre durée, de 5 à 240 minutes. Le temps part du tirage, ou du moment où la partie reçoit son terrain.
 
-Ces réglages ne changent plus une fois le concours créé. Cliquez sur **Suivant**.
+La durée limite peut encore changer pendant le concours. Le score à atteindre ne change plus une fois le concours créé. Cliquez sur **Suivant**.
+
+![Score à atteindre et durée limite des parties](images/creation-parties.png)
 
 ## 6. Vérifier la configuration
 

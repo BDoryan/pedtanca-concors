@@ -27,12 +27,14 @@ import {
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { entriesLabel, formationLabel, partySettingsLabel, scrumTeamsLabel, turnLabel } from '../lib/format'
+import { entriesLabel, formationLabel, scrumTeamsLabel, turnLabel } from '../lib/format'
 import { participants, type Group, type Participant } from '../lib/groups'
 import { GroupSwitch } from './GroupSwitch'
 import { LateTeamButton } from './LateTeam'
 import { PartyCard } from './PartyCard'
+import { PlayerField } from './PlayerField'
 import { TerrainsStat } from './Terrains'
+import { TimeLimitStat } from './TimeLimit'
 import { NextRoundPanel, useRoundActions } from './RoundActions'
 import { RankingTable } from './RankingTable'
 import { TeamCard } from './TeamCard'
@@ -177,7 +179,7 @@ export function TeamsManagerPage({ state, group, onGroup }: TeamsManagerPageProp
               {t(LABELS.discipline[state.configuration.discipline][0])} ·{' '}
               {formationLabel(state.configuration)}
               {hasPools(state.configuration) && ` · ${t('pools_title')}`}
-              {(state.configuration.points ?? state.configuration.minutes) !== undefined && ` · ${partySettingsLabel(state.configuration)}`}
+              {state.configuration.points !== undefined && ` · ${t('party_settings_points_only', { points: state.configuration.points })}`}
             </span>
           </div>
         </div>
@@ -185,7 +187,10 @@ export function TeamsManagerPage({ state, group, onGroup }: TeamsManagerPageProp
           {!single && <Stat value={state.teams.length} label={t('stat_teams')} />}
           <Stat value={playerCount(state)} label={t('stat_players')} />
           <Stat value={inProgress.length} label={t('stat_parties')} />
-          <TerrainsStat state={state} />
+          <div className="header-settings">
+            <TerrainsStat state={state} />
+            <TimeLimitStat state={state} />
+          </div>
         </div>
       </header>
 
@@ -240,22 +245,16 @@ export function TeamsManagerPage({ state, group, onGroup }: TeamsManagerPageProp
                 }}
               >
                 {Array.from({ length: size }, (_, index) => (
-                  <div key={index} className="field">
-                    <label className="form-label" htmlFor={`player-${index}`}>
-                      {single ? t('scrum_player_name') : t('player_number', { number: index + 1 })}
-                    </label>
-                    <input
-                      id={`player-${index}`}
-                      ref={index === 0 ? firstField : undefined}
-                      className="form-control lg"
-                      maxLength={100}
-                      autoComplete="off"
-                      value={players[index] ?? ''}
-                      onChange={(event) =>
-                        setPlayers((current) => current.map((value, i) => (i === index ? event.target.value : value)))
-                      }
-                    />
-                  </div>
+                  <PlayerField
+                    key={index}
+                    id={`player-${index}`}
+                    label={single ? t('scrum_player_name') : t('player_number', { number: index + 1 })}
+                    state={state}
+                    value={players[index] ?? ''}
+                    others={players.filter((_, other) => other !== index)}
+                    inputRef={index === 0 ? firstField : undefined}
+                    onChange={(name) => setPlayers((current) => current.map((value, i) => (i === index ? name : value)))}
+                  />
                 ))}
                 <div className="register-actions">
                   <button type="submit" className="btn lg">

@@ -5,6 +5,7 @@ import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
 import { awardedScore } from '../lib/format'
+import { PlayerField } from './PlayerField'
 import { Icon } from './ui'
 
 interface LateTeamDialogProps {
@@ -43,21 +44,15 @@ function LateTeamDialog({ state, onSubmit, close }: LateTeamDialogProps) {
     >
       <div className="late-team-fields">
         {players.map((name, index) => (
-          <div key={index} className="field">
-            <label className="form-label" htmlFor={`late-player-${index}`}>
-              {single ? t('scrum_player_name') : t('player_number', { number: index + 1 })}
-            </label>
-            <input
-              id={`late-player-${index}`}
-              className="form-control lg"
-              maxLength={100}
-              autoComplete="off"
-              value={name}
-              onChange={(event) =>
-                setPlayers((current) => current.map((value, i) => (i === index ? event.target.value : value)))
-              }
-            />
-          </div>
+          <PlayerField
+            key={index}
+            id={`late-player-${index}`}
+            label={single ? t('scrum_player_name') : t('player_number', { number: index + 1 })}
+            state={state}
+            value={name}
+            others={players.filter((_, other) => other !== index)}
+            onChange={(value) => setPlayers((current) => current.map((previous, i) => (i === index ? value : previous)))}
+          />
         ))}
       </div>
     </DialogFrame>

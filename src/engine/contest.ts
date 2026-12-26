@@ -1,4 +1,4 @@
-import { concededPoints, FORMATION_SIZE, validateConfiguration, winningPoints, type ContestConfiguration } from './configuration'
+import { concededPoints, FORMATION_SIZE, isWithin, MINUTES_RANGE, validateConfiguration, winningPoints, type ContestConfiguration } from './configuration'
 import { generatePlayerName } from './names'
 import { pairTeams, meetingsOf } from './pairing'
 import { computeTeamStats, teamRanking } from './ranking'
@@ -171,6 +171,8 @@ export function applyAction(state: ContestState, action: ContestAction): Contest
       return withdrawTeam(state, action.teamId, action.at ?? null)
     case 'setTerrains':
       return setTerrains(state, action.count, action.at ?? null)
+    case 'setMinutes':
+      return setMinutes(state, action.minutes)
     case 'finish':
       return finish(state)
   }
@@ -405,6 +407,24 @@ function setTerrains(state: ContestState, count: number, at: string | null): Con
   return assignFreeTerrains({ ...state, terrains: count }, at)
 }
 
+/** Durée limite des parties, en cours comme à venir. Les résultats déjà saisis ne changent pas. */
+function setMinutes(state: ContestState, minutes: number | null): ContestState {
+  if (state.status === 'FINISH') throw new ContestError('time_limit_contest_finished')
+  const { minutes: _, ...configuration } = state.configuration
+  if (minutes === null) return { ...state, configuration }
+  if (!isWithin(minutes, MINUTES_RANGE)) throw new ContestError('time_limit_invalid')
+  return { ...state, configuration: { ...configuration, minutes } }
+}
+
+/**
+ * L'équipe gagnante peut-elle avoir moins de points que le score à atteindre ? Oui avec une durée limite,
+ * et pour corriger une partie que le temps avait arrêtée, même si la limite a été retirée depuis.
+ */
+export function canStopEarly(state: ContestState, party: Party): boolean {
+  if (state.configuration.minutes !== undefined) return true
+  return party.winner !== null && Math.max(party.pointsA ?? 0, party.pointsB ?? 0) < winningPoints(state.configuration)
+}
+
 interface Result {
   winner: number
   loserScore: number
@@ -413,13 +433,13 @@ interface Result {
 
 /**
  * La partie avec son résultat : le score à atteindre pour l'équipe gagnante, moins pour l'autre.
- * Avec une durée limite, l'équipe gagnante peut avoir moins de points, mais toujours plus que l'autre.
+ * Quand le temps arrête la partie, l'équipe gagnante peut avoir moins de points, mais toujours plus que l'autre.
  */
 function withResult(state: ContestState, party: Party, { winner, loserScore, winnerScore }: Result): Party {
   if (winner !== party.teamA && winner !== party.teamB) throw new ContestError('contest_party_invalid_winner')
   const target = winningPoints(state.configuration)
   const points = winnerScore ?? target
-  const allowed = Number.isInteger(points) && (points === target || (points < target && state.configuration.minutes !== undefined))
+  const allowed = Number.isInteger(points) && (points === target || (points < target && canStopEarly(state, party)))
   if (!allowed || !Number.isInteger(loserScore) || loserScore < 0 || loserScore >= points) {
     throw new ContestError('contest_party_invalid_score')
   }
