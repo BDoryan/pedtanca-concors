@@ -66,6 +66,9 @@ Mettre à jour les tests quand un texte ou un écran change, et regarder les cap
 
 - Ne jamais utiliser `sudo` ni demander un accès administrateur ; ne pas affaiblir le bac à sable d'Electron.
 - `gh` n'est pas connecté : suivre la CI avec l'API publique (`curl https://api.github.com/repos/BDoryan/pedtanca-concors/...`).
-- Dépôt : `git@github.com:BDoryan/pedtanca-concors.git` (public). Version web : https://www.pedtanca.fr/app/
+- Dépôt : `git@github.com:BDoryan/pedtanca-concors.git` (public). Version web : https://concors.pedtanca.fr/
 - Le site www.pedtanca.fr est dans un autre dépôt (`BDoryan/pedtanca-site`), qui reprend chaque nuit la branche `main` d'ici
-  avec `npm run build:pwa` et le dossier `out/web/app` : ne changer ni ce script ni ce dossier.
+  avec `npm run build:pwa` et le dossier `out/web/app` : ne changer ni ce script ni ce dossier. www.pedtanca.fr/app/ est l'ancienne
+  adresse : elle remet les concours du navigateur à concors.pedtanca.fr, puis y mène (`src/web/moving.ts`).
+- Compte facultatif : l'API est dans un dépôt privé (`BDoryan/pedtanca-api`, https://api.pedtanca.fr). L'appareil garde toujours
+  l'original, et sans compte aucune requête ne part.

@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
@@ -7,15 +7,17 @@ import {
   dialog,
   ipcMain,
   Menu,
+  net,
   shell,
   type IpcMainInvokeEvent,
   type WebContents
 } from 'electron'
 import { z } from 'zod'
-import { ContestError } from '../engine/types'
+import { ContestError, type ContestFile } from '../engine/types'
 import { IPC, type PrintKind, type PublicKind, type Result } from '../shared/api'
 import { bugReportUrl } from '../shared/bugReport'
-import { LINKS } from '../shared/links'
+import { API_URL, Cloud, cloudRequest } from '../shared/cloud'
+import { LINKS, type LinkTarget } from '../shared/links'
 import { t } from '../shared/i18n'
 import { contestActionSchema } from '../shared/schema'
 import { COMPOSITIONS, COURSES, DISCIPLINES, FORMATIONS, MINUTES_RANGE, POINTS_RANGE } from '../engine/configuration'
@@ -34,6 +36,48 @@ let mainWindow: BrowserWindow | null = null
 const updater = new Updater((status) => broadcast(IPC.updateChanged, status))
 const publicWindows = new Map<string, BrowserWindow>()
 
+// Copie en ligne pour qui se connecte. La connexion elle-même est un cookie du profil de l'application :
+// les fenêtres ne voient ni ce cookie ni l'API, elles passent par les messages ci-dessous.
+const SYSTEMS: Partial<Record<NodeJS.Platform, string>> = { win32: 'Windows', darwin: 'Macintosh' }
+const cloudFile = join(userData, 'compte.json')
+/** API locale, pour travailler sur le compte (voir pedtanca-api) : jamais dans l'application installée. */
+const localApi = app.isPackaged ? undefined : process.env.PM_API_URL
+const cloud = new Cloud({
+  request: cloudRequest(localApi || API_URL, (url, init) => net.fetch(url, init), {
+    // L'API n'accepte que les adresses connues : celle du site. L'appareil apparaît sous « Concors, Windows » dans « Mon compte ».
+    Origin: localApi ? 'http://127.0.0.1:4321' : 'https://www.pedtanca.fr',
+    'User-Agent': `Concors/${app.getVersion()} (${SYSTEMS[process.platform] ?? 'Linux'})`
+  }),
+  storage: {
+    read: () => {
+      try {
+        return readFileSync(cloudFile, 'utf8')
+      } catch {
+        return null
+      }
+    },
+    write: (content) => {
+      writeFileSync(`${cloudFile}.tmp`, content, { encoding: 'utf8', mode: 0o600 })
+      renameSync(`${cloudFile}.tmp`, cloudFile)
+    }
+  },
+  contests: {
+    list: async () => store.list(),
+    replace: async (file, expected) => {
+      const done = await store.replace(file, expected)
+      if (done) broadcast(IPC.contestChanged, file)
+      return done
+    },
+    remove: async (id, expected) => {
+      const done = await store.remove(id, expected)
+      if (done) contestDeleted(id)
+      return done
+    }
+  },
+  copySuffix: t('cloud_copy_suffix'),
+  onStatus: (status) => broadcast(IPC.cloudChanged, status)
+})
+
 const contestId = z.string().regex(/^[a-zA-Z0-9-]{1,64}$/)
 const configurationSchema = z.object({
   discipline: z.enum(DISCIPLINES),
@@ -46,7 +90,7 @@ const configurationSchema = z.object({
 })
 const printKind = z.enum(['confrontations', 'confrontations-players', 'ranking-teams', 'ranking-players'])
 const publicKind = z.enum(['parties', 'parties-players', 'ranking', 'ranking-players'])
-const linkTarget = z.enum(['repository', 'pedtanca'])
+const linkTarget = z.enum(Object.keys(LINKS) as [LinkTarget, ...LinkTarget[]])
 
 // ---------------------------------------------------------------------------
 // Fenêtres
@@ -137,6 +181,18 @@ function broadcast(channel: string, payload: unknown): void {
   }
 }
 
+/** Concours modifié par la personne : toutes les fenêtres suivent, et le compte s'il y en a un. */
+function contestChanged(file: ContestFile): ContestFile {
+  broadcast(IPC.contestChanged, file)
+  cloud.schedule()
+  return file
+}
+
+function contestDeleted(id: string): void {
+  for (const [key, window] of publicWindows) if (key.endsWith(`:${id}`)) window.close()
+  broadcast(IPC.contestDeleted, id)
+}
+
 function windowOf(sender: WebContents): BrowserWindow | undefined {
   return BrowserWindow.fromWebContents(sender) ?? undefined
 }
@@ -165,33 +221,25 @@ function registerIpc(): void {
 
   handle(IPC.createContest, (_event, name, configuration) =>
     attempt(async () => {
-      const file = await store.create(z.string().max(200).parse(name), configurationSchema.parse(configuration))
-      broadcast(IPC.contestChanged, file)
-      return file
+      return contestChanged(await store.create(z.string().max(200).parse(name), configurationSchema.parse(configuration)))
     })
   )
 
   handle(IPC.dispatch, (_event, id, action) =>
     attempt(async () => {
-      const file = await store.dispatch(contestId.parse(id), contestActionSchema.parse(action))
-      broadcast(IPC.contestChanged, file)
-      return file
+      return contestChanged(await store.dispatch(contestId.parse(id), contestActionSchema.parse(action)))
     })
   )
 
   handle(IPC.undo, (_event, id) =>
     attempt(async () => {
-      const file = await store.undo(contestId.parse(id))
-      broadcast(IPC.contestChanged, file)
-      return file
+      return contestChanged(await store.undo(contestId.parse(id)))
     })
   )
 
   handle(IPC.redo, (_event, id) =>
     attempt(async () => {
-      const file = await store.redo(contestId.parse(id))
-      broadcast(IPC.contestChanged, file)
-      return file
+      return contestChanged(await store.redo(contestId.parse(id)))
     })
   )
 
@@ -199,8 +247,8 @@ function registerIpc(): void {
     attempt(async () => {
       const valid = contestId.parse(id)
       await store.delete(valid)
-      for (const [key, window] of publicWindows) if (key.endsWith(`:${valid}`)) window.close()
-      broadcast(IPC.contestDeleted, valid)
+      cloud.forget(valid)
+      contestDeleted(valid)
       return null
     })
   )
@@ -236,6 +284,15 @@ function registerIpc(): void {
       return result.filePath
     })
   )
+
+  handle(IPC.cloudStatus, () => cloud.status)
+  handle(IPC.cloudSignIn, (_event, email, password) =>
+    cloud.signIn(z.string().max(320).parse(email), z.string().max(200).parse(password))
+  )
+  handle(IPC.cloudSignOut, () => cloud.signOut())
+  handle(IPC.cloudSync, () => cloud.sync())
+  handle(IPC.cloudFindSession, () => cloud.findSession())
+  handle(IPC.cloudUseSession, () => cloud.useSession())
 
   handle(IPC.updateStatus, () => updater.status)
   handle(IPC.checkForUpdates, () => updater.check(true))
@@ -282,6 +339,7 @@ if (!app.requestSingleInstanceLock()) {
     registerIpc()
     createMainWindow()
     updater.start()
+    cloud.start()
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createMainWindow()
     })

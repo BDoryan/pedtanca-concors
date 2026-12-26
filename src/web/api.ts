@@ -1,6 +1,8 @@
 import { ContestError, type ContestFile } from '@engine/index'
-import type { PetanqueApi, Result } from '@shared/api'
+import type { CloudStatus, PetanqueApi, Result } from '@shared/api'
 import { bugReportUrl } from '@shared/bugReport'
+import { API_URL, Cloud, cloudRequest } from '@shared/cloud'
+import { t } from '@shared/i18n'
 import { LINKS } from '@shared/links'
 import { BrowserContestStore } from './storage'
 import { WebUpdater } from './updates'
@@ -39,6 +41,51 @@ function pickFile(): Promise<File | null> {
   })
 }
 
+const CLOUD_KEY = 'pedtanca:cloud'
+
+/** Copie en ligne pour qui se connecte. La connexion est un cookie de l'API, que cette page ne peut pas lire. */
+function createCloud(store: BrowserContestStore): { cloud: Cloud; subscribe: PetanqueApi['onCloudChanged'] } {
+  const listeners = new Set<(status: CloudStatus) => void>()
+  const cloud = new Cloud({
+    request: cloudRequest(import.meta.env.VITE_API_URL || API_URL, (url, init) => fetch(url, init)),
+    storage: {
+      read: () => localStorage.getItem(CLOUD_KEY),
+      write: (content) => localStorage.setItem(CLOUD_KEY, content)
+    },
+    contests: {
+      list: async () => (await store.list()).contests,
+      replace: (file, expected) => store.replace(file, expected),
+      remove: (id, expected) => store.remove(id, expected)
+    },
+    copySuffix: t('cloud_copy_suffix'),
+    onStatus: (status) => listeners.forEach((listener) => listener(status)),
+    lock: (task) => ('locks' in navigator ? (navigator.locks.request('pedtanca-cloud', task) as ReturnType<typeof task>) : task()),
+    active: () => document.visibilityState === 'visible'
+  })
+  // Les écrans publics et les aperçus ne font qu'afficher : la fenêtre principale s'occupe du compte.
+  if (!/^#\/(public|print)\//.test(window.location.hash)) {
+    cloud.start()
+    store.subscribe((event) => {
+      if (event.type === 'changed') cloud.schedule()
+    })
+    const check = () => {
+      if (document.visibilityState === 'visible') void cloud.sync(true)
+    }
+    window.addEventListener('online', check)
+    document.addEventListener('visibilitychange', check)
+    window.addEventListener('storage', (event) => {
+      if (event.key === CLOUD_KEY) cloud.refresh()
+    })
+  }
+  return {
+    cloud,
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    }
+  }
+}
+
 interface InstallPromptEvent extends Event {
   prompt(): Promise<void>
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
@@ -53,6 +100,7 @@ export function createWebApi(): PetanqueApi {
   const store = new BrowserContestStore()
   const updater = new WebUpdater()
   updater.start()
+  const { cloud, subscribe: subscribeCloud } = createCloud(store)
   // Demande au navigateur de ne pas effacer les concours pour gagner de la place.
   void navigator.storage?.persist?.().catch(() => false)
 
@@ -82,6 +130,7 @@ export function createWebApi(): PetanqueApi {
     redo: (contestId) => attempt(() => store.redo(contestId)),
     deleteContest: (contestId) => attempt(async () => {
       await store.delete(contestId)
+      cloud.forget(contestId)
       return null
     }),
     openPublicWindow: async (contestId, kind) => {
@@ -108,6 +157,13 @@ export function createWebApi(): PetanqueApi {
     reportBug: async () => {
       window.open(bugReportUrl({ version: __APP_VERSION__, device: 'web' }), '_blank', 'noopener')
     },
+    getCloudStatus: async () => cloud.status,
+    onCloudChanged: subscribeCloud,
+    cloudSignIn: (email, password) => cloud.signIn(email, password),
+    cloudSignOut: () => cloud.signOut(),
+    cloudSync: () => cloud.sync(),
+    cloudFindSession: () => cloud.findSession(),
+    cloudUseSession: () => cloud.useSession(),
     exportContest: (contestId) =>
       attempt(async () => {
         const file = await store.get(contestId)

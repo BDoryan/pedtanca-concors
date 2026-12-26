@@ -1097,6 +1097,55 @@ h3 {
   line-height: 1.5;
   font-size: 15px;
 }
+/* Compte facultatif : connexion et état de la copie en ligne. */
+.account-form {
+  display: grid;
+  gap: 14px;
+  max-width: 420px;
+  margin-top: 20px;
+}
+.account-form .settings-actions {
+  margin-top: 0;
+  align-items: center;
+}
+.settings-card .account-error {
+  margin: 0;
+  color: var(--danger);
+  font-weight: 700;
+}
+.account-error:empty {
+  display: none;
+}
+.account-link {
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--body-color);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.settings-card .account-who {
+  margin-top: 16px;
+  color: var(--body-color);
+  overflow-wrap: anywhere;
+}
+.settings-card .account-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--body-color);
+  font-weight: 700;
+}
+.account-state.attention svg {
+  color: var(--danger);
+}
+.account-state svg {
+  flex: none;
+}
+
 .settings-card details {
   margin-top: 16px;
 }

@@ -1,6 +1,21 @@
 Vos concours sont enregistrés automatiquement sur votre appareil. Une copie de sauvegarde vous permet de les conserver après une suppression accidentelle ou de les déplacer vers un autre appareil.
 
-Si vous utilisiez PedTanca sur un autre domaine, le navigateur conserve vos concours séparément. Exportez chaque concours depuis l’ancienne installation encore accessible et restaurez les fichiers sur [www.pedtanca.fr/app/](https://www.pedtanca.fr/app/).
+Si vous utilisiez Concors sur www.pedtanca.fr/app/, ouvrez cette ancienne adresse une fois avec internet : vos concours sont remis à [concors.pedtanca.fr](https://concors.pedtanca.fr/), qui s'ouvre ensuite.
+
+## Avec un compte — Copie en ligne automatique
+
+Le compte est facultatif. Il est commun au site et à Concors.
+
+1. En bas du menu, cliquez sur **Se connecter**. Pas encore de compte ? Cliquez sur **Créer un compte**.
+2. Saisissez votre adresse e-mail et votre mot de passe.
+3. Vos concours sont copiés dans votre compte, puis à chaque changement. Le menu affiche **Enregistré en ligne**.
+
+Connectez-vous avec le même compte sur un autre appareil : vos concours y arrivent.
+
+- **Sans internet**, continuez normalement. Les changements partent au retour de la connexion.
+- **Le même concours a changé sur deux appareils ?** Les deux versions sont gardées. L'une porte la mention « (autre appareil) ». Pendant un concours, saisissez les scores sur un seul appareil.
+- **Supprimer un concours** le supprime aussi du compte et des autres appareils connectés.
+- **Se déconnecter** laisse les concours sur l'appareil et dans le compte.
 
 ## Version web — Télécharger une sauvegarde
 
@@ -15,7 +30,7 @@ Vous pouvez effectuer cette opération à tout moment, y compris au milieu d'un 
 
 ## Version web — Restaurer une sauvegarde
 
-1. Ouvrez [PedTanca](https://www.pedtanca.fr/app/) sur l'appareil souhaité.
+1. Ouvrez [PedTanca](https://concors.pedtanca.fr/) sur l'appareil souhaité.
 2. Dans le menu, cliquez sur **Restaurer**, à côté de **Vos concours**.
 3. Sélectionnez votre fichier JSON de sauvegarde.
 4. Le concours restauré s'ouvre automatiquement avec ses équipes, son avancement et son historique.
@@ -23,7 +38,7 @@ Vous pouvez effectuer cette opération à tout moment, y compris au milieu d'un 
 Si le même concours existe déjà sur l'appareil, la restauration ajoute une copie indépendante. L'original est conservé.
 
 > [!IMPORTANT]
-> Vider les données d'un navigateur, changer de profil ou utiliser la navigation privée peut rendre vos concours inaccessibles. Les sauvegardes sont particulièrement importantes sur tablette et dans Safari. Les concours ne sont pas synchronisés automatiquement entre appareils.
+> Vider les données d'un navigateur, changer de profil ou utiliser la navigation privée peut rendre vos concours inaccessibles. Les sauvegardes sont particulièrement importantes sur tablette et dans Safari. Sans compte, les concours ne passent pas d'un appareil à l'autre.
 
 ## Application de bureau — Faire une copie des concours
 

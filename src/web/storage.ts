@@ -114,6 +114,33 @@ export class BrowserContestStore {
     })
   }
 
+  /**
+   * Version reçue du compte en ligne, ou de l'ancienne adresse. Refusée si le concours a changé ici depuis
+   * `expected` (null : il ne doit pas exister ici).
+   */
+  replace(file: ContestFile, expected: string | null): Promise<boolean> {
+    return this.locked(async () => {
+      if ((await this.updatedAt(file.id)) !== expected) return false
+      await this.save(file)
+      return true
+    })
+  }
+
+  /** Supprimé sur un autre appareil : seulement s'il n'a pas changé ici depuis. */
+  remove(id: string, expected: string): Promise<boolean> {
+    return this.locked(async () => {
+      if ((await this.updatedAt(id)) !== expected) return false
+      await this.transaction('readwrite', (store) => request(store.delete(id)))
+      this.announce({ type: 'deleted', id })
+      return true
+    })
+  }
+
+  private async updatedAt(id: string): Promise<string | null> {
+    // Absent ou illisible : rien à protéger.
+    return this.read(id).then((file) => file.updatedAt, () => null)
+  }
+
   private update(id: string, change: (file: ContestFile) => ContestFile): Promise<ContestFile> {
     return this.locked(async () => {
       const next = change(await this.read(id))
