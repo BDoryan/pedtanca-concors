@@ -73,6 +73,8 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
   )
   const loser = party.teamA === winner ? party.teamB : party.teamA
   const scores = Array.from({ length: target }, (_, score) => score)
+  // Au-delà de 13 points, deux lignes : les cases restent assez larges pour être lues et cliquées.
+  const columns = target > 13 ? Math.ceil(target / 2) : target
   const side = (teamId: number) => (
     <ScoreSide
       state={state}
@@ -108,7 +110,7 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
             className="score-grid small"
             role="group"
             aria-labelledby="winner-points"
-            style={{ gridTemplateColumns: `repeat(${target}, minmax(0, 1fr))` }}
+            style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
           >
             {scores.map((score) => (
               <button
@@ -131,7 +133,7 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
         className="score-grid"
         role="group"
         aria-labelledby="loser-points"
-        style={{ gridTemplateColumns: `repeat(${scores.length}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
         onMouseLeave={() => setPreview(null)}
       >
         {scores.map((score) => (

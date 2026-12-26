@@ -24,6 +24,7 @@ test('mêlée : inscriptions une par une, tirage des équipes au démarrage, feu
   await expect(page.locator('.big-choice')).toHaveCount(2)
   await page.locator('.big-choice', { hasText: 'Doublette' }).click()
   await next.click()
+  await next.click()
   await expect(page.locator('.wizard-summary')).toContainText('Mêlée en doublette · 2 joueurs · Pétanque')
   await page.getByRole('button', { name: 'Créer le concours' }).click()
 
@@ -99,6 +100,7 @@ test('mêlée tournante : option de la mêlée, nouvelles équipes à chaque tou
   await shot(page, '5-option')
   await next.click()
   await page.locator('.big-choice', { hasText: 'Doublette' }).click()
+  await next.click()
   await next.click()
   await expect(page.locator('.wizard-summary')).toContainText('Mêlée tournante en doublette')
   await page.getByRole('button', { name: 'Créer le concours' }).click()

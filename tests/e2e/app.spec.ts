@@ -191,7 +191,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // Assistant : une question par écran.
     await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
     await expect(page.getByRole('heading', { name: 'Comment s’appelle votre concours ?' })).toBeVisible()
-    await expect(page.locator('.stepper li')).toHaveText(['1Nom', '2Déroulement', '3Inscription', '4Équipes', '5Vérification'])
+    await expect(page.locator('.stepper li')).toHaveText(['1Nom', '2Déroulement', '3Inscription', '4Équipes', '5Parties', '6Vérification'])
     const next = page.getByRole('button', { name: 'Suivant' })
     await expect(next).toBeDisabled()
     await page.getByLabel('Nom du concours').fill('Concours du dimanche')
@@ -212,6 +212,8 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await page.locator('.big-choice', { hasText: 'Doublette' }).click()
     await shot(page, '03-assistant-etape2')
     await next.click()
+    await expect(page.getByRole('heading', { name: 'Comment se jouent les parties ?' })).toBeVisible()
+    await next.click()
     const summary = page.locator('.wizard-summary')
     await expect(summary).toContainText('Concours du dimanche')
     await expect(summary).toContainText('Doublette · 2 joueurs · Pétanque')
@@ -219,6 +221,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // « Modifier » ramène à l'étape concernée, sans rien perdre.
     await summary.getByRole('button', { name: 'Modifier' }).first().click()
     await expect(page.getByLabel('Nom du concours')).toHaveValue('Concours du dimanche')
+    await next.click()
     await next.click()
     await next.click()
     await next.click()

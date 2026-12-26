@@ -20,6 +20,7 @@ test('participants, écran public et impression : par équipe ou par joueur', as
   await next.click()
   await page.locator('.big-choice', { hasText: 'Doublette' }).click()
   await next.click()
+  await next.click()
   await page.getByRole('button', { name: 'Créer le concours' }).click()
   await page.getByRole('button', { name: "Effectuer une simulation d'équipe" }).click()
   await page.getByLabel('Définir la quantité').fill('7')

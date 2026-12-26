@@ -36,12 +36,16 @@ export interface ContestConfiguration {
 }
 
 export const DEFAULT_POINTS = 13
-/** Choix proposés à la création ; null : sans limite de temps. */
+/** Choix courants proposés à la création, en plus d'une valeur sur mesure ; null : sans limite de temps. */
 export const POINTS_CHOICES: readonly number[] = [13, 11, 9, 7]
 export const MINUTES_CHOICES: readonly (number | null)[] = [null, 45, 60, 75, 90]
-/** Valeurs acceptées dans un fichier. */
+/** Valeurs acceptées, à la création comme dans un fichier. */
 export const POINTS_RANGE = { min: 5, max: 21 }
-export const MINUTES_RANGE = { min: 10, max: 240 }
+export const MINUTES_RANGE = { min: 5, max: 240 }
+
+export function isWithin(value: number | undefined, { min, max }: { min: number; max: number }): boolean {
+  return value === undefined || (Number.isInteger(value) && value >= min && value <= max)
+}
 
 /** Points de l'équipe qui gagne une partie jouée jusqu'au bout. */
 export function winningPoints(configuration: ContestConfiguration): number {
@@ -155,9 +159,7 @@ export function validateConfiguration(configuration: ContestConfiguration): stri
   if (!COMPOSITION_FORMATIONS[composition].includes(formation)) {
     return 'contest_configuration_failed_caused_by_invalid_formation'
   }
-  const within = (value: number | undefined, { min, max }: { min: number; max: number }) =>
-    value === undefined || (Number.isInteger(value) && value >= min && value <= max)
-  if (!within(configuration.points, POINTS_RANGE) || !within(configuration.minutes, MINUTES_RANGE)) {
+  if (!isWithin(configuration.points, POINTS_RANGE) || !isWithin(configuration.minutes, MINUTES_RANGE)) {
     return 'contest_configuration_not_available'
   }
   if (!isCourseAvailable(course) || !isCompositionAvailable(composition)) {

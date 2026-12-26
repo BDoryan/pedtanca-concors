@@ -55,9 +55,10 @@ describe('score à atteindre et durée limite', () => {
   it('garde les réglages dans le fichier et refuse les valeurs absurdes', () => {
     const file = start(4, { points: 11, minutes: 60 })
     expect(contestFileSchema.parse(JSON.parse(JSON.stringify(file))).configuration).toMatchObject({ points: 11, minutes: 60 })
+    expect(replay(start(5, { points: 21, minutes: 100 })).configuration).toMatchObject({ points: 21, minutes: 100 })
     const create = (configuration: Partial<ContestConfiguration>) => () =>
       createContestFile({ id: 'x', name: 'x', configuration: { ...DEFAULT_CONFIGURATION, ...configuration }, now: NOW })
     expect(errorKey(create({ points: 1 }))).toBe('contest_configuration_not_available')
-    expect(errorKey(create({ minutes: 2.5 }))).toBe('contest_configuration_not_available')
+    expect(errorKey(create({ minutes: 20.5 }))).toBe('contest_configuration_not_available')
   })
 })

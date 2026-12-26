@@ -41,6 +41,7 @@ test('poules avec barrage, phase finale et concours B, jusqu’aux deux vainqueu
   await next.click()
   await page.locator('.big-choice', { hasText: 'Doublette' }).click()
   await next.click()
+  await next.click()
   await expect(page.locator('.wizard-summary')).toContainText('concours B pour les autres')
   await shot(page, '2-verification')
   await page.getByRole('button', { name: 'Créer le concours' }).click()
@@ -115,7 +116,8 @@ test('poules avec barrage, phase finale et concours B, jusqu’aux deux vainqueu
   await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Participants', exact: true }).click()
   await page.locator('.team-row').first().click()
   await expect(page.locator('.team-sheet')).toContainText(/Poule [1-3]/)
-  await expect(page.locator('.result-row').last()).toContainText('Poules, tour 1')
+  // Dans une poule de 3, l'équipe qui attend ne joue qu'à partir du tour 2.
+  await expect(page.locator('.result-row').last()).toContainText(/Poules, tour [12]/)
   // « Concours A · Demi-finales » ne passe pas sous le score.
   const overlaps = await page.locator('.result-row').evaluateAll((rows) =>
     rows.filter((row) => {

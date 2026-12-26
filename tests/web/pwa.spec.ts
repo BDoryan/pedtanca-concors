@@ -74,6 +74,7 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
   await next.click()
   await page.locator('.big-choice', { hasText: 'Tête-à-tête' }).click()
   await next.click()
+  await next.click()
   await page.getByRole('button', { name: 'Créer le concours' }).click()
   await page.getByRole('button', { name: "Effectuer une simulation d'équipe" }).click()
   await page.getByLabel('Définir la quantité').fill('4')

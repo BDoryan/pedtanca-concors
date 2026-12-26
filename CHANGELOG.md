@@ -24,11 +24,13 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
   À la mêlée tournante, le classement par équipe porte sur le dernier tour.
 - Mêlée tournante : un clic sur une équipe du tour montre sa partie et ses joueurs, et un clic sur un joueur ouvre sa fiche.
 
-- Score à atteindre au choix : 13, 11, 9 ou 7 points. Les victoires d'office suivent : 13 à 6, 11 à 5, 9 à 4 ou 7 à 3.
-- Durée limite des parties, si vous le souhaitez : 45 min, 1 h, 1 h 15 ou 1 h 30. Le temps qui reste s'affiche sur chaque
-  partie et sur l'écran public. Quand le temps arrête une partie, vous saisissez aussi les points de l'équipe gagnante.
-- Ces deux réglages se trouvent à la dernière étape de la création, ligne « Parties ». Sans rien toucher, on joue en
-  13 points, sans limite de temps.
+- Création d'un concours : une étape « Parties » pour choisir le score à atteindre et la durée limite. Sans rien toucher,
+  on joue en 13 points, sans limite de temps.
+- Score à atteindre : 13, 11, 9 ou 7 points, ou « Autre » pour écrire le vôtre, de 5 à 21. Les victoires d'office suivent :
+  13 à 6, 11 à 5, 15 à 7…
+- Durée limite : 45 min, 1 h, 1 h 15 ou 1 h 30, ou « Autre » pour écrire la vôtre, de 5 à 240 minutes. Le temps qui reste
+  s'affiche sur chaque partie et sur l'écran public par équipe. Quand le temps arrête une partie, vous saisissez aussi les
+  points de l'équipe gagnante.
 
 ### Modifié
 

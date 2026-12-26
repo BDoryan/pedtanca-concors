@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { faCheck, faChevronLeft, faChevronRight, faFlagCheckered, faPen, faRotate, faShuffle, faSitemap, faUser, faUserGroup, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons'
+import { faCheck, faChevronLeft, faChevronRight, faPen, faRotate, faShuffle, faSitemap, faUser, faUserGroup, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons'
 import {
   AVAILABLE_COURSES,
   COMPOSITION_FORMATIONS,
@@ -10,9 +10,12 @@ import {
   FORMATION_SIZE,
   hasPools,
   isCompositionAvailable,
+  isWithin,
   LABELS,
   MINUTES_CHOICES,
+  MINUTES_RANGE,
   POINTS_CHOICES,
+  POINTS_RANGE,
   winningPoints,
   type ContestConfiguration,
   type ContestFile,
@@ -21,17 +24,18 @@ import {
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { durationLabel, formationLabel, partySettingsLabel } from '../lib/format'
-import { DialogFrame, useDialogs } from '../lib/dialogs'
+import { useDialogs } from '../lib/dialogs'
 import { Icon } from './ui'
 import { track } from '../lib/analytics'
 
-type Step = 'name' | 'course' | 'composition' | 'teams' | 'summary'
+type Step = 'name' | 'course' | 'composition' | 'teams' | 'parties' | 'summary'
 
 const STEP_LABELS: Record<Step, string> = {
   name: 'wizard_step_name',
   course: 'wizard_step_course',
   composition: 'wizard_step_composition',
   teams: 'wizard_step_teams',
+  parties: 'wizard_step_parties',
   summary: 'wizard_step_summary'
 }
 
@@ -40,6 +44,7 @@ const STEP_QUESTIONS: Record<Step, string> = {
   course: 'wizard_question_course',
   composition: 'wizard_question_composition',
   teams: 'wizard_question_teams',
+  parties: 'wizard_question_parties',
   summary: 'wizard_question_summary'
 }
 
@@ -100,71 +105,78 @@ function Players({ formation }: { formation: Formation }) {
   )
 }
 
-type PartySettings = Pick<ContestConfiguration, 'points' | 'minutes'>
-
-/** Une question à choix unique, en pastilles. */
-function PillChoices<T>({ name, legend, value, options, label, onChange }: {
+/** Un nombre à choisir : les valeurs courantes en pastilles, ou « Autre » pour écrire la sienne. */
+function MeasureChoices<T extends number | null>({ name, legend, value, options, label, range, unit, start, onChange }: {
   name: string
   legend: string
-  value: T
+  value: T | number
   options: readonly T[]
   label: (option: T) => string
-  onChange: (option: T) => void
+  range: { min: number; max: number }
+  unit: string
+  /** Valeur écrite d'avance quand on choisit « Autre » sans avoir de nombre. */
+  start: number
+  onChange: (value: T | number) => void
 }) {
+  const [custom, setCustom] = useState(!options.some((option) => option === value))
+  // Le texte tapé est gardé tel quel : un champ vide ou une valeur hors limites bloque « Suivant ».
+  const [draft, setDraft] = useState(String(value || ''))
+  const write = (text: string) => {
+    setDraft(text)
+    onChange(Number(text))
+  }
   return (
     <fieldset className="pill-choices">
       <legend>{legend}</legend>
       {options.map((option) => (
         <label key={String(option)} className="pill">
-          <input type="radio" name={name} checked={option === value} onChange={() => onChange(option)} />
+          <input
+            type="radio"
+            name={name}
+            checked={!custom && option === value}
+            onChange={() => {
+              setCustom(false)
+              onChange(option)
+            }}
+          />
           {label(option)}
         </label>
       ))}
+      <label className="pill">
+        <input
+          type="radio"
+          name={name}
+          checked={custom}
+          onChange={() => {
+            setCustom(true)
+            write(String(value ?? start))
+          }}
+        />
+        {t('party_settings_custom')}
+      </label>
+      {custom && (
+        <div className="custom-value">
+          <input
+            type="number"
+            inputMode="numeric"
+            className="form-control"
+            autoFocus
+            min={range.min}
+            max={range.max}
+            value={draft}
+            aria-label={legend}
+            aria-invalid={!isWithin(Number(draft), range)}
+            aria-describedby={`${name}-range`}
+            onFocus={(event) => event.target.select()}
+            onChange={(event) => write(event.target.value)}
+          />
+          <span>{unit}</span>
+          <span className="custom-value-range" id={`${name}-range`}>
+            {t('party_settings_range', range)}
+          </span>
+        </div>
+      )}
     </fieldset>
-  )
-}
-
-/** Réglages facultatifs des parties : score à atteindre et durée limite. */
-function PartySettingsDialog({ configuration, close, onSave }: {
-  configuration: ContestConfiguration
-  close: () => void
-  onSave: (settings: PartySettings) => void
-}) {
-  const [points, setPoints] = useState(winningPoints(configuration))
-  const [minutes, setMinutes] = useState(configuration.minutes ?? null)
-  return (
-    <DialogFrame
-      type="primary"
-      icon={faFlagCheckered}
-      title={t('party_settings_title')}
-      buttons={[
-        { label: t('cancel'), style: 'flat' },
-        { label: t('okay'), style: 'success' }
-      ]}
-      onDismiss={close}
-      onButton={(index) => {
-        close()
-        if (index === 1) onSave({ points: points === DEFAULT_POINTS ? undefined : points, minutes: minutes ?? undefined })
-      }}
-    >
-      <PillChoices
-        name="points"
-        legend={t('party_settings_points')}
-        value={points}
-        options={POINTS_CHOICES}
-        label={(option) => t('party_settings_points_option', { points: option })}
-        onChange={setPoints}
-      />
-      <PillChoices
-        name="minutes"
-        legend={t('party_settings_minutes')}
-        value={minutes}
-        options={MINUTES_CHOICES}
-        label={(option) => (option === null ? t('party_settings_no_limit') : durationLabel(option))}
-        onChange={setMinutes}
-      />
-      <p className="score-note">{t(minutes === null ? 'party_settings_note_free' : 'party_settings_note_timed')}</p>
-    </DialogFrame>
   )
 }
 
@@ -190,6 +202,7 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
     ...(AVAILABLE_COURSES.length > 1 ? (['course'] as const) : []),
     ...(compositions.length > 1 ? (['composition'] as const) : []),
     'teams',
+    'parties',
     'summary'
   ]
   const [index, setIndex] = useState(0)
@@ -198,7 +211,8 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
 
   const update = (change: Partial<ContestConfiguration>) => setConfiguration((current) => ({ ...current, ...change }))
   const named = name.trim().length > 0
-  const ready = step === 'name' ? named : step === 'teams' ? formation !== null : true
+  const measured = isWithin(configuration.points, POINTS_RANGE) && isWithin(configuration.minutes, MINUTES_RANGE)
+  const ready = step === 'name' ? named : step === 'teams' ? formation !== null : step === 'parties' ? measured : true
   const goTo = (target: Step) => setIndex(steps.indexOf(target))
 
   const next = async () => {
@@ -367,6 +381,36 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
           </>
         )}
 
+        {step === 'parties' && (
+          <>
+            <MeasureChoices
+              name="points"
+              legend={t('party_settings_points')}
+              value={winningPoints(configuration)}
+              options={POINTS_CHOICES}
+              label={(option) => t('party_settings_points_option', { points: option })}
+              range={POINTS_RANGE}
+              unit={t('party_settings_points_unit')}
+              start={DEFAULT_POINTS}
+              onChange={(points) => update({ points: points === DEFAULT_POINTS ? undefined : points })}
+            />
+            <MeasureChoices
+              name="minutes"
+              legend={t('party_settings_minutes')}
+              value={configuration.minutes ?? null}
+              options={MINUTES_CHOICES}
+              label={(option) => (option === null ? t('party_settings_no_limit') : durationLabel(option))}
+              range={MINUTES_RANGE}
+              unit={t('party_settings_minutes_unit')}
+              start={60}
+              onChange={(minutes) => update({ minutes: minutes ?? undefined })}
+            />
+            <p className="score-note">
+              {t(configuration.minutes === undefined ? 'party_settings_note_free' : 'party_settings_note_timed')}
+            </p>
+          </>
+        )}
+
         {step === 'summary' && formation && (
           <dl className="wizard-summary">
             <div>
@@ -401,12 +445,7 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
             <div>
               <dt>{t('wizard_summary_parties')}</dt>
               <dd>{partySettingsLabel(configuration)}</dd>
-              <button
-                type="button"
-                className="btn outline-secondary sm"
-                aria-label={t('party_settings_change')}
-                onClick={() => dialogs.open((close) => <PartySettingsDialog configuration={configuration} close={close} onSave={update} />)}
-              >
+              <button type="button" className="btn outline-secondary sm" onClick={() => goTo('parties')}>
                 <Icon icon={faPen} />
                 {t('wizard_change')}
               </button>
