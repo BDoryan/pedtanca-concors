@@ -33,4 +33,4 @@ Le compteur de parties terminées avance à chaque [saisie de score](../scores/)
 
 Après le dernier résultat, choisissez de tirer le tour suivant ou de terminer le concours. Vous pouvez laisser le panneau ouvert pendant la pause.
 
-Les tours suivants associent les équipes voisines du classement. La première rencontre la deuxième, la troisième joue contre la quatrième, et ainsi de suite. Deux équipes peuvent se rencontrer plusieurs fois au cours du concours.
+Les tours suivants associent les équipes voisines du classement. La première rencontre la deuxième, la troisième joue contre la quatrième, et ainsi de suite. PedTanca évite les rencontres déjà jouées : deux équipes ne se retrouvent que si aucun autre tirage n’est possible.

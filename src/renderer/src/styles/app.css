@@ -1741,6 +1741,9 @@ h3 {
   border-right: 1px solid var(--border-color);
 }
 .panel-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   padding: 16px 20px 12px;
 }
 .search-field {
@@ -1804,6 +1807,9 @@ h3 {
 }
 .team-row .name {
   font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .team-row .players {
   font-size: 15px;
@@ -1815,6 +1821,10 @@ h3 {
   top: 50%;
   right: 8px;
   transform: translateY(-50%);
+}
+/* Équipe qui a abandonné : toujours lisible, mais en retrait. */
+.team-row.withdrawn .name {
+  color: var(--secondary-color);
 }
 
 .main-panel {
@@ -1930,6 +1940,46 @@ h3 {
 }
 .party-row .party-team {
   height: 100%;
+}
+/* « Corriger » : discret, au bas d'une partie terminée. */
+.party-correct {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--graphite);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.party-correct:hover {
+  background: var(--tertiary-bg);
+}
+.party-row .party-correct {
+  margin-left: -10px;
+}
+/* Tablette à l'horizontale : la colonne est étroite, les deux équipes passent l'une sous l'autre. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .party-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .party-row > :not(.party-row-number):not(.party-team) {
+    justify-self: center;
+  }
+  .party-row > span[aria-hidden='true'] {
+    display: none;
+  }
+}
+.subsection-title {
+  margin-top: 6px;
+  font-size: 19px;
 }
 .empty-state {
   margin: 0;
@@ -2480,6 +2530,24 @@ button.party-team:hover {
 .score-button:hover {
   background: var(--primary);
   color: #fff;
+}
+/* Correction : le score enregistré est repéré dans la grille. */
+.score-button.current {
+  background: var(--perle);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+.score-button.current:hover {
+  background: var(--primary);
+}
+.score-swap {
+  align-self: center;
+  margin: 12px auto 0;
+}
+.late-team-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
 }
 .choice-tiles {
   display: grid;

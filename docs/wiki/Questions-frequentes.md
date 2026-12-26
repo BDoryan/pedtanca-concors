@@ -28,7 +28,15 @@ Vérifiez que toutes les rencontres du tour actuel ont un résultat. Le panneau 
 
 ## Pourquoi ne puis-je plus cliquer sur une partie ?
 
-Une partie dont le résultat est enregistré ne peut plus être saisie directement. Utilisez [Annuler](Corriger-une-erreur.md) si vous devez revenir sur une erreur.
+Son résultat est déjà enregistré. Cliquez sur **Corriger**, sur la partie, pour [changer le score ou le gagnant](Corriger-une-erreur.md).
+
+## Une équipe arrive en retard ou s'en va
+
+Les deux sont possibles pendant le concours, depuis la vue **Équipes**. Suivez le guide [Corriger une erreur](Corriger-une-erreur.md#une-équipe-arrive-en-retard).
+
+## Deux équipes peuvent-elles jouer deux fois l'une contre l'autre ?
+
+Seulement si aucun autre tirage n'est possible, par exemple au quatrième tour d'un concours à quatre équipes.
 
 ## Le classement affiche un nombre de points négatif
 

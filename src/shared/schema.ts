@@ -20,7 +20,20 @@ export const contestActionSchema = z.discriminatedUnion('type', [
     seed,
     at
   }),
-  z.object({ type: z.literal('nextRound'), seed, at }),
+  z.object({ type: z.literal('nextRound'), seed, at, noRematch: z.boolean().optional() }),
+  z.object({
+    type: z.literal('correctResult'),
+    partyId: z.string().max(64),
+    winner: z.number().int().positive(),
+    loserScore: z.number().int().min(0).max(12)
+  }),
+  z.object({
+    type: z.literal('addLateTeam'),
+    players: z.array(z.string().max(200)).min(1).max(3),
+    playNow: z.boolean().optional(),
+    at
+  }),
+  z.object({ type: z.literal('withdrawTeam'), teamId: z.number().int().positive(), at }),
   z.object({ type: z.literal('setTerrains'), count: z.number().int().min(0).max(MAX_TERRAINS), at }),
   z.object({ type: z.literal('finish') })
 ]) satisfies z.ZodType<ContestAction>

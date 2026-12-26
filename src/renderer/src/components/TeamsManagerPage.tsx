@@ -6,6 +6,7 @@ import {
   faHandPointer,
   faListOl,
   faMagnifyingGlass,
+  faPersonWalkingArrowRight,
   faUserPlus,
   faXmark
 } from '@fortawesome/free-solid-svg-icons'
@@ -14,7 +15,10 @@ import {
   currentPartyOf,
   isRoundComplete,
   displayedTeams,
+  finishedPartiesOf,
+  findTeam,
   FORMATION_SIZE,
+  hasWithdrawn,
   isEditable,
   LABELS,
   MINIMUM_TEAMS,
@@ -26,6 +30,7 @@ import {
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
+import { LateTeamButton } from './LateTeam'
 import { PartyCard } from './PartyCard'
 import { TerrainsStat } from './Terrains'
 import { NextRoundPanel, useRoundActions } from './RoundActions'
@@ -86,8 +91,10 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
   )
   const inProgress = partiesInProgress(state)
   const selectedParty = selectedTeam !== null ? currentPartyOf(state, selectedTeam) : undefined
+  const selected = selectedTeam !== null ? findTeam(state, selectedTeam) : undefined
+  const played = selected ? finishedPartiesOf(state, selected.id) : []
   const partyNumber = (partyId: string) => (lastRound?.parties.findIndex((party) => party.id === partyId) ?? 0) + 1
-  const played = lastRound ? lastRound.parties.filter((party) => party.winner !== null).length : 0
+  const done = lastRound ? lastRound.parties.filter((party) => party.winner !== null).length : 0
 
   const addTeam = async () => {
     const entered = players.slice(0, size)
@@ -108,6 +115,18 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
       })
     ])
     firstField.current?.focus()
+  }
+
+  const withdraw = async (teamId: number) => {
+    const party = currentPartyOf(state, teamId)
+    const opponent = party ? (party.teamA === teamId ? party.teamB : party.teamA) : null
+    const confirmed = await dialogs.confirm('danger', t('withdraw_title', { id: teamId }), [
+      ...(opponent === null ? [] : [t('withdraw_opponent', { id: opponent })]),
+      t('withdraw_message', { id: teamId })
+    ])
+    if (!confirmed) return
+    const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'withdrawTeam', teamId }))
+    if (file) upsertContest(file)
   }
 
   const { finish } = useRoundActions(state)
@@ -151,6 +170,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                 onChange={(event) => setSearchInput(event.target.value)}
               />
             </label>
+            {state.status === 'START' && <LateTeamButton state={state} />}
           </div>
           <div className="team-list scroll">
             {teams.map((team) => (
@@ -269,7 +289,31 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                       </p>
                     </>
                   ) : (
-                    <p className="empty-state">{t('team_no_party')}</p>
+                    <p className="empty-state">
+                      {t(selected && hasWithdrawn(selected) ? 'team_withdrawn_hint' : 'team_no_party')}
+                    </p>
+                  )}
+                  {played.length > 0 && (
+                    <>
+                      <h3 className="subsection-title">{t('team_played_parties')}</h3>
+                      <div className="party-list">
+                        {played.map(({ party, number }) => (
+                          <PartyCard key={party.id} state={state} party={party} number={number} showPlayers inline showRound />
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {state.status === 'START' && selected && !hasWithdrawn(selected) && (
+                    <div className="aside-action">
+                      <div>
+                        <h3>{t('withdraw_section')}</h3>
+                        <p className="text-muted">{t('withdraw_hint')}</p>
+                      </div>
+                      <button type="button" className="btn outline-danger" onClick={() => void withdraw(selected.id)}>
+                        <Icon icon={faPersonWalkingArrowRight} />
+                        {t('withdraw_button')}
+                      </button>
+                    </div>
                   )}
                 </>
               ) : state.status === 'START' ? (
@@ -279,7 +323,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                     {lastRound && (
                       <span className="text-muted">
                         {t('turn', { round: lastRound.number })} ·{' '}
-                        {t('round_progress', { done: played, total: lastRound.parties.length })}
+                        {t('round_progress', { done, total: lastRound.parties.length })}
                       </span>
                     )}
                   </div>
@@ -310,7 +354,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                 </>
               )}
 
-              {state.status === 'START' && !isRoundComplete(state) && (
+              {selectedTeam === null && state.status === 'START' && !isRoundComplete(state) && (
                 <div className="aside-action">
                   <div>
                     <h3>{t('finish_title')}</h3>

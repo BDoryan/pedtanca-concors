@@ -35,13 +35,15 @@ Il fonctionne **entièrement sans internet** : les concours restent sur votre ap
 - **Création en 4 étapes** : nom et discipline, déroulement, composition, formation (tête-à-tête, doublette, triplette).
 - **Inscription des équipes** au clavier, avec recherche par joueur ou par numéro d'équipe.
   Une simulation inscrit des équipes fictives pour essayer.
-- **Tirage des parties** : à chaque tour, les équipes de même niveau se rencontrent.
+- **Tirage des parties** : à chaque tour, les équipes de même niveau se rencontrent, sans rejouer
+  contre un adversaire déjà rencontré tant que c'est possible.
   Avec un nombre impair d'équipes, une équipe est exemptée (gagnée 13 à 6), jamais deux fois de suite la même.
 - **Saisie des scores** en deux clics : on choisit l'équipe gagnante, puis les points du perdant.
 - **Tirage manuel de chaque tour** : vous lancez le tour suivant quand les équipes sont prêtes,
   et le concours se termine toujours avec le même nombre de parties pour chaque équipe.
 - **Tableau des rencontres** : chaque tour sur une ligne, à parcourir comme un plan (glisser pour se déplacer,
   Ctrl + molette pour zoomer).
+- **Imprévus** : corriger un ancien score, inscrire une équipe en retard, signaler un abandon, sans arrêter le concours.
 - **Annuler / Rétablir** toutes les actions, à tout moment.
 - **Écrans publics** pour la buvette ou le panneau d'affichage : parties en cours et classement, en grand, en plein écran.
 - **Impression et PDF** : rencontres, classement par équipes, classement par joueurs.
@@ -137,7 +139,8 @@ PedTanca gère aujourd'hui le **parcours avec nombre de parties non défini**, e
 avec un score fixe en 13 points.
 
 1. **Inscriptions** : au moins 4 équipes. L'ordre de départ est tiré au sort au lancement du concours.
-2. **Tours** : les équipes sont appariées dans l'ordre du classement (1re contre 2e, 3e contre 4e…).
+2. **Tours** : les équipes sont appariées dans l'ordre du classement (1re contre 2e, 3e contre 4e…),
+   en évitant les rencontres déjà jouées tant qu'un autre tirage est possible.
    S'il y a un nombre impair d'équipes, l'une d'elles est exemptée et gagne 13 à 6. Elle est tirée au sort
    parmi celles qui ont été exemptées le moins souvent.
 3. **Fin de tour** : quand toutes les parties ont un résultat, vous choisissez de tirer le tour suivant

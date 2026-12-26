@@ -11,7 +11,7 @@ Lorsque la dernière partie est enregistrée, le panneau **Tour numéro … term
 3. Annoncez les nouvelles rencontres ou imprimez-les.
 4. Saisissez les résultats comme lors du tour précédent.
 
-Vous pouvez recommencer autant de tours que nécessaire. Les équipes sont rapprochées selon leur classement actuel.
+Vous pouvez recommencer autant de tours que nécessaire. Les équipes sont rapprochées selon leur classement actuel, en évitant les rencontres déjà jouées.
 
 ## Terminer le concours
 

@@ -29,4 +29,4 @@ Tapez une partie du nom dans la recherche. PedTanca refuse un nom déjà inscrit
 
 Pour la dernière inscription, **Annuler** vous permet de recommencer. Pour une inscription plus ancienne, supprimez l’équipe concernée et inscrivez-la à nouveau. Communiquez son nouveau numéro aux joueurs.
 
-> Avant le [tirage du premier tour](../tirage/), relisez la liste. Une fois le concours démarré, les inscriptions sont fermées.
+> Avant le [tirage du premier tour](../tirage/), relisez la liste. Une fois le concours démarré, le bouton **Équipe en retard** permet encore d’en ajouter une ; chaque tour manqué compte comme une défaite 6 à 13.

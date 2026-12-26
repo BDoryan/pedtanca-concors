@@ -1,5 +1,5 @@
 import { faTrashCan } from '@fortawesome/free-solid-svg-icons'
-import { isEditable, type ContestState, type Team } from '@engine/index'
+import { hasWithdrawn, isEditable, type ContestState, type Team } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
@@ -28,7 +28,7 @@ export function TeamCard({ state, team, selected = false, onSelect }: TeamCardPr
 
   return (
     <div
-      className={`team-row${onSelect ? ' selectable' : ''}${selected ? ' selected' : ''}`}
+      className={`team-row${hasWithdrawn(team) ? ' withdrawn' : ''}${onSelect ? ' selectable' : ''}${selected ? ' selected' : ''}`}
       role={onSelect ? 'button' : undefined}
       tabIndex={onSelect ? 0 : undefined}
       aria-pressed={onSelect ? selected : undefined}
@@ -42,7 +42,10 @@ export function TeamCard({ state, team, selected = false, onSelect }: TeamCardPr
     >
       <Num value={team.id} size={36} />
       <div className="team-row-body">
-        <div className="name">{t('team', { id: team.id })}</div>
+        <div className="name">
+          {t('team', { id: team.id })}
+          {hasWithdrawn(team) && <span className="badge neutral">{t('team_withdrawn')}</span>}
+        </div>
         <div className="players">{team.players.join(', ')}</div>
       </div>
       {editable && (

@@ -8,12 +8,12 @@ Vérifiez les équipes inscrites, leurs numéros et leurs compositions. Il faut 
 
 ![Tableau des rencontres](images/tableau.png)
 
-Les inscriptions sont maintenant fermées. Chaque carte indique un numéro de partie et les deux équipes qui doivent se rencontrer.
+La liste des équipes est maintenant fixée (une [équipe en retard](Corriger-une-erreur.md#une-équipe-arrive-en-retard) peut encore s'ajouter). Chaque carte indique un numéro de partie et les deux équipes qui doivent se rencontrer.
 
 ## Comment fonctionne le tirage ?
 
 - Au lancement, l'ordre initial des équipes est choisi au hasard.
-- À chaque tour suivant, PedTanca classe les équipes selon leurs résultats, puis fait se rencontrer les équipes voisines du classement (1re contre 2e, 3e contre 4e, etc.).
+- À chaque tour suivant, PedTanca classe les équipes selon leurs résultats, puis fait se rencontrer les équipes voisines du classement (1re contre 2e, 3e contre 4e, etc.). Deux équipes ne se rencontrent pas une deuxième fois tant qu'un autre tirage est possible.
 - Deux équipes peuvent se rencontrer à nouveau au cours du concours.
 
 ## Si le nombre d'équipes est impair

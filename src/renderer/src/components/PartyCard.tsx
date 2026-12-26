@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isWaitingForTerrain, newSeed, partyMinutes, WINNER_POINTS, type ContestState, type Party } from '@engine/index'
-import { faHourglassHalf, faLocationDot, faRotateLeft, faStopwatch, faTrophy } from '@fortawesome/free-solid-svg-icons'
+import { faCircleInfo, faHourglassHalf, faLocationDot, faPen, faRightLeft, faStopwatch, faTrophy } from '@fortawesome/free-solid-svg-icons'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
@@ -11,8 +11,10 @@ interface ScoreDialogProps {
   state: ContestState
   party: Party
   winner: number
+  /** Correction d'un résultat déjà enregistré : on peut aussi changer l'équipe gagnante. */
+  correction?: boolean
   close: () => void
-  onScore: (loserScore: number) => void
+  onScore: (winner: number, loserScore: number) => void
 }
 
 /** Une équipe dans la saisie du score : gagnante (13) ou perdante (score en cours de choix). */
@@ -38,15 +40,18 @@ function ScoreSide({ state, teamId, winner, points }: { state: ContestState; tea
  * Saisie du résultat : les deux équipes face à face, la gagnante avec ses 13 points,
  * puis un clic sur le score de la perdante. Le score survolé s'affiche aussitôt en face.
  */
-function ScoreDialog({ state, party, winner, close, onScore }: ScoreDialogProps) {
+function ScoreDialog({ state, party, winner: initialWinner, correction = false, close, onScore }: ScoreDialogProps) {
+  const [winner, setWinner] = useState(initialWinner)
   const [preview, setPreview] = useState<number | null>(null)
+  // Points déjà enregistrés pour l'équipe perdante, à corriger.
+  const recorded = correction && winner === party.winner ? (winner === party.teamA ? party.pointsB : party.pointsA) : null
   const loser = party.teamA === winner ? party.teamB : party.teamA
   const scores = Array.from({ length: WINNER_POINTS }, (_, score) => score)
   return (
     <DialogFrame
       type="primary"
       icon={faTrophy}
-      title={t('score_dialog_title')}
+      title={t(correction ? 'score_correct_title' : 'score_dialog_title')}
       buttons={[{ label: t('cancel'), style: 'flat' }]}
       onButton={close}
       onDismiss={close}
@@ -55,8 +60,14 @@ function ScoreDialog({ state, party, winner, close, onScore }: ScoreDialogProps)
       <div className="score-summary">
         <ScoreSide state={state} teamId={winner} winner points={WINNER_POINTS} />
         <span className="score-versus">{t('versus')}</span>
-        <ScoreSide state={state} teamId={loser} winner={false} points={preview} />
+        <ScoreSide state={state} teamId={loser} winner={false} points={preview ?? recorded} />
       </div>
+      {correction && (
+        <button type="button" className="btn outline-secondary score-swap" onClick={() => setWinner(loser)}>
+          <Icon icon={faRightLeft} />
+          {t('score_swap', { id: loser })}
+        </button>
+      )}
       <p className="score-question">{t('score_question', { id: loser })}</p>
       <div
         className="score-grid"
@@ -67,14 +78,14 @@ function ScoreDialog({ state, party, winner, close, onScore }: ScoreDialogProps)
           <button
             key={score}
             type="button"
-            className="score-button"
+            className={`score-button${score === recorded ? ' current' : ''}`}
             onMouseEnter={() => setPreview(score)}
             onFocus={(event) => {
               if (event.currentTarget.matches(':focus-visible')) setPreview(score)
             }}
             onClick={() => {
               close()
-              onScore(score)
+              onScore(winner, score)
             }}
           >
             {score}
@@ -82,8 +93,8 @@ function ScoreDialog({ state, party, winner, close, onScore }: ScoreDialogProps)
         ))}
       </div>
       <p className="score-note">
-        <Icon icon={faRotateLeft} />
-        {t('score_undo_note')}
+        <Icon icon={faCircleInfo} />
+        {t(correction ? 'score_correct_note' : 'score_undo_note')}
       </p>
     </DialogFrame>
   )
@@ -96,6 +107,8 @@ interface PartyCardProps {
   showPlayers: boolean
   /** Affichage en ligne (page des équipes) : « Partie N · équipe · contre · équipe ». */
   inline?: boolean
+  /** Précise le tour de la partie (parties d'une équipe, tous tours confondus). */
+  showRound?: boolean
 }
 
 /**
@@ -103,7 +116,7 @@ interface PartyCardProps {
  * des équipes. Tant que la partie est en cours, un clic sur une équipe la désigne gagnante et ouvre
  * la saisie du score du perdant, comme le clic sur un triangle de la case de l'ancienne version.
  */
-export function PartyCard({ state, party, number, showPlayers, inline = false }: PartyCardProps) {
+export function PartyCard({ state, party, number, showPlayers, inline = false, showRound = false }: PartyCardProps) {
   const dialogs = useDialogs()
   const playable = state.status === 'START' && party.winner === null
 
@@ -114,7 +127,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
         party={party}
         winner={winner}
         close={close}
-        onScore={async (loserScore) => {
+        onScore={async (_, loserScore) => {
           const result = await window.pm.dispatch(state.id, {
             type: 'setResult',
             partyId: party.id,
@@ -130,6 +143,40 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
   }
 
   const finished = party.winner !== null
+
+  const correct = () => {
+    const recordedWinner = party.winner
+    if (recordedWinner === null) return
+    const recordedScore = recordedWinner === party.teamA ? party.pointsB : party.pointsA
+    dialogs.open((close) => (
+      <ScoreDialog
+        state={state}
+        party={party}
+        winner={recordedWinner}
+        correction
+        close={close}
+        onScore={async (winner, loserScore) => {
+          if (winner === recordedWinner && loserScore === recordedScore) return
+          const file = dialogs.check(
+            await window.pm.dispatch(state.id, { type: 'correctResult', partyId: party.id, winner, loserScore })
+          )
+          if (file) upsertContest(file)
+        }}
+      />
+    ))
+  }
+
+  const correctButton = finished && (
+    <button
+      type="button"
+      className="party-correct"
+      aria-label={t('score_correct_label', { number, round: party.round })}
+      onClick={correct}
+    >
+      <Icon icon={faPen} />
+      {t('score_correct')}
+    </button>
+  )
 
   /** Une équipe : son nom et ses joueurs à gauche, ses points à droite dans une case à part. */
   const row = (teamId: number, score: number | null) => {
@@ -170,9 +217,10 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
     return (
       <article className={`party-row card${finished ? ' finished' : ''}`} aria-label={label}>
         <span className="party-row-number">
-          {t('party_number', { number })}
+          {showRound ? t('party_of_round', { round: party.round, number }) : t('party_number', { number })}
           <TerrainBadge party={party} />
           <PartyTime party={party} />
+          {correctButton}
         </span>
         {row(party.teamA, party.pointsA)}
         {separator ?? <span aria-hidden="true" />}
@@ -193,6 +241,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
       {row(party.teamA, party.pointsA)}
       {separator}
       {row(party.teamB, party.pointsB)}
+      {correctButton}
     </article>
   )
 }

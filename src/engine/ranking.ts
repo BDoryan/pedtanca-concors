@@ -34,6 +34,15 @@ export function computeTeamStats(state: ContestState): Map<number, Stats> {
   }
 
   for (const round of state.rounds) {
+    // Équipe arrivée en retard : chaque tour manqué est perdu 6 à 13, l'inverse d'une exemption.
+    for (const team of state.teams) {
+      if (team.joinedRound === undefined || round.number >= team.joinedRound) continue
+      const s = get(team.id)
+      s.losses++
+      s.coursePoints++
+      s.pointsScored += BYE_POINTS_CONCEDED
+      s.pointsConceded += WINNER_POINTS
+    }
     if (round.bye !== null) {
       const s = get(round.bye)
       s.wins++

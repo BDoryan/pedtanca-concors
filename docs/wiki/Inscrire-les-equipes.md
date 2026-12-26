@@ -26,7 +26,7 @@ Avant le démarrage, cliquez sur la corbeille de l'équipe concernée, puis conf
 Si vous venez de vous tromper, le bouton **Annuler** en haut de l'écran permet aussi de revenir sur la dernière action.
 
 > [!IMPORTANT]
-> Le démarrage ferme les inscriptions. Vérifiez que toutes les équipes sont présentes avant de lancer le concours.
+> Vérifiez que toutes les équipes sont présentes avant de lancer le concours. Ensuite, une [équipe en retard](Corriger-une-erreur.md#une-équipe-arrive-en-retard) peut encore s'inscrire, mais chaque tour manqué compte comme une défaite.
 
 ## Inscrire des équipes fictives
 

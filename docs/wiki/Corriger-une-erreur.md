@@ -12,17 +12,30 @@ Cliquez sur **Rétablir** (flèche courbée vers la droite) pour rejouer la dern
 
 ## Corriger un score
 
-Si vous venez d'enregistrer un résultat incorrect, procédez ainsi.
+Chaque partie terminée peut être corrigée, même après d'autres tours ou une fois le concours terminé.
 
-1. Cliquez sur **Annuler**.
-2. Retrouvez la partie redevenue disponible.
-3. Cliquez sur la bonne équipe gagnante.
-4. Enregistrez le bon nombre de points pour l'équipe perdante.
-
-Si d'autres actions ont déjà été enregistrées après l'erreur, notez leurs résultats et les rencontres concernées avant d'annuler plusieurs fois jusqu'à retrouver la partie à corriger. Une nouvelle saisie après une annulation efface la suite des actions annulées. Il faudra enregistrer à nouveau les résultats utiles et, si nécessaire, tirer les tours suivants en fonction du nouveau classement.
+1. Retrouvez la partie dans le **Tableau**, ou choisissez l'équipe dans la vue **Équipes** : ses parties jouées s'affichent à droite.
+2. Cliquez sur **Corriger**.
+3. Si le gagnant est faux, cliquez sur **C'est l'équipe n°… qui a gagné**.
+4. Choisissez le bon nombre de points pour l'équipe perdante.
 
 > [!IMPORTANT]
-> Corriger un résultat ancien peut modifier le classement et donc le tirage des tours suivants. Faites cette vérification avant d'annoncer de nouvelles rencontres.
+> Le classement est recalculé aussitôt. Les tours déjà tirés gardent leurs rencontres ; seul le prochain tirage tient compte de la correction.
+
+## Une équipe arrive en retard
+
+1. Dans la vue **Équipes**, cliquez sur **Équipe en retard**, sous la recherche.
+2. Saisissez les noms des joueurs.
+3. Si une équipe est exemptée, choisissez **Jouer tout de suite** (elles jouent l'une contre l'autre) ou **Au tour suivant**. Sinon, cliquez sur **Ajouter cette équipe** : elle entre au prochain tirage.
+
+Chaque tour manqué compte comme une défaite 6 à 13.
+
+## Une équipe abandonne
+
+1. Dans la vue **Équipes**, choisissez l'équipe dans la liste.
+2. Cliquez sur **Abandon de l'équipe** et confirmez.
+
+Son adversaire gagne la partie en cours 13 à 6 ; vous pouvez ensuite **Corriger** ce score. L'équipe garde ses résultats, mais n'est plus tirée. Il doit rester au moins deux équipes en jeu.
 
 ## Pourquoi un bouton est-il grisé ?
 

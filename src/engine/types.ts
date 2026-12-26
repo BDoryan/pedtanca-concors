@@ -7,6 +7,10 @@ export interface Team {
   /** Numéro d'équipe, attribué à l'inscription et jamais réutilisé. */
   id: number
   players: string[]
+  /** Premier tour joué par une équipe arrivée en retard ; les tours d'avant comptent comme perdus. */
+  joinedRound?: number
+  /** Tour pendant (ou après) lequel l'équipe a abandonné : elle n'est plus tirée ensuite. */
+  withdrawnRound?: number
 }
 
 export interface Party {
@@ -55,7 +59,13 @@ export type ContestAction =
   | { type: 'simulate'; count: number; seed: number }
   | { type: 'start'; seed: number; at?: string }
   | { type: 'setResult'; partyId: string; winner: number; loserScore: number; seed: number; at?: string }
-  | { type: 'nextRound'; seed: number; at?: string }
+  /** `noRematch` : tirage qui évite les revanches ; absent des tirages enregistrés avant la version 3.1. */
+  | { type: 'nextRound'; seed: number; at?: string; noRematch?: boolean }
+  /** Corrige le résultat d'une partie terminée, quel que soit son tour. */
+  | { type: 'correctResult'; partyId: string; winner: number; loserScore: number }
+  /** Équipe inscrite après le démarrage ; `playNow` : elle joue tout de suite contre l'équipe exemptée. */
+  | { type: 'addLateTeam'; players: string[]; playNow?: boolean; at?: string }
+  | { type: 'withdrawTeam'; teamId: number; at?: string }
   | { type: 'setTerrains'; count: number; at?: string }
   | { type: 'finish' }
 

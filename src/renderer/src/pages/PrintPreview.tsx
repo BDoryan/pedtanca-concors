@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { faFilePdf, faPrint, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { isWaitingForTerrain, partiesInProgress, playerRanking, pointsDifference, teamRanking, type ContestState } from '@engine/index'
+import { hasWithdrawn, isWaitingForTerrain, partiesInProgress, playerRanking, pointsDifference, teamRanking, type ContestState } from '@engine/index'
 import type { PrintKind } from '@shared/api'
 import { t } from '@shared/i18n'
 import { useContest } from '../lib/contests'
@@ -91,7 +91,7 @@ function Ranking({ state, byPlayers }: { state: ContestState; byPlayers: boolean
     : teamRanking(state).map((rank) => ({
         key: String(rank.team.id),
         position: rank.position,
-        name: `n°${rank.team.id} - ${rank.team.players.join(', ')}`,
+        name: `n°${rank.team.id} - ${rank.team.players.join(', ')}${hasWithdrawn(rank.team) ? ` (${t('team_withdrawn')})` : ''}`,
         stats: rank.stats
       }))
   return (
