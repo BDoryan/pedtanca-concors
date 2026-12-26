@@ -13,6 +13,21 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.3.0] — non publiée
+
+### Ajouté
+
+- Poules, puis phase finale : un nouveau déroulement au choix à la création. Des poules de 3 ou 4 équipes avec barrage,
+  puis un tableau jusqu'à la finale. Un cadrage est ajouté quand le nombre d'équipes qualifiées ne tombe pas juste.
+  Il faut au moins 6 équipes.
+- Concours B : une option des poules. Les équipes éliminées jouent entre elles un second tableau, jusqu'à sa finale.
+- Le tableau montre la composition des poules et les équipes qualifiées au fur et à mesure.
+  La feuille imprimée et l'écran public indiquent aussi la poule ou l'étape de chaque partie.
+
+### Modifié
+
+- Création d'un concours : une question de plus, « Comment se déroule le concours ? ».
+
 ## [3.2.0] — 26 décembre 2026
 
 ### Ajouté

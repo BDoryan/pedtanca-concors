@@ -1,3 +1,4 @@
+import { progressOf } from './pools'
 import { teamsOfEntry } from './scrum'
 import type { ContestState, Stats, Team } from './types'
 
@@ -113,6 +114,24 @@ function baseOrder(state: ContestState): Team[] {
   return state.startOrder.map((id) => byId.get(id)).filter((team): team is Team => team !== undefined)
 }
 
+/**
+ * Ordre du classement d'un concours. Avec des poules, le parcours en phase finale passe d'abord, puis les
+ * victoires : les équipes ne jouent pas toutes le même nombre de parties.
+ */
+function rankingOrder(state: ContestState): (a: { id: number; stats: Stats }, b: { id: number; stats: Stats }) => number {
+  if (state.pools.length === 0) return (a, b) => compareStats(a.stats, b.stats)
+  const progress = progressOf(state)
+  return (a, b) => {
+    const [x, y] = [progress.get(a.id), progress.get(b.id)]
+    return (
+      (x && y ? x.group - y.group || y.reached - x.reached : 0) ||
+      b.stats.wins - a.stats.wins ||
+      a.stats.losses - b.stats.losses ||
+      pointsDifference(b.stats) - pointsDifference(a.stats)
+    )
+  }
+}
+
 export interface TeamRank {
   position: number
   team: Team
@@ -122,9 +141,10 @@ export interface TeamRank {
 /** Classement des inscrits : les équipes, ou les joueurs d'une mêlée tournante. */
 export function teamRanking(state: ContestState): TeamRank[] {
   const stats = state.entrants.length > 0 ? computeEntrantStats(state) : computeTeamStats(state)
+  const order = rankingOrder(state)
   const ordered = baseOrder(state)
-    .map((team, index) => ({ team, index, stats: stats.get(team.id) ?? emptyStats() }))
-    .sort((x, y) => compareStats(x.stats, y.stats) || x.index - y.index)
+    .map((team, index) => ({ team, id: team.id, index, stats: stats.get(team.id) ?? emptyStats() }))
+    .sort((x, y) => order(x, y) || x.index - y.index)
   return ordered.map((entry, i) => ({ position: i + 1, team: entry.team, stats: entry.stats }))
 }
 
@@ -138,10 +158,11 @@ export interface PlayerRank {
 /** Classement par joueurs : chaque joueur reprend les résultats de son équipe. */
 export function playerRanking(state: ContestState): PlayerRank[] {
   const stats = state.entrants.length > 0 ? computeEntrantStats(state) : computeTeamStats(state)
+  const order = rankingOrder(state)
   const ordered = baseOrder(state)
     .flatMap((team) => team.players.map((player) => ({ player, team })))
-    .map((entry, index) => ({ ...entry, index, stats: stats.get(entry.team.id) ?? emptyStats() }))
-    .sort((x, y) => compareStats(x.stats, y.stats) || x.index - y.index)
+    .map((entry, index) => ({ ...entry, id: entry.team.id, index, stats: stats.get(entry.team.id) ?? emptyStats() }))
+    .sort((x, y) => order(x, y) || x.index - y.index)
   return ordered.map((entry, i) => ({
     position: i + 1,
     player: entry.player,

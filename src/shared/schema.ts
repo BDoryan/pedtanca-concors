@@ -49,7 +49,8 @@ export const contestFileSchema = z.object({
     discipline: z.enum(DISCIPLINES),
     course: z.enum(COURSES),
     composition: z.enum(COMPOSITIONS),
-    formation: z.enum(FORMATIONS)
+    formation: z.enum(FORMATIONS),
+    consolation: z.boolean().optional()
   }),
   actions: z.array(contestActionSchema),
   redo: z.array(contestActionSchema)

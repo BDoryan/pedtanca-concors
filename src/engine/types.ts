@@ -16,6 +16,12 @@ export interface Team {
   number?: number
 }
 
+/** Étape d'une poule : première partie, entre gagnants, entre perdants, barrage. */
+export type PoolStage = 'OPENING' | 'WINNERS' | 'LOSERS' | 'BARRAGE'
+
+/** Tableau de la phase finale : concours A (équipes qualifiées) ou B (équipes éliminées des poules). */
+export type Bracket = 'A' | 'B'
+
 export interface Party {
   id: string
   round: number
@@ -35,6 +41,11 @@ export interface Party {
   startedAt: string | null
   /** Heure de la saisie du résultat. */
   finishedAt: string | null
+  /** Partie de poule : numéro de la poule et étape. */
+  pool?: number
+  stage?: PoolStage
+  /** Partie de la phase finale : son tableau. */
+  bracket?: Bracket
 }
 
 export interface Round {
@@ -107,6 +118,8 @@ export interface ContestState {
    * Les équipes de `teams` ne durent alors qu'un tour. Vide pour les autres concours.
    */
   entrants: Team[]
+  /** Équipes de chaque poule, dans l'ordre du tirage ; vide pour les concours sans poules. */
+  pools: number[][]
   nextTeamId: number
   /** Ordre tiré au sort au démarrage ; départage les égalités au classement. */
   startOrder: number[]

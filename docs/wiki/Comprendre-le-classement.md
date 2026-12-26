@@ -34,4 +34,6 @@ Dans le classement de PedTanca, la colonne **points** affiche cette différence 
 
 Le classement par joueurs attribue à chaque joueur les résultats de son équipe. À la mêlée tournante, c'est le seul classement : il additionne les résultats des équipes où le joueur a joué.
 
+Avec des poules, le classement suit d'abord le parcours en phase finale : consultez [Organiser des poules](Organiser-des-poules.md).
+
 **À lire aussi** — [Imprimer le classement](Imprimer-et-exporter-en-PDF.md).

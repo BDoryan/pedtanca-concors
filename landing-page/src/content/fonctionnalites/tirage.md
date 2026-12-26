@@ -17,6 +17,10 @@ Vérifiez les inscriptions et cliquez sur **Démarrer le concours** dès que vou
 
 Avec sept équipes, le tableau comporte trois rencontres et une exemption. L’équipe exemptée reçoit une victoire de 13 à 6. Retrouvez le [détail du tirage avec un effectif impair](../../blog/equipes-impaires/).
 
+## Organiser des poules
+
+À la création, choisissez **Poules, puis phase finale**. Les équipes sont réparties en poules de trois ou quatre, avec barrage. Les deux meilleures de chaque poule jouent ensuite un tableau jusqu’à la finale. Vous pouvez ajouter un concours B pour les équipes éliminées.
+
 ## Répartir les parties sur les terrains
 
 Cliquez sur le compteur **Terrains** en haut du concours et indiquez combien de terrains sont disponibles. PedTanca attribue alors les terrains aux parties du tour. Lorsque toutes les places sont occupées, les autres rencontres restent en attente jusqu’à ce qu’un terrain se libère. Vous pouvez ajuster le nombre de terrains en cours de concours.

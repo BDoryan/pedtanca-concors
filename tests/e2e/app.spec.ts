@@ -168,14 +168,19 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(wordmark).toBeVisible()
     await expect(updatePanel).toBeVisible()
 
-    // Assistant : une question par écran ; le déroulement, sans autre choix possible, n'est pas demandé.
+    // Assistant : une question par écran.
     await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
     await expect(page.getByRole('heading', { name: 'Comment s’appelle votre concours ?' })).toBeVisible()
-    await expect(page.locator('.stepper li')).toHaveText(['1Nom', '2Inscription', '3Équipes', '4Vérification'])
+    await expect(page.locator('.stepper li')).toHaveText(['1Nom', '2Déroulement', '3Inscription', '4Équipes', '5Vérification'])
     const next = page.getByRole('button', { name: 'Suivant' })
     await expect(next).toBeDisabled()
     await page.getByLabel('Nom du concours').fill('Concours du dimanche')
     await shot(page, '02-assistant-etape1')
+    await next.click()
+    // Nombre de parties au choix : le déroulement habituel, choisi d'avance.
+    await expect(page.getByRole('heading', { name: 'Comment se déroule le concours ?' })).toBeVisible()
+    await expect(page.getByRole('radio', { name: /Nombre de parties au choix/ })).toBeChecked()
+    await shot(page, '02b-assistant-deroulement')
     await next.click()
     // Équipes déjà formées : le cas courant, choisi d'avance.
     await expect(page.getByRole('heading', { name: 'Comment sont formées les équipes ?' })).toBeVisible()
@@ -194,6 +199,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // « Modifier » ramène à l'étape concernée, sans rien perdre.
     await summary.getByRole('button', { name: 'Modifier' }).first().click()
     await expect(page.getByLabel('Nom du concours')).toHaveValue('Concours du dimanche')
+    await next.click()
     await next.click()
     await next.click()
     await next.click()

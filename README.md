@@ -32,7 +32,8 @@ Il fonctionne **entièrement sans internet** : les concours restent sur votre ap
 
 ## Ce que fait PedTanca
 
-- **Création en 4 étapes** : nom et discipline, déroulement, composition, formation (tête-à-tête, doublette, triplette).
+- **Création guidée** : nom, déroulement, composition, formation (tête-à-tête, doublette, triplette), vérification.
+- **Poules et phase finale** : poules de 3 ou 4 avec barrage, cadrage, tableau jusqu'à la finale, concours B en option.
 - **Inscription des équipes** au clavier, avec recherche par joueur ou par numéro d'équipe.
   Une simulation inscrit des équipes fictives pour essayer.
 - **Tirage des parties** : à chaque tour, les équipes de même niveau se rencontrent, sans rejouer
@@ -135,7 +136,8 @@ L'affichage est prévu pour les écrans d'au moins 1024 pixels de large : ordina
 
 ## Déroulement d'un concours
 
-PedTanca gère aujourd'hui le **parcours avec nombre de parties non défini**, en **équipes formées** ou à la **mêlée**
+PedTanca gère les **poules avec barrage suivies d'une phase finale** ([règles](docs/wiki/Organiser-des-poules.md)) et le
+**parcours avec nombre de parties non défini**, décrit ci-dessous, en **équipes formées** ou à la **mêlée**
 (équipes tirées au sort au démarrage, ou à chaque tour), avec un score fixe en 13 points.
 
 1. **Inscriptions** : au moins 4 équipes, ou 8 joueurs pour une mêlée. L'ordre de départ est tiré au sort au lancement du concours.

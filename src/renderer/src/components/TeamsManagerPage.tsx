@@ -17,8 +17,8 @@ import {
   entrySize,
   isEditable,
   LABELS,
-  MINIMUM_SCRUM_PLAYERS,
-  MINIMUM_TEAMS,
+  hasPools,
+  minimumEntries,
   partiesInProgress,
   playerCount,
   isRotating,
@@ -28,7 +28,7 @@ import {
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { entriesLabel, formationLabel, scrumTeamsLabel } from '../lib/format'
+import { entriesLabel, formationLabel, scrumTeamsLabel, turnLabel } from '../lib/format'
 import { LateTeamButton } from './LateTeam'
 import { PartyCard } from './PartyCard'
 import { TerrainsStat } from './Terrains'
@@ -127,7 +127,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
   const { finish } = useRoundActions(state)
   const remaining = inProgress.length
 
-  const minimum = single ? MINIMUM_SCRUM_PLAYERS : MINIMUM_TEAMS
+  const minimum = minimumEntries(state.configuration)
   const missing = Math.max(0, minimum - state.teams.length)
   const startHint = () => {
     if (missing > 0) return t(single ? 'scrum_hint_missing' : 'start_hint_missing', { count: missing, minimum })
@@ -148,6 +148,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
             <span>
               {t(LABELS.discipline[state.configuration.discipline][0])} ·{' '}
               {formationLabel(state.configuration)}
+              {hasPools(state.configuration) && ` · ${t('pools_title')}`}
             </span>
           </div>
         </div>
@@ -172,7 +173,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                 onChange={(event) => setSearchInput(event.target.value)}
               />
             </label>
-            {state.status === 'START' && <LateTeamButton state={state} />}
+            {state.status === 'START' && !hasPools(state.configuration) && <LateTeamButton state={state} />}
           </div>
           <div className="team-list scroll">
             {teams.map((team) => (
@@ -264,7 +265,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                     <h2>{t('stat_parties')}</h2>
                     {lastRound && (
                       <span className="text-muted">
-                        {t('turn', { round: lastRound.number })} ·{' '}
+                        {turnLabel(state, lastRound.number)} ·{' '}
                         {t('round_progress', { done, total: lastRound.parties.length })}
                       </span>
                     )}

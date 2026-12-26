@@ -39,7 +39,8 @@ const configurationSchema = z.object({
   discipline: z.enum(DISCIPLINES),
   course: z.enum(COURSES),
   composition: z.enum(COMPOSITIONS),
-  formation: z.enum(FORMATIONS)
+  formation: z.enum(FORMATIONS),
+  consolation: z.boolean().optional()
 })
 const printKind = z.enum(['confrontations', 'ranking-teams', 'ranking-players'])
 const publicKind = z.enum(['parties', 'ranking'])

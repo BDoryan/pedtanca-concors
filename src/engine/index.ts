@@ -1,6 +1,7 @@
 export * from './configuration'
 export * from './contest'
 export * from './history'
+export * from './pools'
 export * from './ranking'
 export * from './rules'
 export * from './scrum'

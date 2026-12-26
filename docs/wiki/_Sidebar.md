@@ -12,6 +12,7 @@
 - [Démarrer et tirer les parties](Demarrer-le-concours.md)
 - [Saisir les scores](Saisir-les-scores.md)
 - [Gérer les tours](Gerer-les-tours.md)
+- [Organiser des poules](Organiser-des-poules.md)
 - [Comprendre le classement](Comprendre-le-classement.md)
 
 ### Afficher et conserver

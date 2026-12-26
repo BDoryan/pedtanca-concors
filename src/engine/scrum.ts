@@ -5,6 +5,13 @@ import type { ContestState, Team } from './types'
 /** Joueurs nécessaires pour une mêlée : de quoi former quatre équipes de deux. */
 export const MINIMUM_SCRUM_PLAYERS = 8
 
+/** Joueurs nécessaires pour que la mêlée forme au moins ce nombre d'équipes. */
+export function scrumPlayersFor(teams: number, formation: Formation): number {
+  let players = MINIMUM_SCRUM_PLAYERS
+  while (scrumTeamSizes(players, formation).length < teams) players++
+  return players
+}
+
 export function isScrum(configuration: ContestConfiguration): boolean {
   return configuration.composition !== 'SELECTION'
 }

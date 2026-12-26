@@ -2548,6 +2548,73 @@ button.result-row:hover .result-edit {
   font-size: 15px;
   color: var(--texte-discret);
 }
+/* Étapes d'un même tour : entre gagnants, entre perdants, concours A, concours B. */
+.round-section h3 {
+  position: sticky;
+  left: 24px;
+  display: inline-block;
+  margin: 4px 0 8px;
+  font-size: 17px;
+  color: var(--secondary-color);
+}
+/* Composition des poules. */
+.pool-grid {
+  display: flex;
+  gap: 14px;
+}
+.pool-card {
+  flex: none;
+  width: 300px;
+  padding: 14px 16px 10px;
+}
+.pool-card h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+.pool-card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pool-card li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 16px;
+}
+.pool-players {
+  display: block;
+  font-size: 15px;
+  color: var(--secondary-color);
+}
+.pool-status {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--primary-subtle);
+  font-size: 14px;
+  font-weight: 700;
+}
+.pool-card .qualified .pool-status {
+  background: #fdeec2;
+  color: #5c4300;
+}
+.party-place {
+  font-weight: 500;
+  color: var(--texte-discret);
+}
+.confrontation-place {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--secondary-color);
+}
+.sheet-place {
+  display: block;
+  font-size: 0.85em;
+}
+
 /* Toutes les cartes d'un tour partagent les mêmes lignes (en-tête, équipe, « contre », équipe) :
    chaque équipe a la même hauteur, même quand des noms passent à la ligne. */
 .round-parties {
@@ -3385,6 +3452,13 @@ button.score-side {
 }
 .sheet-lookup.players li {
   white-space: normal;
+}
+.sheet-lookup.sheet-pools ul {
+  grid-template-columns: 1fr;
+}
+.sheet-pools p {
+  margin: 6pt 0 0;
+  font-size: 11pt;
 }
 
 .print-sheet table {

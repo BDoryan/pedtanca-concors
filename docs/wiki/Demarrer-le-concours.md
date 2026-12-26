@@ -1,6 +1,6 @@
 ## Avant de lancer le premier tour
 
-Vérifiez les équipes inscrites, leurs numéros et leurs compositions. Il faut au moins quatre équipes.
+Vérifiez les équipes inscrites, leurs numéros et leurs compositions. Il faut au moins quatre équipes, ou six pour des poules.
 
 1. Cliquez sur **Démarrer le concours** en haut de l'écran.
 2. Si le nombre d'équipes est impair, PedTanca vous présente un avertissement. Cliquez sur **Continuer** pour accepter le principe de l'exemption.

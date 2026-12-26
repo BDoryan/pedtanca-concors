@@ -5,7 +5,7 @@ import type { PrintKind } from '@shared/api'
 import { t } from '@shared/i18n'
 import { useContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { formatDifference, playersOf, teamLabel } from '../lib/format'
+import { formatDifference, partyPlace, playersOf, teamLabel, turnLabel } from '../lib/format'
 import { Icon } from '../components/ui'
 
 /** En-tête commun des feuilles : nom du concours, puis ce que la feuille contient. */
@@ -42,7 +42,7 @@ function Confrontations({ state }: { state: ContestState }) {
     <>
       <SheetHeader
         state={state}
-        title={round ? t('turn', { round: round.number }) : t('print_confrontation')}
+        title={round ? turnLabel(state, round.number) : t('print_confrontation')}
         details={t('print_confrontations_details', { count: parties.length, date })}
       />
       <ol className="sheet-parties">
@@ -50,6 +50,7 @@ function Confrontations({ state }: { state: ContestState }) {
           <li key={party.id} className="sheet-party">
             <span className="sheet-party-number">
               {t('party_number', { number: numbers.get(party.id) ?? 0 })}
+              {partyPlace(state, party) && <span className="sheet-place">{partyPlace(state, party)}</span>}
               {party.terrain !== null && <strong className="sheet-terrain">{t('terrain', { number: party.terrain })}</strong>}
               {party.terrain === null && isWaitingForTerrain(party) && (
                 <span className="sheet-terrain waiting">{t('print_terrain_waiting')}</span>
@@ -61,6 +62,19 @@ function Confrontations({ state }: { state: ContestState }) {
           </li>
         ))}
       </ol>
+      {round?.number === 1 && state.pools.length > 0 && (
+        <section className="sheet-lookup sheet-pools">
+          <h2>{t('pools_title')}</h2>
+          <ul>
+            {state.pools.map((teams, index) => (
+              <li key={index}>
+                <strong>{t('pool', { number: index + 1 })}</strong> : {teams.map((id) => teamLabel(state, id)).join(', ')}
+              </li>
+            ))}
+          </ul>
+          <p>{t('pools_print_note')}</p>
+        </section>
+      )}
       {round?.bye != null && parties.length > 0 && (
         <p className="sheet-bye">
           <strong>{t('print_bye', { team: teamLabel(state, round.bye) })}</strong> {playersOf(state, round.bye)}
