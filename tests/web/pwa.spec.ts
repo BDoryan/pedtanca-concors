@@ -26,7 +26,7 @@ test.use({ viewport: { width: 1440, height: 900 } })
 
 test('version web : concours hors ligne, écran public, sauvegarde et restauration', async ({ page, context }, testInfo) => {
   await page.goto('./app/')
-  await expect(page).toHaveTitle('Concors')
+  await expect(page).toHaveTitle('Concors — Logiciel gratuit de concours de pétanque')
   const welcome = page.getByRole('dialog', { name: 'Bienvenue !' })
   await expect(welcome.getByRole('img', { name: 'Concors — Logiciel de concours de pétanque' })).toBeVisible()
   await page.setViewportSize({ width: 320, height: 640 })

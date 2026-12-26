@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { faBars, faDownload, faFileImport, faGear, faHouse, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faAnglesLeft, faAnglesRight, faBars, faDownload, faFileImport, faGear, faHouse, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { replay, type ContestFile } from '@engine/index'
 import { t } from '@shared/i18n'
 import { ContestContainer } from '../components/ContestContainer'
@@ -165,44 +165,31 @@ export function Dashboard() {
       </header>
       <div className="sidebar-backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />
       <aside id="sidebar" className="sidebar">
-        <div className="sidebar-header">
-          <button
-            type="button"
-            className="brand"
-            title={t('home')}
-            aria-label={t('app_logo_label')}
-            onClick={() => setView({ kind: 'empty' })}
-          >
-            <img className="sidebar-mark" src={IMAGES.concorsIconDark} alt="" />
-            <span className="sidebar-brand-copy">
-              <img className="sidebar-wordmark" src={IMAGES.concorsWordmarkDark} alt="" />
-              <span className="sidebar-tagline">{t('app_tagline')}</span>
-            </span>
-          </button>
-          <button
-            type="button"
-            className="sidebar-toggle"
-            aria-expanded={!collapsed}
-            aria-controls="sidebar"
-            title={t(collapsed ? 'sidebar_open' : 'sidebar_close')}
-            aria-label={t(collapsed ? 'sidebar_open' : 'sidebar_close')}
-            onClick={() => setCollapsed(!collapsed)}
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              aria-hidden="true"
-            >
-              <rect x="3" y="5" width="18" height="14" rx="2.5" />
-              <path d="M9 5v14" />
-            </svg>
-            {collapsed && <span>{t('menu')}</span>}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="sidebar-toggle"
+          aria-expanded={!collapsed}
+          aria-controls="sidebar"
+          title={t(collapsed ? 'sidebar_open' : 'sidebar_close')}
+          aria-label={t(collapsed ? 'sidebar_open' : 'sidebar_close')}
+          onClick={() => setCollapsed(!collapsed)}
+        >
+          <Icon icon={collapsed ? faAnglesRight : faAnglesLeft} size={20} />
+          {collapsed && <span>{t('menu')}</span>}
+        </button>
+        <button
+          type="button"
+          className="brand"
+          title={t('home')}
+          aria-label={t('app_logo_label')}
+          onClick={() => setView({ kind: 'empty' })}
+        >
+          <img className="sidebar-mark" src={IMAGES.concorsIconDark} alt="" />
+          <span className="sidebar-brand-copy">
+            <img className="sidebar-wordmark" src={IMAGES.concorsWordmarkDark} alt="" />
+            <span className="sidebar-tagline">{t('app_tagline')}</span>
+          </span>
+        </button>
         <nav className="sidebar-actions">
           <button
             type="button"

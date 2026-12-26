@@ -460,24 +460,17 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding-top: 20px;
+  padding-top: 48px;
   color: var(--blanc);
   background: var(--primary);
   z-index: 10;
 }
-.sidebar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 0 12px 0 20px;
-}
 .sidebar .brand {
+  align-self: center;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 9px;
   width: 234px;
-  min-width: 0;
   padding: 4px 0;
   border: none;
   border-radius: var(--radius-lg);
@@ -488,7 +481,10 @@ h3 {
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
 }
 .sidebar-brand-copy {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
   min-width: 0;
 }
 .sidebar-wordmark {
@@ -498,10 +494,9 @@ h3 {
 }
 .sidebar-tagline {
   display: block;
-  margin-top: 3px;
   padding-inline-start: 2px;
   color: var(--perle);
-  font: 400 11px/1.35 var(--font);
+  font: 400 11px/1 var(--font);
   text-align: left;
   white-space: nowrap;
 }
@@ -593,19 +588,21 @@ h3 {
 }
 /* Ouvrir ou fermer la barre latérale, sur les écrans larges (sur mobile, c'est le bouton « Menu »). */
 .sidebar-toggle {
+  position: absolute;
+  top: 12px;
+  right: 8px;
   display: flex;
-  flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  width: 36px;
-  min-height: 44px;
+  min-width: 40px;
+  min-height: 40px;
   padding: 0;
   border: none;
   border-radius: var(--radius);
   background: transparent;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.8);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -614,10 +611,6 @@ h3 {
 .sidebar-toggle:hover {
   background: rgba(255, 255, 255, 0.14);
   color: var(--blanc);
-}
-.sidebar-toggle:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.65);
-  outline-offset: 2px;
 }
 @media (min-width: 1024px) {
   .dashboard.sidebar-collapsed {
@@ -628,13 +621,11 @@ h3 {
     padding-top: 12px;
     gap: 12px;
   }
-  .sidebar-collapsed .sidebar-header {
-    flex-direction: column;
-    gap: 8px;
-    padding: 0;
-  }
   .sidebar-collapsed .sidebar-toggle {
-    width: 48px;
+    position: static;
+    align-self: center;
+    width: 60px;
+    min-height: 48px;
   }
   .sidebar-collapsed .sidebar > :is(.section-title, .contest-list, .update-panel),
   .sidebar-collapsed .sidebar-brand-copy {
@@ -3558,7 +3549,8 @@ button.score-side {
       visibility 0s 0.2s;
     z-index: 30;
   }
-  .sidebar-header {
+  .sidebar .brand,
+  .sidebar-toggle {
     display: none;
   }
   .dashboard.menu-open .sidebar {
