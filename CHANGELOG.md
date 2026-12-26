@@ -13,6 +13,23 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.5.0] — 26 décembre 2026
+
+### Ajouté
+
+- Inscription : dès deux lettres, le logiciel propose les joueurs inscrits dans vos autres concours, sans tenir compte
+  des accents. Un clic remplit le nom. Rien n'est envoyé : ces noms viennent des concours enregistrés sur votre appareil.
+- Durée limite : elle peut être ajoutée, changée ou retirée pendant le concours, avec le bouton « Durée limite » à côté de
+  « Terrains ».
+- Écran public par joueur : le temps qui reste s'affiche aussi à côté de la partie de chacun.
+
+### Modifié
+
+- En haut du concours : « Terrains » et « Durée limite » sont plus discrets, l'un sous l'autre. Sur un écran étroit,
+  les chiffres passent sous le nom du concours au lieu de le recouvrir.
+- Fenêtre de simulation : une fiole remplace le symbole d'avertissement.
+- Aide : toutes les images montrent la version actuelle du logiciel.
+
 ## [3.4.0] — 26 décembre 2026
 
 ### Ajouté

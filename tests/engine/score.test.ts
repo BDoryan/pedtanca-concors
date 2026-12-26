@@ -52,6 +52,23 @@ describe('score à atteindre et durée limite', () => {
     expect(replay(corrected).rounds[0]!.parties[0]).toMatchObject({ winner: party.teamB, pointsA: 8, pointsB: 10 })
   })
 
+  it('change la durée limite pendant le concours, sans toucher aux résultats', () => {
+    let file = apply(start(4, {}), { type: 'setMinutes', minutes: 50 })
+    expect(replay(file).configuration.minutes).toBe(50)
+    const party = replay(file).rounds[0]!.parties[0]!
+    file = apply(file, { type: 'setResult', partyId: party.id, winner: party.teamA, winnerScore: 9, loserScore: 7, seed: 1 })
+    file = apply(file, { type: 'setMinutes', minutes: null })
+    expect(replay(file).configuration).not.toHaveProperty('minutes')
+    expect(replay(file).rounds[0]!.parties[0]).toMatchObject({ pointsA: 9, pointsB: 7 })
+    // Une partie arrêtée par le temps reste corrigeable ; les autres vont de nouveau jusqu'au bout.
+    const fixed = apply(file, { type: 'correctResult', partyId: party.id, winner: party.teamA, winnerScore: 10, loserScore: 7 })
+    expect(replay(fixed).rounds[0]!.parties[0]).toMatchObject({ pointsA: 10, pointsB: 7 })
+    const other = replay(file).rounds[0]!.parties[1]!
+    expect(errorKey(() => apply(file, { type: 'setResult', partyId: other.id, winner: other.teamA, winnerScore: 9, loserScore: 7, seed: 1 }))).toBe('contest_party_invalid_score')
+    expect(errorKey(() => apply(file, { type: 'setMinutes', minutes: 3 }))).toBe('time_limit_invalid')
+    expect(contestFileSchema.parse(JSON.parse(JSON.stringify(fixed))).actions).toHaveLength(fixed.actions.length)
+  })
+
   it('garde les réglages dans le fichier et refuse les valeurs absurdes', () => {
     const file = start(4, { points: 11, minutes: 60 })
     expect(contestFileSchema.parse(JSON.parse(JSON.stringify(file))).configuration).toMatchObject({ points: 11, minutes: 60 })

@@ -119,6 +119,11 @@ function PlayerLine({ state, line }: { state: ContestState; line: PlayerParty })
       <p>
         {t('versus')} {teamLabel(state, line.opponent)} : {playersOf(state, line.opponent)}
       </p>
+      {state.configuration.minutes !== undefined && !isWaitingForTerrain(party) && (
+        <p>
+          <PartyTime state={state} party={party} />
+        </p>
+      )}
     </li>
   )
 }

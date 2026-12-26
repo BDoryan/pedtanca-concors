@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MAX_SIMULATED_TEAMS, newSeed, registersPlayers, type ContestState } from '@engine/index'
+import { faFlask } from '@fortawesome/free-solid-svg-icons'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
@@ -11,7 +12,8 @@ function SimulationDialog({ single, onSubmit, close }: { single: boolean; onSubm
   const valid = Number.isInteger(count) && count >= 1 && count <= MAX_SIMULATED_TEAMS
   return (
     <DialogFrame
-      type="warning"
+      type="primary"
+      icon={faFlask}
       title={t('simulate_dialog_title')}
       messages={[t(single ? 'scrum_simulate_message' : 'simulate_dialog_message')]}
       buttons={[

@@ -84,6 +84,8 @@ export type ContestAction =
   | { type: 'addLateTeam'; players: string[]; playNow?: boolean; at?: string }
   | { type: 'withdrawTeam'; teamId: number; at?: string }
   | { type: 'setTerrains'; count: number; at?: string }
+  /** Durée limite des parties, modifiable pendant le concours ; null : sans limite. */
+  | { type: 'setMinutes'; minutes: number | null }
   | { type: 'finish' }
 
 export const CONTEST_FILE_FORMAT = 'petanquemanager/contest'

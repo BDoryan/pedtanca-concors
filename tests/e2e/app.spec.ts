@@ -254,10 +254,10 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await shot(page, '04-equipes')
 
     // Terrains : 12 terrains, chaque partie en reçoit un au tirage.
-    await page.locator('.stat').filter({ hasText: 'Terrains' }).click()
+    await page.getByRole('button', { name: /^Terrains/ }).click()
     await page.getByRole('dialog').getByLabel('Nombre de terrains').fill('12')
     await page.getByRole('dialog').getByRole('button', { name: 'Valider' }).click()
-    await expect(page.locator('.stat').filter({ hasText: 'Terrains' }).locator('.stat-value')).toHaveText('12')
+    await expect(page.getByRole('button', { name: /^Terrains/ }).locator('strong')).toHaveText('12')
 
     // Démarrage avec un nombre impair : avertissement puis tableau.
     await page.getByRole('button', { name: 'Démarrer le concours' }).click()

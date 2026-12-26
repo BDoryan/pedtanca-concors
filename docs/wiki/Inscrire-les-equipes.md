@@ -13,6 +13,12 @@ Le nombre de champs dépend de la formation. Une inscription comprend au minimum
 
 Les noms déjà inscrits dans ce concours sont refusés, même avec une casse différente. Pour deux personnes qui ont exactement le même nom, ajoutez un élément distinctif à leur nom.
 
+## Retrouver un joueur déjà venu
+
+Dès deux lettres, le logiciel propose les joueurs inscrits dans vos autres concours. Cliquez sur un nom pour remplir le champ, ou choisissez-le avec les flèches du clavier puis **Entrée**. Les accents et les majuscules ne comptent pas.
+
+Ces noms viennent uniquement des concours enregistrés sur votre appareil. Si vous supprimez un concours, ses joueurs ne sont plus proposés. Les équipes fictives de la simulation ne le sont jamais.
+
 ## Inscrire les joueurs d'une mêlée
 
 1. Saisissez le nom d'un joueur dans **Nom du joueur**.

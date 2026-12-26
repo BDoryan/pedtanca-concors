@@ -37,6 +37,7 @@ export const contestActionSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('withdrawTeam'), teamId: z.number().int().positive(), at }),
   z.object({ type: z.literal('setTerrains'), count: z.number().int().min(0).max(MAX_TERRAINS), at }),
+  z.object({ type: z.literal('setMinutes'), minutes: z.number().int().min(MINUTES_RANGE.min).max(MINUTES_RANGE.max).nullable() }),
   z.object({ type: z.literal('finish') })
 ]) satisfies z.ZodType<ContestAction>
 

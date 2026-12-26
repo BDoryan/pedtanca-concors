@@ -1829,12 +1829,15 @@ h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
+  flex-wrap: wrap;
+  gap: 14px 32px;
   padding: 20px 32px;
   background: var(--body-bg);
   border-bottom: 1px solid var(--border-color);
 }
 .contest-heading {
+  /* Trop étroit : les chiffres passent sous le nom au lieu de le couvrir. */
+  flex: 1 1 400px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -1860,6 +1863,7 @@ h3 {
 .stats {
   flex: 0 0 auto;
   display: flex;
+  align-items: center;
 }
 .stat {
   display: flex;
@@ -1889,36 +1893,42 @@ h3 {
   white-space: nowrap;
 }
 /* Compteur « Terrains » : un bouton, avec un crayon pour dire qu'il se règle. */
-.stat-button {
+/* Réglages du concours, l'un sous l'autre : terrains et durée limite. */
+.header-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin-left: 12px;
-  padding: 6px 18px;
-  border: 1px solid var(--border-color);
+}
+.header-setting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 4px 14px;
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
   background: var(--tertiary-bg);
+  color: var(--secondary-color);
   font: inherit;
+  font-size: 16px;
   cursor: pointer;
-  transition:
-    border-color 0.15s,
-    background-color 0.15s;
+  transition: border-color 0.15s;
 }
-.stat + .stat-button {
-  border-left: 1px solid var(--border-color);
+.header-setting strong {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--graphite);
 }
-.stat-button:hover:not(:disabled) {
-  border-color: var(--primary);
-  background: var(--primary-subtle);
-}
-.stat-button:disabled {
-  cursor: default;
-}
-.stat-button .stat-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.stat-button .stat-label svg {
+.header-setting svg {
   font-size: 12px;
   color: var(--primary);
+}
+.header-setting:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+.header-setting:disabled {
+  cursor: default;
 }
 
 /* Fenêtre des terrains : − nombre +, en grand. */
@@ -3183,6 +3193,47 @@ button.score-side {
 .score-button.current:hover {
   background: var(--primary);
 }
+/* Joueurs des anciens concours, proposés sous le champ pendant la saisie. */
+.player-field {
+  position: relative;
+}
+.player-suggestions {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--body-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.player-suggestions li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  font-size: 18px;
+  cursor: pointer;
+}
+.player-suggestions li svg {
+  font-size: 15px;
+  color: var(--texte-discret);
+}
+.player-suggestions li:hover,
+.player-suggestions li[aria-selected='true'] {
+  background: var(--perle);
+}
+/* Dans une fenêtre, la liste pousse la suite au lieu d'être coupée. */
+.late-team-fields .player-suggestions {
+  position: static;
+  box-shadow: none;
+}
 .late-team-fields {
   display: flex;
   flex-direction: column;
@@ -3749,7 +3800,18 @@ button.score-side {
   }
   .stats {
     flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 12px 0;
     justify-content: space-around;
+  }
+  .header-settings {
+    flex: 1 1 100%;
+    flex-flow: row wrap;
+    margin-left: 0;
+  }
+  .header-setting {
+    flex: 1 1 auto;
+    white-space: nowrap;
   }
   .teams-layout {
     display: flex;

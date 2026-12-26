@@ -29,6 +29,8 @@ La durée affichée sur chaque rencontre commence au moment où le tour est tir�
 
 Avec une durée limite, c'est le temps restant qui s'affiche, puis **Temps écoulé**. Le logiciel n'arrête pas la partie : c'est vous qui annoncez la fin.
 
+Pour ajouter, changer ou retirer la durée limite pendant le concours, ouvrez **Participants** et cliquez sur **Durée limite**, en haut. Le temps déjà joué compte.
+
 ## Retrouver rapidement la partie d'un joueur
 
 1. Cliquez sur **Participants** dans la barre d'outils. En haut de la liste, choisissez **Par équipe** ou **Par joueur**.
