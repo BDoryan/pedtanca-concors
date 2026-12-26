@@ -1,7 +1,7 @@
 {
   "name": "petanquemanager",
   "productName": "Concors",
-  "version": "3.5.0",
+  "version": "3.5.1",
   "private": true,
   "description": "Logiciel de concours de pétanque",
   "author": "Doryan BESSIERE",
@@ -24,10 +24,10 @@
     "test:watch": "vitest",
     "test:e2e": "npm run build && npm run build:web && playwright test",
     "dist": "npm run build && electron-builder",
-    "dev:web": "npm --prefix landing-page run dev --",
-    "build:web": "npm --prefix landing-page run build",
+    "dev:web": "vite --config vite.web.config.ts",
+    "build:web": "npm run build:pwa",
     "build:pwa": "vite build --config vite.web.config.ts",
-    "preview:web": "npm --prefix landing-page run preview --"
+    "preview:web": "vite preview --config vite.web.config.ts --outDir ../../out/web --strictPort"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { copyFileSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -7,7 +7,9 @@ import { VitePWA } from 'vite-plugin-pwa'
 /**
  * Version web installable (PWA) de Concors, publiée sur GitHub Pages.
  * Même interface et même moteur que l'application de bureau ; src/web remplace le preload d'Electron.
- * Les chemins sont relatifs : le site marche aussi bien dans /app/ que dans /pedtanca-concors/app/.
+ * Le logiciel est compilé dans out/web/app et s'ouvre à l'adresse /app/ ; la racine y mène.
+ * Le dépôt pedtanca-site reprend out/web/app (npm run build:pwa) pour www.pedtanca.fr/app/ :
+ * ne changer ni ce dossier ni ce script. Les chemins sont relatifs, pour marcher sous tout préfixe.
  */
 const version: string = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8')).version
 
@@ -21,10 +23,33 @@ function versionFile(): Plugin {
   }
 }
 
+/** Page de la racine, qui mène à /app/. En aperçu, /app mène à /app/ comme sur GitHub Pages. */
+function rootPage(): Plugin {
+  return {
+    name: 'pedtanca-root-page',
+    closeBundle() {
+      copyFileSync(
+        resolve(import.meta.dirname, 'src/web/racine/index.html'),
+        resolve(import.meta.dirname, 'out/web/index.html')
+      )
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const [path, search] = (request.url ?? '').split('?')
+        if (path !== '/app') return next()
+        response.writeHead(301, { Location: '/app/' + (search ? `?${search}` : '') })
+        response.end()
+      })
+    }
+  }
+}
+
 export default defineConfig({
   root: resolve(import.meta.dirname, 'src/web'),
   envDir: import.meta.dirname,
   base: './',
+  // Une adresse inconnue répond 404, comme sur GitHub Pages.
+  appType: 'mpa',
   define: { __APP_VERSION__: JSON.stringify(version) },
   resolve: {
     alias: {
@@ -41,6 +66,7 @@ export default defineConfig({
   plugins: [
     react(),
     versionFile(),
+    rootPage(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,

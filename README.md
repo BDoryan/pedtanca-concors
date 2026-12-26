@@ -160,10 +160,9 @@ TypeScript, Electron, React et Vite. Le même code sert l'application de bureau 
 
 ```bash
 npm ci
-npm ci --prefix landing-page
 npm run dev           # application de bureau en développement
-npm run dev:web       # site à la racine, application web dans /app/
-npm run build:web     # site et application web dans out/web/
+npm run dev:web       # version web en développement
+npm run build:web     # version web dans out/web/app/
 npm test              # tests unitaires (Vitest)
 npm run typecheck     # vérification des types
 npm run test:e2e      # compile, puis parcours complets dans Electron et dans Chrome (Playwright)
@@ -172,7 +171,8 @@ npm run dist          # installeurs dans dist/
 
 `PM_SCREENSHOTS=/un/dossier npm run test:e2e` enregistre une capture de chaque écran des parcours.
 
-Le [site de présentation](landing-page/README.md) est généré par Astro. Chaque [article du blog](landing-page/src/content/blog/), [guide](landing-page/src/content/guides/) ou [fiche de fonctionnalité](landing-page/src/content/fonctionnalites/) est un fichier Markdown.
+Le site [www.pedtanca.fr](https://www.pedtanca.fr/) a son propre dépôt, [pedtanca-site](https://github.com/BDoryan/pedtanca-site). Il reprend chaque nuit
+la version web de la branche `main` pour la proposer sur [www.pedtanca.fr/app/](https://www.pedtanca.fr/app/).
 
 <details>
 <summary><b>Organisation du code</b></summary>
@@ -278,7 +278,7 @@ variables), les nombres et les dates restent lisibles (`src/shared/interface-tex
 notamment les noms des joueurs, des équipes, des clubs et des concours, ainsi que toutes les saisies, est
 remplacé par des étoiles, y compris dans les attributs comme `title` ou `aria-label`. La console et les requêtes réseau ne sont pas
 enregistrées. Sur ordinateur, l'adresse de la page, qui contient le dossier de l'utilisateur, devient
-`app://pedtanca/`. Le site de présentation n'est pas enregistré. Un accord donné sur un texte plus ancien
+`app://pedtanca/`. Un accord donné sur un texte plus ancien
 (version 2.5 ou antérieure) est redemandé.
 
 Les versions web et bureau utilisent la clé publique du projet PedTanca (`phc_…`) définie dans `POSTHOG_KEY`.

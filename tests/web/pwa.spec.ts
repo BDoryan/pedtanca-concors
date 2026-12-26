@@ -24,6 +24,14 @@ interface ServiceWorkerNavigator {
 
 test.use({ viewport: { width: 1440, height: 900 } })
 
+test('la racine et /app mènent au logiciel, sans perdre la fin de l’adresse', async ({ page }) => {
+  for (const [from, to] of [['./', /\/app\/$/], ['./app', /\/app\/$/], ['./#/', /\/app\/#\/$/]] as const) {
+    await page.goto(from)
+    await expect(page).toHaveURL(to)
+    await expect(page.getByRole('dialog', { name: 'Bienvenue !' })).toBeVisible()
+  }
+})
+
 test('version web : concours hors ligne, écran public, sauvegarde et restauration', async ({ page, context }, testInfo) => {
   await page.goto('./app/')
   await expect(page).toHaveTitle('Concors — Logiciel gratuit de concours de pétanque')
