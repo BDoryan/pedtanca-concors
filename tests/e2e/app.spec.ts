@@ -144,11 +144,17 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     const sidebar = page.locator('.sidebar')
     const brand = sidebar.getByRole('button', { name: 'Concors — Logiciel de concours de pétanque' })
     const wordmark = brand.locator('.sidebar-wordmark')
+    const tagline = brand.locator('.sidebar-tagline')
     const mark = brand.locator('.sidebar-mark')
     const contentLeft = async () => (await page.locator('.dashboard-content').boundingBox())!.x
     expect(await contentLeft()).toBe(300)
     await expect(wordmark).toBeVisible()
     await expect(mark).toBeVisible()
+    await expect(tagline).toHaveCSS('white-space', 'nowrap')
+    const markBounds = (await mark.boundingBox())!
+    const taglineBounds = (await tagline.boundingBox())!
+    expect((await wordmark.boundingBox())!.y).toBeCloseTo(markBounds.y)
+    expect(taglineBounds.y + taglineBounds.height).toBeCloseTo(markBounds.y + markBounds.height)
     expect((await brand.boundingBox())!.width).toBeLessThanOrEqual(240)
     await sidebar.getByRole('button', { name: 'Fermer le menu' }).click()
     await expect.poll(contentLeft).toBe(76)

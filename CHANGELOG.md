@@ -27,7 +27,7 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 
 ### Modifié
 
-- Le logiciel s'appelle désormais Concors, une application de la suite PedTanca. Le bouton pour replier le menu se trouve à côté du logo, dont le pictogramme reste visible une fois le menu replié. Vos concours restent accessibles comme avant.
+- Le logiciel s'appelle désormais Concors, une application de la suite PedTanca. Son nouveau logo reste visible quand le menu est replié, et vos concours restent accessibles comme avant.
 - Le choix de partager les statistiques se trouve dans « Paramètres ».
 - Création d'un concours : une question de plus, « Comment sont formées les équipes ? ».
 - Écran public : un seul bouton, dans la barre du haut. On choisit ensuite ce que les joueurs verront,
