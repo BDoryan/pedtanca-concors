@@ -13,13 +13,13 @@ Au premier tirage, les joueurs cherchent surtout leur numéro et celui de leurs 
 
 ## Afficher les rencontres qui restent à jouer
 
-Dans **Équipes**, repérez la zone **Écrans publics** et choisissez **Afficher les parties lancées**. Les lignes montrent les joueurs et les numéros d’équipe. Chaque score validé retire une rencontre de la liste.
+En haut du concours, cliquez sur **Écran public** et choisissez **Parties en cours**. Les lignes montrent les joueurs et les numéros d’équipe. Chaque score validé retire une rencontre de la liste.
 
 Quand le tour est terminé, un message signale la préparation du prochain tirage. Vous pouvez prendre le temps de faire une pause avant de reprendre.
 
 ## Passer au classement
 
-Avec **Afficher le classement**, une autre vue présente les résultats mis à jour. Une liste trop longue pour l’écran défile automatiquement, avec une pause aux extrémités.
+Avec **Écran public** puis **Classement**, une autre vue présente les résultats mis à jour. Une liste trop longue pour l’écran défile automatiquement, avec une pause aux extrémités.
 
 ## Brancher le matériel du club
 

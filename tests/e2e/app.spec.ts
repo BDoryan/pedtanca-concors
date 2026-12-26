@@ -371,16 +371,22 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     const playing = await mainPanel.locator('.party-row').first().locator('.party-team-name').first().innerText()
     const playingId = playing.replace(/\D/g, '')
     await page.locator('.team-row').filter({ hasText: playing }).click()
-    await expect(page.getByRole('heading', { name: `Partie de l'équipe n°${playingId}` })).toBeVisible()
+    // Fiche de l'équipe : ses chiffres, sa partie en cours et ses résultats.
+    const sheet = page.getByRole('region', { name: `Équipe n°${playingId}` })
+    await expect(sheet.locator('.team-figures dt')).toHaveText(['Classement', 'Victoires', 'Défaites', 'Différence'])
+    await expect(page.getByRole('heading', { name: 'Partie en cours', exact: true })).toBeVisible()
+    await expect(mainPanel.locator('.result-row')).toHaveCount(1)
     await expect(mainPanel.locator('.party-row')).toHaveCount(1)
     await page.getByRole('button', { name: 'Toutes les parties' }).click()
     await expect(mainPanel.locator('.party-row')).toHaveCount(2)
 
     // Correction : la partie du tour 1 se retrouve par son équipe, et le résultat se change sans rien annuler.
     await page.locator('.team-row').filter({ hasText: firstWinner }).click()
-    const old = mainPanel.locator('.party-row.finished').first()
-    await expect(old).toContainText('Tour 1 · Partie')
-    await old.getByRole('button', { name: /^Corriger la partie \d+ du tour 1$/ }).click()
+    // Elle peut être exemptée au tour 2 : on prend sa partie du tour 1.
+    const old = mainPanel.locator('.result-row').filter({ hasText: 'Tour 1 · Partie' })
+    await expect(old).toHaveCount(1)
+    await expect(old.locator('.result-outcome')).toHaveText('Gagnée')
+    await page.getByRole('button', { name: /^Corriger la partie \d+ du tour 1 : Gagnée 13 à \d+$/ }).click()
     const correction = page.getByRole('dialog', { name: 'Corriger le résultat' })
     await expect(correction.locator('.score-button.current')).toHaveCount(1)
     const loserBefore = await correction.locator('.score-side.loser .score-side-name').innerText()
@@ -393,11 +399,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     expect(await correction.locator('.score-side-name').allInnerTexts()).toEqual(places)
     await shot(page, '07d-correction')
     await correction.getByRole('button', { name: '4', exact: true }).click()
-    await expect(old.locator('.party-team.winner .party-team-name')).toHaveText(loserBefore)
-    await expect(old.locator('.party-team.loser .party-points')).toHaveText('4 points')
+    await expect(old.locator('.result-outcome')).toHaveText('Perdue')
+    await expect(old.locator('.result-points')).toHaveText('4 à 13')
+    await expect(old.locator('.result-opponent-name')).toHaveText(loserBefore)
     await shot(page, '07e-equipe-choisie')
     await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
-    await expect(old.locator('.party-team.winner .party-team-name')).not.toHaveText(loserBefore)
+    await expect(old.locator('.result-outcome')).toHaveText('Gagnée')
 
     // Équipe en retard : un nom déjà pris garde le formulaire ouvert, puis elle joue contre l'équipe exemptée.
     await page.getByRole('button', { name: 'Équipe en retard' }).click()
@@ -427,7 +434,9 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await withdraw.getByRole('button', { name: 'Oui' }).click()
     await expect(page.locator('.team-row.withdrawn')).toContainText('Abandon')
     await expect(page.getByRole('button', { name: "Abandon de l'équipe" })).toHaveCount(0)
-    await expect(mainPanel.locator('.party-row.finished .party-points')).toHaveText(['13 points', '6 points'])
+    // Sa partie perdue d'office, et le tour 1 manqué.
+    await expect(mainPanel.locator('.result-points')).toHaveText(['6 à 13', '6 à 13'])
+    await expect(mainPanel.locator('.result-row').last()).toContainText('Arrivée en retard : tour manqué')
     await shot(page, '07h-equipe-abandon')
     await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Tableau', exact: true }).click()
     await shot(page, '07i-tableau-corriger')
@@ -440,9 +449,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(mainPanel.locator('.party-row')).toHaveCount(2)
 
     // Écran public des parties lancées.
+    await page.getByRole('button', { name: 'Écran public' }).click()
+    const publicChoice = page.getByRole('dialog', { name: 'Écran public' })
+    await shot(page, '08a-choix-ecran-public')
     const [publicWindow] = await Promise.all([
       app.waitForEvent('window'),
-      page.getByRole('button', { name: 'Afficher les parties lancées' }).click()
+      publicChoice.getByRole('button', { name: 'Parties en cours' }).click()
     ])
     await fitWindows(app)
     await expect(publicWindow.locator('.confrontation')).toHaveCount(2)

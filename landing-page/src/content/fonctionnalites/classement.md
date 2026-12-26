@@ -22,7 +22,7 @@ Une équipe qui gagne 13 à 4 puis perd 10 à 13 a deux points de parcours, une 
 
 ## Afficher un classement provisoire
 
-Depuis **Équipes**, ouvrez **Afficher le classement**. Pendant un tour, certaines équipes ont déjà rendu leur score et d’autres jouent encore. Attendez la fin du tour pour comparer deux parcours complets.
+Cliquez sur **Écran public**, puis choisissez **Classement**. Pendant un tour, certaines équipes ont déjà rendu leur score et d’autres jouent encore. Attendez la fin du tour pour comparer deux parcours complets.
 
 ## Préparer le palmarès
 

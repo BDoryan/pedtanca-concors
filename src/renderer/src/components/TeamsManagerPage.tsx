@@ -1,24 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   faCircleInfo,
-  faDisplay,
   faFlagCheckered,
   faHandPointer,
-  faListOl,
   faMagnifyingGlass,
-  faPersonWalkingArrowRight,
-  faUserPlus,
-  faXmark
+  faUserPlus
 } from '@fortawesome/free-solid-svg-icons'
 import {
   canFinish,
-  currentPartyOf,
   isRoundComplete,
   displayedTeams,
-  finishedPartiesOf,
   findTeam,
   FORMATION_SIZE,
-  hasWithdrawn,
   isEditable,
   LABELS,
   MINIMUM_TEAMS,
@@ -36,8 +29,8 @@ import { TerrainsStat } from './Terrains'
 import { NextRoundPanel, useRoundActions } from './RoundActions'
 import { RankingTable } from './RankingTable'
 import { TeamCard } from './TeamCard'
+import { TeamDetails } from './TeamDetails'
 import { Icon, StatusBadge } from './ui'
-import { track } from '../lib/analytics'
 
 /** Recherche sur le nom d'un joueur ou le numéro d'équipe. */
 function matches(search: string, teamId: number, players: string[]): boolean {
@@ -90,9 +83,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
     [state, search]
   )
   const inProgress = partiesInProgress(state)
-  const selectedParty = selectedTeam !== null ? currentPartyOf(state, selectedTeam) : undefined
   const selected = selectedTeam !== null ? findTeam(state, selectedTeam) : undefined
-  const played = selected ? finishedPartiesOf(state, selected.id) : []
   const partyNumber = (partyId: string) => (lastRound?.parties.findIndex((party) => party.id === partyId) ?? 0) + 1
   const done = lastRound ? lastRound.parties.filter((party) => party.winner !== null).length : 0
 
@@ -115,18 +106,6 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
       })
     ])
     firstField.current?.focus()
-  }
-
-  const withdraw = async (teamId: number) => {
-    const party = currentPartyOf(state, teamId)
-    const opponent = party ? (party.teamA === teamId ? party.teamB : party.teamA) : null
-    const confirmed = await dialogs.confirm('danger', t('withdraw_title', { id: teamId }), [
-      ...(opponent === null ? [] : [t('withdraw_opponent', { id: opponent })]),
-      t('withdraw_message', { id: teamId })
-    ])
-    if (!confirmed) return
-    const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'withdrawTeam', teamId }))
-    if (file) upsertContest(file)
   }
 
   const { finish } = useRoundActions(state)
@@ -245,77 +224,8 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
             </div>
           ) : (
             <div className="panel-section">
-              <div className="action-bar">
-                <span className="action-label">{t('public_screens')}</span>
-                <button
-                  type="button"
-                  className="btn outline-secondary"
-                  onClick={() => {
-                    track('public_screen_opened', { kind: 'parties' })
-                    void window.pm.openPublicWindow(state.id, 'parties')
-                  }}
-                >
-                  <Icon icon={faDisplay} />
-                  {t('contest_show_parties_started')}
-                </button>
-                <button
-                  type="button"
-                  className="btn outline-secondary"
-                  onClick={() => {
-                    track('public_screen_opened', { kind: 'ranking' })
-                    void window.pm.openPublicWindow(state.id, 'ranking')
-                  }}
-                >
-                  <Icon icon={faListOl} />
-                  {t('contest_show_ranking')}
-                </button>
-              </div>
-
-              {selectedTeam !== null ? (
-                <>
-                  <div className="section-head">
-                    <h2>{t('selected_team_party', { id: selectedTeam })}</h2>
-                    <button type="button" className="btn outline-secondary" onClick={() => setSelectedTeam(null)}>
-                      <Icon icon={faXmark} />
-                      {t('show_all_parties')}
-                    </button>
-                  </div>
-                  {selectedParty ? (
-                    <>
-                      <PartyCard state={state} party={selectedParty} number={partyNumber(selectedParty.id)} showPlayers inline />
-                      <p className="note">
-                        <Icon icon={faHandPointer} />
-                        {t('click_winner_hint')}
-                      </p>
-                    </>
-                  ) : (
-                    <p className="empty-state">
-                      {t(selected && hasWithdrawn(selected) ? 'team_withdrawn_hint' : 'team_no_party')}
-                    </p>
-                  )}
-                  {played.length > 0 && (
-                    <>
-                      <h3 className="subsection-title">{t('team_played_parties')}</h3>
-                      <div className="party-list">
-                        {played.map(({ party, number }) => (
-                          <PartyCard key={party.id} state={state} party={party} number={number} showPlayers inline showRound />
-                        ))}
-                      </div>
-                    </>
-                  )}
-                  {state.status === 'START' && selected && !hasWithdrawn(selected) && (
-                    <div className="aside-action">
-                      <div>
-                        <h3>{t('withdraw_section')}</h3>
-                        <p className="text-muted">{t('withdraw_hint')}</p>
-                      </div>
-                      <button type="button" className="btn outline-danger" onClick={() => void withdraw(selected.id)}>
-                        <Icon icon={faPersonWalkingArrowRight} />
-                        {t('withdraw_button')}
-                      </button>
-                    </div>
-                  )}
-                </>
+              {selected ? (
+                <TeamDetails state={state} team={selected} partyNumber={partyNumber} onClose={() => setSelectedTeam(null)} />
               ) : state.status === 'START' ? (
                 <>
                   <div className="section-head">

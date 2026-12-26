@@ -6,7 +6,7 @@ describe("textes lisibles dans l'enregistrement de l'écran", () => {
     expect(isInterfaceText('Créer un concours')).toBe(true)
     expect(isInterfaceText('  Comment ça marche ?  ')).toBe(true)
     expect(isInterfaceText('Comment ça marche')).toBe(true)
-    expect(isInterfaceText('Afficher le classement :')).toBe(true)
+    expect(isInterfaceText('Classement final :')).toBe(true)
     expect(isInterfaceText('PedTanca')).toBe(true)
   })
 

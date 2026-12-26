@@ -67,7 +67,8 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
     context.waitForEvent('page'),
     (async () => {
       await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Équipes', exact: true }).click()
-      await page.getByRole('button', { name: 'Afficher les parties lancées' }).click()
+      await page.getByRole('button', { name: 'Écran public' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Parties en cours' }).click()
     })()
   ])
   await expect(publicPage.locator('.confrontation')).toHaveCount(2)

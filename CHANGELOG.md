@@ -13,6 +13,17 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.2.0] — non publiée
+
+### Modifié
+
+- Écran public : un seul bouton, dans la barre du haut. On choisit ensuite ce que les joueurs verront,
+  les parties en cours ou le classement.
+- Fiche d'une équipe : son classement, ses victoires, ses défaites et sa différence de points s'affichent en haut.
+  Chaque résultat dit s'il est gagné ou perdu, avec le score et l'adversaire ; un clic le corrige.
+  Les exemptions et les tours manqués apparaissent aussi.
+- L'abandon d'une équipe se trouve maintenant en haut de sa fiche.
+
 ## [3.1.0] — 26 décembre 2026
 
 ### Ajouté

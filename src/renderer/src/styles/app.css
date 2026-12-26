@@ -1970,20 +1970,6 @@ h3 {
   margin: 2px 0 0;
   font-size: 15px;
 }
-.action-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--border-color);
-}
-.action-label {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--secondary-color);
-  margin-right: 4px;
-}
 .party-list {
   display: flex;
   flex-direction: column;
@@ -2010,32 +1996,11 @@ h3 {
   align-self: stretch;
 }
 /* Partie terminée : un clic sur le résultat le corrige, le crayon le signale. */
-.party-card.finished,
-.party-row.finished {
+.party-card.finished {
   position: relative;
-}
-.party-row.finished {
-  grid-template-columns: 140px minmax(0, 1fr) auto minmax(0, 1fr);
 }
 .finished .party-team {
   cursor: pointer;
-}
-/* En ligne : le crayon se glisse sous « contre », pour laisser la place aux noms. */
-.party-row > .party-correct {
-  grid-column: 3;
-  grid-row: 1;
-  align-self: end;
-  justify-self: center;
-  width: 36px;
-  height: 36px;
-}
-.party-row.finished > .party-versus {
-  grid-column: 3;
-  grid-row: 1;
-}
-.party-row.finished > .party-team ~ .party-team {
-  grid-column: 4;
-  grid-row: 1;
 }
 .party-correct {
   display: grid;
@@ -2079,22 +2044,247 @@ h3 {
   .party-row > :not(.party-row-number):not(.party-team) {
     justify-self: center;
   }
-  .party-row.finished {
-    grid-template-columns: minmax(0, 1fr);
+}
+/* Fiche d'une équipe : son identité et ses chiffres sur une carte, puis sa partie et ses résultats. */
+.back-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: -8px 0 -6px -12px;
+  padding: 0 14px 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--graphite);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.back-link:hover {
+  background: rgba(var(--primary-rgb), 0.08);
+}
+.team-sheet {
+  overflow: hidden;
+}
+.team-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+}
+.team-sheet-identity {
+  flex: 1;
+  min-width: 0;
+}
+.team-sheet-identity h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+.team-sheet-identity p {
+  margin: 4px 0 0;
+  font-size: 17px;
+  color: var(--secondary-color);
+}
+.team-sheet-head .btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+}
+.team-figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 14px 20px 16px;
+  border-top: 1px solid var(--border-color);
+}
+.team-figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.team-figures dt {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--secondary-color);
+}
+.team-figures dd {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.team-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.team-block h3 {
+  margin: 0;
+  font-size: 19px;
+}
+.team-idle {
+  margin: 0;
+  color: var(--secondary-color);
+}
+.result-list {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Un résultat : où, combien, contre qui. Toute la ligne se clique pour corriger. */
+.result-row {
+  display: grid;
+  grid-template-columns: 168px 132px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--body-bg);
+  box-shadow: var(--shadow-sm);
+  color: var(--body-color);
+  font: inherit;
+  text-align: left;
+}
+button.result-row {
+  cursor: pointer;
+}
+button.result-row:hover {
+  border-color: var(--graphite);
+}
+.result-where {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.result-round {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+}
+.result-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px;
+  border-radius: var(--radius);
+  background: var(--perle);
+}
+.result-score.won {
+  background: var(--gold-subtle);
+}
+.result-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--secondary-color);
+}
+.won .result-outcome {
+  color: var(--gold-emphasis);
+}
+.result-points {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.result-opponent {
+  min-width: 0;
+}
+.result-versus {
+  margin-right: 6px;
+  color: var(--secondary-color);
+}
+.result-opponent-name {
+  font-weight: 700;
+}
+.result-opponent-players {
+  display: block;
+  font-size: 15px;
+  color: var(--secondary-color);
+}
+.result-edit {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--secondary-color);
+}
+button.result-row:hover .result-edit {
+  background: var(--perle);
+  color: var(--graphite);
+}
+/* Colonne étroite (tablette, téléphone) : l'adversaire passe sous le tour et le score. */
+@media (max-width: 1279px) {
+  .result-row {
+    grid-template-columns: minmax(0, 1fr) auto 28px;
+    gap: 10px 12px;
   }
-  .party-row.finished > :is(.party-versus, .party-team, .party-team ~ .party-team) {
-    grid-column: 1;
-    grid-row: auto;
+  .result-opponent {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
-  .party-row > .party-correct {
-    position: absolute;
-    top: 4px;
-    right: 6px;
+  .result-score {
+    min-width: 116px;
+  }
+  .result-edit {
+    width: 28px;
+  }
+  .team-sheet-head {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .team-sheet-head .btn {
+    flex: 1 1 100%;
+  }
+  .team-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 16px;
   }
 }
-.subsection-title {
-  margin-top: 6px;
-  font-size: 19px;
+/* Liste vraiment étroite : le score prend sa propre ligne, sur toute la largeur. */
+@container (max-width: 330px) {
+  .result-row {
+    grid-template-columns: minmax(0, 1fr) 28px;
+  }
+  .result-edit {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .result-score {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 6px 14px;
+  }
+  .result-opponent {
+    grid-row: 3;
+  }
 }
 .empty-state {
   margin: 0;
@@ -3341,18 +3531,6 @@ button.score-side {
   }
   .party-row > :not(.party-row-number):not(.party-team) {
     justify-self: center;
-  }
-  .party-row.finished {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .party-row.finished > :is(.party-versus, .party-team, .party-team ~ .party-team) {
-    grid-column: 1;
-    grid-row: auto;
-  }
-  .party-row > .party-correct {
-    position: absolute;
-    top: 4px;
-    right: 6px;
   }
   .final-ranking {
     padding: 16px;

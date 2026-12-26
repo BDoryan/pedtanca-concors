@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import {
+  faDisplay,
   faHandshake,
+  faListOl,
   faPlay,
   faFlask,
   faPrint,
@@ -93,6 +95,25 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
     await window.pm.openPrintPreview(state.id, kind)
   }
 
+  /** Fenêtre à montrer aux joueurs, sur un autre écran : on choisit ce qu'elle affiche. */
+  const openPublicScreen = async () => {
+    const kinds = ['parties', 'ranking'] as const
+    const choice = await dialogs.message(
+      'primary',
+      t('public_screens'),
+      [t('public_screen_message')],
+      [
+        { label: t('public_choice_parties'), caption: t('public_choice_parties_caption'), icon: faHandshake, style: 'choice' },
+        { label: t('public_choice_ranking'), caption: t('public_choice_ranking_caption'), icon: faListOl, style: 'choice' },
+        { label: t('cancel'), style: 'flat' }
+      ]
+    )
+    const kind = kinds[choice]
+    if (!kind) return
+    track('public_screen_opened', { kind })
+    await window.pm.openPublicWindow(state.id, kind)
+  }
+
   const started = !isEditable(state.status)
   const simulate = useSimulation(state)
 
@@ -161,6 +182,18 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
 
         <span className="divider" aria-hidden="true" />
 
+        {started && (
+          <button
+            type="button"
+            className="tool"
+            title={t('public_screens')}
+            aria-label={t('public_screens')}
+            onClick={() => void openPublicScreen()}
+          >
+            <Icon icon={faDisplay} size={19} />
+            <span className="tool-label">{t('public_screens')}</span>
+          </button>
+        )}
         <button type="button" className="tool" title={t('print')} aria-label={t('print')} onClick={() => void print()}>
           <Icon icon={faPrint} size={19} />
           <span className="tool-label">{t('print_short')}</span>

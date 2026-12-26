@@ -28,8 +28,8 @@ Dans le classement de PedTanca, la colonne **points** affiche cette différence 
 ## Où consulter le classement ?
 
 - Dans le **Tableau** après la fin du concours, sous les tours.
-- Dans la vue **Équipes**, après la fin du concours (cliquez sur **Toutes les parties** si une équipe est sélectionnée).
-- Avec **Afficher le classement**, dans la vue Équipes d'un concours démarré.
+- Dans la vue **Équipes**, après la fin du concours (cliquez sur **Classement final** si une équipe est sélectionnée).
+- Avec **Écran public** puis **Classement**, dans la barre d'outils d'un concours démarré.
 - Dans l'aperçu d'impression, à tout moment, via **Imprimer** puis **Équipes** ou **Joueurs**.
 
 Le classement par joueurs attribue à chaque joueur les résultats de son équipe.

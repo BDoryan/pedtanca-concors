@@ -28,7 +28,7 @@ La durée affichée sur chaque rencontre commence au moment où le tour est tir�
 1. Cliquez sur **Équipes** dans la barre d'outils.
 2. Recherchez le nom du joueur ou son numéro d'équipe.
 3. Cliquez sur l'équipe dans la liste de gauche.
-4. Sa partie actuellement en cours apparaît dans la partie droite de l'écran.
+4. Sa fiche s'affiche à droite : son classement, sa partie en cours et tous ses résultats.
 5. Cliquez sur **Toutes les parties** pour revenir à la liste complète.
 
 Un message indique si l'équipe n'a aucune partie en cours, par exemple parce qu'elle a déjà terminé sa rencontre ou qu'elle est exemptée.
