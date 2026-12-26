@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isWaitingForTerrain, newSeed, partyMinutes, WINNER_POINTS, type ContestState, type Party } from '@engine/index'
-import { faCircleInfo, faHourglassHalf, faLocationDot, faPen, faRightLeft, faStopwatch, faTrophy } from '@fortawesome/free-solid-svg-icons'
+import { faCircleInfo, faHourglassHalf, faLocationDot, faPen, faStopwatch, faTrophy } from '@fortawesome/free-solid-svg-icons'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
@@ -17,28 +17,44 @@ interface ScoreDialogProps {
   onScore: (winner: number, loserScore: number) => void
 }
 
-/** Une équipe dans la saisie du score : gagnante (13) ou perdante (score en cours de choix). */
-function ScoreSide({ state, teamId, winner, points }: { state: ContestState; teamId: number; winner: boolean; points: number | null }) {
+interface ScoreSideProps {
+  state: ContestState
+  teamId: number
+  winner: boolean
+  points: number | null
+  onSelect: () => void
+}
+
+/**
+ * Une équipe dans la saisie du score : gagnante (13) ou perdante (score en cours de choix).
+ * Un clic la désigne gagnante, comme sur la carte de la partie.
+ */
+function ScoreSide({ state, teamId, winner, points, onSelect }: ScoreSideProps) {
   return (
-    <div className={`score-side ${winner ? 'winner' : 'loser'}`}>
+    <button
+      type="button"
+      className={`score-side ${winner ? 'winner' : 'loser'}`}
+      aria-pressed={winner}
+      onClick={onSelect}
+    >
       <span className="score-side-label">
         {winner && <Icon icon={faTrophy} />}
         {t(winner ? 'score_winner' : 'score_loser')}
       </span>
-      <div className="score-side-team">
-        <div className="score-side-body">
-          <div className="score-side-name">{t('team', { id: teamId })}</div>
-          <div className="score-side-players">{playersOf(state, teamId)}</div>
-        </div>
+      <span className="score-side-team">
+        <span className="score-side-body">
+          <span className="score-side-name">{t('team', { id: teamId })}</span>
+          <span className="score-side-players">{playersOf(state, teamId)}</span>
+        </span>
         <span className={`score-side-points${points === null ? ' pending' : ''}`}>{points ?? '?'}</span>
-      </div>
-    </div>
+      </span>
+    </button>
   )
 }
 
 /**
- * Saisie du résultat : les deux équipes face à face, la gagnante avec ses 13 points,
- * puis un clic sur le score de la perdante. Le score survolé s'affiche aussitôt en face.
+ * Saisie du résultat : les deux équipes face à face, à la même place que sur la carte, la gagnante
+ * avec ses 13 points, puis un clic sur le score de la perdante. Le score survolé s'affiche aussitôt en face.
  */
 function ScoreDialog({ state, party, winner: initialWinner, correction = false, close, onScore }: ScoreDialogProps) {
   const [winner, setWinner] = useState(initialWinner)
@@ -47,6 +63,15 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
   const recorded = correction && winner === party.winner ? (winner === party.teamA ? party.pointsB : party.pointsA) : null
   const loser = party.teamA === winner ? party.teamB : party.teamA
   const scores = Array.from({ length: WINNER_POINTS }, (_, score) => score)
+  const side = (teamId: number) => (
+    <ScoreSide
+      state={state}
+      teamId={teamId}
+      winner={teamId === winner}
+      points={teamId === winner ? WINNER_POINTS : (preview ?? recorded)}
+      onSelect={() => setWinner(teamId)}
+    />
+  )
   return (
     <DialogFrame
       type="primary"
@@ -57,17 +82,12 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
       onDismiss={close}
       wide
     >
-      <div className="score-summary">
-        <ScoreSide state={state} teamId={winner} winner points={WINNER_POINTS} />
+      <p className="score-question first">{t('score_winner_question')}</p>
+      <div className="score-summary" role="group" aria-label={t('score_winner_question')}>
+        {side(party.teamA)}
         <span className="score-versus">{t('versus')}</span>
-        <ScoreSide state={state} teamId={loser} winner={false} points={preview ?? recorded} />
+        {side(party.teamB)}
       </div>
-      {correction && (
-        <button type="button" className="btn outline-secondary score-swap" onClick={() => setWinner(loser)}>
-          <Icon icon={faRightLeft} />
-          {t('score_swap', { id: loser })}
-        </button>
-      )}
       <p className="score-question">{t('score_question', { id: loser })}</p>
       <div
         className="score-grid"

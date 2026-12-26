@@ -1945,7 +1945,7 @@ h3 {
   white-space: nowrap;
 }
 .party-row .party-team {
-  height: 100%;
+  align-self: stretch;
 }
 /* Partie terminée : un clic sur le résultat le corrige, le crayon le signale. */
 .party-card.finished,
@@ -1990,6 +1990,7 @@ h3 {
 @media (min-width: 1024px) and (max-width: 1279px) {
   .party-row {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto 1fr;
     gap: 8px;
   }
   .party-row > :not(.party-row-number):not(.party-team) {
@@ -1997,6 +1998,7 @@ h3 {
   }
   .party-row.finished {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr 1fr;
   }
   .party-row > .party-correct {
     position: absolute;
@@ -2108,23 +2110,43 @@ h3 {
   font-size: 16px;
   color: var(--secondary-color);
 }
+/* Toutes les cartes d'un tour partagent les mêmes lignes (en-tête, équipe, « contre », équipe) :
+   chaque équipe a la même hauteur, même quand des noms passent à la ligne. */
 .round-parties {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 14px;
-  align-items: stretch;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  /* La dernière ligne est la marge du bas : dans une carte, elle réduirait la seconde équipe. */
+  grid-template-rows: auto 1fr auto 1fr 8px;
+  gap: 0 14px;
+  justify-content: start;
+}
+.party-card,
+.bye-card {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: auto 1fr auto 1fr 8px;
+  grid-template-rows: subgrid;
+}
+.party-head {
+  grid-row: 1;
+  align-self: start;
+}
+.party-head + .party-team {
+  grid-row: 2;
+}
+.party-card > .party-versus {
+  grid-row: 3;
+  justify-self: center;
+}
+.party-card > .party-team ~ .party-team {
+  grid-row: 4;
 }
 
 .party-card {
-  flex: 0 0 auto;
   width: 320px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px 12px;
-}
-.party-card.finished {
-  gap: 4px;
+  row-gap: 4px;
+  padding: 10px 12px 0;
 }
 .party-head-main {
   display: inline-flex;
@@ -2177,6 +2199,7 @@ h3 {
   color: var(--secondary-color);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  min-height: 26px;
 }
 .party-time.running {
   padding: 2px 10px;
@@ -2270,18 +2293,16 @@ button.party-team:hover {
   color: var(--secondary-color);
 }
 .bye-card {
-  flex: 0 0 auto;
   width: 280px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px 12px;
+  row-gap: 4px;
+  padding: 10px 12px 0;
 }
 /* Exemptée : la partie est gagnée d'office, en doré comme une victoire. */
 .bye-card .party-team {
   background: var(--gold-subtle);
 }
 .bye-card .bye-result {
+  grid-row: 3 / 5;
   margin: 4px 2px 0;
   font-weight: 700;
   color: var(--gold-emphasis);
@@ -2457,6 +2478,20 @@ button.party-team:hover {
   border-radius: var(--radius-lg);
   background: var(--tertiary-bg);
 }
+button.score-side {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.score-side.loser:hover {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+.score-side-name,
+.score-side-players {
+  display: block;
+}
 .score-side.winner {
   background: var(--gold-subtle);
   border-color: transparent;
@@ -2523,6 +2558,9 @@ button.party-team:hover {
   font-size: 19px;
   font-weight: 700;
 }
+.score-question.first {
+  margin-top: 0;
+}
 .score-note {
   display: flex;
   align-items: center;
@@ -2565,10 +2603,6 @@ button.party-team:hover {
 }
 .score-button.current:hover {
   background: var(--primary);
-}
-.score-swap {
-  align-self: center;
-  margin: 12px auto 0;
 }
 .late-team-fields {
   display: flex;
@@ -2717,6 +2751,8 @@ button.party-team:hover {
   display: flex;
   align-items: center;
   gap: 18px;
+  /* Place pour deux lignes de joueurs : les équipes restent alignées d'une partie à l'autre. */
+  min-height: 92px;
 }
 .confrontation .team-id {
   font-size: 30px;
@@ -3212,6 +3248,7 @@ button.party-team:hover {
   }
   .party-row {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto 1fr;
     gap: 6px;
   }
   .party-row > :not(.party-row-number):not(.party-team) {
@@ -3219,6 +3256,7 @@ button.party-team:hover {
   }
   .party-row.finished {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr 1fr;
   }
   .party-row > .party-correct {
     position: absolute;

@@ -292,6 +292,20 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
       .locator('.party-card, .bye-card')
       .evaluateAll((cards) => cards.map((card) => Math.round(card.getBoundingClientRect().top)))
     expect(new Set(tops).size).toBe(1)
+    // Toutes les équipes d'un tour ont la même hauteur, partie en cours, terminée ou équipe exemptée,
+    // même quand les noms d'une seule équipe passent à la ligne.
+    for (const row of await board.locator('.round-row').all()) {
+      const longest = row.locator('.party-team-players').first()
+      const names = await longest.innerText()
+      await longest.evaluate((element) => (element.textContent = 'Jean-Christophe DESCHAMPS-LEFEBVRE, Marie-Antoinette DE LA FONTAINE'))
+      const heights = await row
+        .locator('.party-team')
+        .evaluateAll((teams) => teams.map((team) => Math.round(team.getBoundingClientRect().height)))
+      expect(heights).toHaveLength(5)
+      expect(heights[0]).toBeGreaterThan(70)
+      expect(new Set(heights).size).toBe(1)
+      await longest.evaluate((element, text) => (element.textContent = text), names)
+    }
 
     // Ctrl + molette zoome, puis cliquer-glisser déplace la surface en X et en Y sans valider de partie.
     const viewport = board.locator('.board-viewport')
@@ -354,8 +368,13 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     const correction = page.getByRole('dialog', { name: 'Corriger le résultat' })
     await expect(correction.locator('.score-button.current')).toHaveCount(1)
     const loserBefore = await correction.locator('.score-side.loser .score-side-name').innerText()
-    await correction.getByRole('button', { name: /^C'est l'équipe n°\d+ qui a gagné$/ }).click()
+    // Un clic sur l'autre équipe la désigne gagnante ; les équipes restent à leur place.
+    await expect(correction).toContainText('Qui a gagné ?')
+    const places = await correction.locator('.score-side-name').allInnerTexts()
+    await correction.locator('.score-side.loser').click()
     await expect(correction.locator('.score-side.winner .score-side-name')).toHaveText(loserBefore)
+    await expect(correction.locator('.score-side.loser .score-side-points')).toHaveText('?')
+    expect(await correction.locator('.score-side-name').allInnerTexts()).toEqual(places)
     await shot(page, '07d-correction')
     await correction.getByRole('button', { name: '4', exact: true }).click()
     await expect(old.locator('.party-team.winner .party-team-name')).toHaveText(loserBefore)

@@ -16,7 +16,7 @@ Chaque partie terminée peut être corrigée, même après d'autres tours ou une
 
 1. Retrouvez la partie dans le **Tableau**, ou choisissez l'équipe dans la vue **Équipes** : ses parties jouées s'affichent à droite.
 2. Cliquez sur le résultat, ou sur le crayon à côté. La fenêtre **Corriger le résultat** s'ouvre.
-3. Si le gagnant est faux, cliquez sur **C'est l'équipe n°… qui a gagné**.
+3. Si le gagnant est faux, cliquez sur la bonne équipe, sous **Qui a gagné ?** : elle passe en doré.
 4. Choisissez le bon nombre de points pour l'équipe perdante.
 
 > [!IMPORTANT]

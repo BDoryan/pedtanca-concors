@@ -34,6 +34,7 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 - L'équipe gagnante ressort en doré, avec son trophée ; la perdante reste en gris. On voit le résultat d'un coup d'œil.
 - Tableau : les titres sont mieux équilibrés. « Partie 1 » a la même taille que les noms d'équipe,
   et les deux équipes d'une partie sont écrites de la même façon.
+- Toutes les équipes d'un tour ont la même hauteur, même quand des noms longs prennent deux lignes.
 - Les illustrations du site, des articles et des guides reprennent la palette graphite et menthe de PedTanca.
 
 ### Corrigé
