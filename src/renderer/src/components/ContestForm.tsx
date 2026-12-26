@@ -107,7 +107,11 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
   const [formation, setFormation] = useState<Formation | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const compositions = COURSE_COMPOSITIONS[configuration.course].filter(isCompositionAvailable)
+  // La mêlée tournante n'est pas un choix à part : c'est une option de la mêlée.
+  const compositions = COURSE_COMPOSITIONS[configuration.course].filter(
+    (composition) => isCompositionAvailable(composition) && composition !== 'ROTATING_SCRUM'
+  )
+  const rotating = configuration.composition === 'ROTATING_SCRUM'
   const steps: Step[] = [
     'name',
     ...(AVAILABLE_COURSES.length > 1 ? (['course'] as const) : []),
@@ -202,19 +206,35 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
         )}
 
         {step === 'composition' && (
-          <BigChoices
-            name="composition"
-            label={t('wizard_question_composition')}
-            value={configuration.composition}
-            options={compositions}
-            title={(composition) => t(LABELS.composition[composition][0])}
-            caption={(composition) => t(LABELS.composition[composition][1])}
-            visual={(composition) => <Icon icon={composition === 'SELECTION' ? faUserGroup : faShuffle} />}
-            onChange={(composition) => {
-              update({ composition })
-              if (formation && !COMPOSITION_FORMATIONS[composition].includes(formation)) setFormation(null)
-            }}
-          />
+          <>
+            <BigChoices
+              name="composition"
+              label={t('wizard_question_composition')}
+              value={rotating ? 'SCRUM' : configuration.composition}
+              options={compositions}
+              title={(composition) => t(LABELS.composition[composition][0])}
+              caption={(composition) => t(LABELS.composition[composition][1])}
+              visual={(composition) => <Icon icon={composition === 'SELECTION' ? faUserGroup : faShuffle} />}
+              onChange={(composition) => {
+                update({ composition })
+                if (formation && !COMPOSITION_FORMATIONS[composition].includes(formation)) setFormation(null)
+              }}
+            />
+            {configuration.composition !== 'SELECTION' && (
+              <label className="form-switch wizard-option">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={rotating}
+                  onChange={(event) => update({ composition: event.target.checked ? 'ROTATING_SCRUM' : 'SCRUM' })}
+                />
+                <span>
+                  <strong>{t('scrum_rotating_option')}</strong>
+                  <span className="wizard-option-caption">{t(rotating ? 'scrum_rotating_on' : 'scrum_rotating_off')}</span>
+                </span>
+              </label>
+            )}
+          </>
         )}
 
         {step === 'teams' && (

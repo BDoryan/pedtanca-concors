@@ -1,3 +1,4 @@
+import { teamsOfEntry } from './scrum'
 import type { ContestState, Stats, Team } from './types'
 
 /** Score d'une partie gagnée, et score d'une exemption (13 à 6), comme dans l'ancienne version. */
@@ -75,6 +76,26 @@ export function computeTeamStats(state: ContestState): Map<number, Stats> {
   return stats
 }
 
+/** Chiffres de chaque joueur d'une mêlée tournante : la somme de ses équipes, et ses tours manqués. */
+function computeEntrantStats(state: ContestState): Map<number, Stats> {
+  const teamStats = computeTeamStats(state)
+  return new Map(
+    state.entrants.map((entrant) => {
+      const total = emptyStats()
+      for (const team of teamsOfEntry(state, entrant.id)) {
+        const stats = teamStats.get(team.id) ?? emptyStats()
+        for (const key of Object.keys(total) as (keyof Stats)[]) total[key] += stats[key]
+      }
+      const missed = state.rounds.filter((round) => entrant.joinedRound !== undefined && round.number < entrant.joinedRound).length
+      total.losses += missed
+      total.coursePoints += missed
+      total.pointsScored += missed * BYE_POINTS_CONCEDED
+      total.pointsConceded += missed * WINNER_POINTS
+      return [entrant.id, total]
+    })
+  )
+}
+
 /** Ordre du classement : points de parcours, puis victoires, puis différence de points. */
 export function compareStats(a: Stats, b: Stats): number {
   return (
@@ -86,8 +107,9 @@ export function compareStats(a: Stats, b: Stats): number {
 
 /** Ordre de référence pour départager les égalités : tirage du démarrage, sinon inscription. */
 function baseOrder(state: ContestState): Team[] {
-  if (state.startOrder.length === 0) return state.teams
-  const byId = new Map(state.teams.map((team) => [team.id, team]))
+  const entries = state.entrants.length > 0 ? state.entrants : state.teams
+  if (state.startOrder.length === 0) return entries
+  const byId = new Map(entries.map((team) => [team.id, team]))
   return state.startOrder.map((id) => byId.get(id)).filter((team): team is Team => team !== undefined)
 }
 
@@ -97,8 +119,9 @@ export interface TeamRank {
   stats: Stats
 }
 
+/** Classement des inscrits : les équipes, ou les joueurs d'une mêlée tournante. */
 export function teamRanking(state: ContestState): TeamRank[] {
-  const stats = computeTeamStats(state)
+  const stats = state.entrants.length > 0 ? computeEntrantStats(state) : computeTeamStats(state)
   const ordered = baseOrder(state)
     .map((team, index) => ({ team, index, stats: stats.get(team.id) ?? emptyStats() }))
     .sort((x, y) => compareStats(x.stats, y.stats) || x.index - y.index)
@@ -114,7 +137,7 @@ export interface PlayerRank {
 
 /** Classement par joueurs : chaque joueur reprend les résultats de son équipe. */
 export function playerRanking(state: ContestState): PlayerRank[] {
-  const stats = computeTeamStats(state)
+  const stats = state.entrants.length > 0 ? computeEntrantStats(state) : computeTeamStats(state)
   const ordered = baseOrder(state)
     .flatMap((team) => team.players.map((player) => ({ player, team })))
     .map((entry, index) => ({ ...entry, index, stats: stats.get(entry.team.id) ?? emptyStats() }))

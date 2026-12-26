@@ -1,5 +1,5 @@
 import { faCircleCheck, faFlagCheckered, faShuffle } from '@fortawesome/free-solid-svg-icons'
-import { isRoundComplete, newSeed, type ContestState } from '@engine/index'
+import { isRotating, isRoundComplete, newSeed, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
@@ -45,7 +45,7 @@ export function NextRoundPanel({ state }: { state: ContestState }) {
           <Icon icon={faCircleCheck} />
           {t('round_complete_title', { turn: t('turn', { round: last.number }) })}
         </h3>
-        <p>{t('round_complete_message')}</p>
+        <p>{t(isRotating(state.configuration) ? 'scrum_round_complete_message' : 'round_complete_message')}</p>
       </div>
       <div className="next-round-actions">
         <button type="button" className="btn" onClick={() => void drawNextRound()}>

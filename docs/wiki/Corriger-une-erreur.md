@@ -30,12 +30,16 @@ Chaque partie terminée peut être corrigée, même après d'autres tours ou une
 
 Chaque tour manqué compte comme une défaite 6 à 13.
 
+À la mêlée tournante, le bouton s'appelle **Joueur en retard** : le joueur entre dans une équipe au prochain tirage.
+
 ## Une équipe abandonne
 
 1. Dans la vue **Équipes**, choisissez l'équipe dans la liste.
 2. En haut de sa fiche, cliquez sur **Abandon de l'équipe** et confirmez.
 
 Son adversaire gagne la partie en cours 13 à 6 ; vous pouvez ensuite corriger ce score. L'équipe garde ses résultats, mais n'est plus tirée. Il doit rester au moins deux équipes en jeu.
+
+À la mêlée tournante, on choisit le joueur dans la vue **Joueurs**, puis **Abandon du joueur**. Sa partie en cours continue pour ses partenaires : saisissez son score normalement. Il doit rester au moins quatre joueurs.
 
 ## Pourquoi un bouton est-il grisé ?
 

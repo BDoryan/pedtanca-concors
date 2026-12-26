@@ -13,7 +13,9 @@ Cliquez sur **Suivant**.
 À la question **Comment sont formées les équipes ?**, choisissez :
 
 - **Équipes déjà formées** : les joueurs s'inscrivent ensemble, par équipe ;
-- **Mêlée** : chacun s'inscrit seul, et les équipes sont tirées au sort au démarrage. Elles restent les mêmes jusqu'à la fin.
+- **Mêlée** : chacun s'inscrit seul, et les équipes sont tirées au sort au démarrage.
+
+Avec **Mêlée**, une option apparaît : **Changer les équipes à chaque tour**. Laissez-la désactivée pour garder les mêmes équipes jusqu'à la fin. Activez-la pour une **mêlée tournante** : chacun change de partenaires à chaque tour, et le classement se fait par joueur.
 
 Cliquez sur **Suivant**.
 
@@ -47,7 +49,7 @@ Cliquez sur **Créer le concours**. Il apparaît dans la liste **Mes concours** 
 
 Le déroulement disponible est celui à nombre de parties non défini, en équipes formées ou à la mêlée. PedTanca applique automatiquement ces réglages. Vous décidez du nombre de tours au fil du concours.
 
-Les parcours par poules, les éliminations directes, le parcours où toutes les équipes se rencontrent, ainsi que la mêlée tournante, ne sont pas encore pris en charge.
+Les parcours par poules, les éliminations directes, ainsi que le parcours où toutes les équipes se rencontrent, ne sont pas encore pris en charge.
 
 Chaque concours a ses propres inscriptions et résultats. Vous pouvez en créer plusieurs et revenir sur chacun depuis **Mes concours**.
 

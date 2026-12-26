@@ -11,7 +11,9 @@ import {
   canFinish,
   isRoundComplete,
   displayedTeams,
-  findTeam,
+  entersPlayers,
+  entriesOf,
+  findEntry,
   entrySize,
   isEditable,
   LABELS,
@@ -19,7 +21,7 @@ import {
   MINIMUM_TEAMS,
   partiesInProgress,
   playerCount,
-  registersPlayers,
+  isRotating,
   replay,
   type ContestState
 } from '@engine/index'
@@ -62,8 +64,8 @@ function Stat({ value, label }: { value: number; label: string }) {
 export function TeamsManagerPage({ state }: { state: ContestState }) {
   const dialogs = useDialogs()
   const editable = isEditable(state.status)
-  // Mêlée pas encore tirée : on inscrit des joueurs seuls, un par un.
-  const single = registersPlayers(state)
+  // Mêlée : on inscrit des joueurs seuls, un par un ; si elle est tournante, on les suit jusqu'à la fin.
+  const single = entersPlayers(state)
   const size = entrySize(state)
   const lastRound = state.rounds.at(-1)
 
@@ -83,7 +85,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
 
   // Une équipe retirée (suppression, annulation) ne reste pas sélectionnée.
   useEffect(() => {
-    if (selectedTeam !== null && !state.teams.some((team) => team.id === selectedTeam)) setSelectedTeam(null)
+    if (selectedTeam !== null && !entriesOf(state).some((entry) => entry.id === selectedTeam)) setSelectedTeam(null)
   }, [state, selectedTeam])
 
   const teams = useMemo(
@@ -91,7 +93,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
     [state, search]
   )
   const inProgress = partiesInProgress(state)
-  const selected = selectedTeam !== null ? findTeam(state, selectedTeam) : undefined
+  const selected = selectedTeam !== null ? findEntry(state, selectedTeam) : undefined
   const partyNumber = (partyId: string) => (lastRound?.parties.findIndex((party) => party.id === partyId) ?? 0) + 1
   const done = lastRound ? lastRound.parties.filter((party) => party.winner !== null).length : 0
 
@@ -158,7 +160,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
       </header>
 
       <div className="teams-layout">
-        <section className="teams-panel" aria-label={t('teams_title')}>
+        <section className="teams-panel" aria-label={t(single ? 'view_players' : 'teams_title')}>
           <div className="panel-head">
             <label className="search-field">
               <Icon icon={faMagnifyingGlass} />
@@ -196,7 +198,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                   <h2>{t(single ? 'scrum_add_player_title' : 'add_team_title')}</h2>
                   <p className="section-subtitle">
                     {single
-                      ? t('scrum_add_player_subtitle')
+                      ? t(isRotating(state.configuration) ? 'scrum_rotating_subtitle' : 'scrum_add_player_subtitle')
                       : t('add_team_formation', { formation: formationLabel(state.configuration), count: size })}
                   </p>
                 </div>

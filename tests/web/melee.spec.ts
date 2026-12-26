@@ -74,3 +74,96 @@ test('mêlée : inscriptions une par une, tirage des équipes au démarrage, feu
   await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
   await expect(page.locator('.team-row')).toHaveCount(11)
 })
+
+test('mêlée tournante : option de la mêlée, nouvelles équipes à chaque tour, classement par joueur', async ({ page, context }) => {
+  await page.addInitScript(() => localStorage.setItem('pedtanca:analytics', 'denied'))
+  await page.goto('./app/')
+  await page.getByRole('dialog', { name: 'Bienvenue !' }).getByRole('button', { name: 'Commencer' }).click()
+  await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
+  await page.getByLabel('Nom du concours').fill('Mêlée tournante')
+  const next = page.getByRole('button', { name: 'Suivant' })
+  await next.click()
+  // L'option n'apparaît qu'une fois la mêlée choisie.
+  const option = page.getByRole('switch', { name: /Changer les équipes à chaque tour/ })
+  await expect(page.locator('.big-choice')).toHaveCount(2)
+  await expect(option).toHaveCount(0)
+  await page.locator('.big-choice', { hasText: 'Mêlée' }).click()
+  await expect(option).not.toBeChecked()
+  await option.check()
+  await expect(page.locator('.wizard-option')).toContainText("c'est la mêlée tournante")
+  await page.waitForTimeout(250)
+  await shot(page, '5-option')
+  await next.click()
+  await page.locator('.big-choice', { hasText: 'Doublette' }).click()
+  await next.click()
+  await expect(page.locator('.wizard-summary')).toContainText('Mêlée tournante en doublette')
+  await page.getByRole('button', { name: 'Créer le concours' }).click()
+
+  await page.getByLabel('Nom du joueur').fill('Alice Martin')
+  await page.getByLabel('Nom du joueur').press('Enter')
+  await expect(page.locator('.register-done')).toContainText('Alice Martin')
+  await page.getByRole('button', { name: 'Inscrire des joueurs fictifs' }).click()
+  await page.getByLabel('Définir la quantité').fill('7')
+  await page.getByRole('dialog').getByRole('button', { name: 'Continuer' }).click()
+  await page.getByRole('button', { name: 'Démarrer le concours' }).click()
+
+  const rounds = page.locator('.board .round-row')
+  const play = async (round: number) => {
+    for (const index of [0, 1]) {
+      await rounds.nth(round - 1).locator('.party-card').nth(index).locator('button.party-team').first().click()
+      await page.getByRole('dialog').getByRole('button', { name: '7', exact: true }).click()
+    }
+  }
+  const names = async (round: number) =>
+    (await rounds.nth(round - 1).locator('.party-team-players').allInnerTexts()).map((team) => team.split(', ').sort().join('/'))
+  await expect(rounds.first().locator('.party-card')).toHaveCount(2)
+  await play(1)
+  await expect(page.locator('.next-round')).toContainText('de nouvelles équipes')
+  await page.getByRole('button', { name: 'Tirer le tour n°2' }).click()
+  await expect(rounds).toHaveCount(2)
+  // Numéros repris à 1 à chaque tour, et aucune équipe du tour 1 conservée.
+  expect((await rounds.nth(1).locator('.party-team-name').allInnerTexts()).sort()).toEqual(['Équipe n°1', 'Équipe n°2', 'Équipe n°3', 'Équipe n°4'])
+  const before = await names(1)
+  expect((await names(2)).filter((team) => before.includes(team))).toEqual([])
+  await shot(page, '6-tournante-tableau')
+
+  // Vue « Joueurs » : la fiche d'un joueur dit avec qui et contre qui il a joué.
+  await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Joueurs', exact: true }).click()
+  await expect(page.locator('.team-row')).toHaveCount(8)
+  await expect(page.locator('.contest-pane .meta')).toHaveText('8 joueurs')
+  await page.locator('.team-row').filter({ hasText: 'Alice Martin' }).click()
+  const sheet = page.getByRole('region', { name: 'Alice Martin' })
+  await expect(sheet).toContainText(/Équipe n°[1-4], avec /)
+  await expect(page.locator('.result-row')).toHaveCount(1)
+  await expect(page.locator('.result-row .result-partners')).toContainText('avec ')
+  await shot(page, '7-tournante-fiche')
+
+  await page.getByRole('button', { name: 'Joueur en retard' }).click()
+  await page.getByRole('dialog').getByLabel('Nom du joueur').fill('Zoé Retard')
+  await page.getByRole('dialog').getByRole('button', { name: 'Inscrire ce joueur' }).click()
+  await expect(page.getByRole('dialog')).toContainText('Zoé Retard jouera au prochain tirage.')
+  await page.getByRole('dialog').getByRole('button', { name: "D'accord" }).click()
+  await expect(page.locator('.team-row')).toHaveCount(9)
+
+  await page.getByRole('button', { name: 'Abandon du joueur' }).click()
+  await expect(page.getByRole('dialog', { name: 'Alice Martin abandonne ?' })).toContainText('continue pour ses partenaires')
+  await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
+  await expect(page.locator('.team-row.withdrawn')).toContainText('Alice Martin')
+
+  // Classement et impression : par joueur seulement.
+  await page.getByRole('button', { name: 'Imprimer' }).click()
+  await expect(page.getByRole('dialog').getByRole('button', { name: /^Équipes/ })).toHaveCount(0)
+  const [ranking] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('dialog').getByRole('button', { name: /^Joueurs/ }).click()
+  ])
+  await expect(ranking.locator('.sheet-ranking tbody tr')).toHaveCount(9)
+  await ranking.close()
+  await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Tableau', exact: true }).click()
+  await play(2)
+  await page.getByRole('button', { name: 'Terminer le concours' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
+  await expect(page.locator('.final-ranking tbody tr')).toHaveCount(9)
+  await expect(page.locator('.final-ranking')).not.toContainText('Équipe n°')
+  await shot(page, '8-tournante-fin')
+})

@@ -18,7 +18,9 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 ### Ajouté
 
 - Mêlée : les joueurs s'inscrivent seuls, un nom après l'autre, et les équipes sont tirées au sort au démarrage.
-  Elles restent les mêmes jusqu'à la fin. Il faut au moins 8 joueurs.
+  Par défaut, elles restent les mêmes jusqu'à la fin. Il faut au moins 8 joueurs.
+- Mêlée tournante : une option de la mêlée, « Changer les équipes à chaque tour ». On évite de remettre ensemble
+  les mêmes partenaires. Le classement et les fiches se font par joueur. Un joueur peut arriver en retard ou s'en aller.
 - Mêlée : si le compte ne tombe pas juste, quelques triplettes complètent les doublettes, ou l'inverse.
   Tout le monde joue et personne n'est exempté au premier tour. La répartition s'affiche avant de démarrer.
 - Mêlée : la feuille des rencontres liste les joueurs par ordre alphabétique, avec leur équipe et leur partie.

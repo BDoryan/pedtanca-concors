@@ -5,7 +5,7 @@ import type { PrintKind } from '@shared/api'
 import { t } from '@shared/i18n'
 import { useContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { formatDifference, playersOf } from '../lib/format'
+import { formatDifference, playersOf, teamLabel } from '../lib/format'
 import { Icon } from '../components/ui'
 
 /** En-tête commun des feuilles : nom du concours, puis ce que la feuille contient. */
@@ -63,7 +63,7 @@ function Confrontations({ state }: { state: ContestState }) {
       </ol>
       {round?.bye != null && parties.length > 0 && (
         <p className="sheet-bye">
-          <strong>{t('print_bye', { team: t('team', { id: round.bye }) })}</strong> {playersOf(state, round.bye)}
+          <strong>{t('print_bye', { team: teamLabel(state, round.bye) })}</strong> {playersOf(state, round.bye)}
         </p>
       )}
       {byPlayer.length > 0 && (
@@ -72,7 +72,7 @@ function Confrontations({ state }: { state: ContestState }) {
           <ul>
             {byPlayer.map(({ player, team, number }) => (
               <li key={player}>
-                <strong>{player}</strong> → {t('team', { id: team })}, {t('party_number', { number })}
+                <strong>{player}</strong> → {teamLabel(state, team)}, {t('party_number', { number })}
               </li>
             ))}
           </ul>
@@ -97,7 +97,7 @@ function Confrontations({ state }: { state: ContestState }) {
 function SheetTeam({ state, team }: { state: ContestState; team: number }) {
   return (
     <span className="sheet-team">
-      <span className="sheet-team-id">{t('team', { id: team })}</span>
+      <span className="sheet-team-id">{teamLabel(state, team)}</span>
       <span className="sheet-team-players">{playersOf(state, team)}</span>
     </span>
   )

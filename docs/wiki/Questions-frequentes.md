@@ -16,7 +16,7 @@ Vérifiez que le joueur n'est pas déjà inscrit dans la même équipe ou dans u
 
 ## Puis-je organiser un concours en mêlée ou en poules ?
 
-La mêlée est disponible en doublette et en triplette : les joueurs s'inscrivent seuls et les équipes sont tirées au sort au démarrage. La mêlée tournante, où les équipes changent à chaque tour, et les poules ne sont pas encore disponibles.
+La mêlée est disponible en doublette et en triplette : les joueurs s'inscrivent seuls et les équipes sont tirées au sort au démarrage. Pour une mêlée tournante, activez **Changer les équipes à chaque tour** à la création du concours. Les poules ne sont pas encore disponibles.
 
 ## Pourquoi l'équipe affichée comme exemptée a-t-elle une victoire ?
 

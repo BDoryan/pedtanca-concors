@@ -32,6 +32,6 @@ Dans le classement de PedTanca, la colonne **points** affiche cette différence 
 - Avec **Écran public** puis **Classement**, dans la barre d'outils d'un concours démarré.
 - Dans l'aperçu d'impression, à tout moment, via **Imprimer** puis **Équipes** ou **Joueurs**.
 
-Le classement par joueurs attribue à chaque joueur les résultats de son équipe.
+Le classement par joueurs attribue à chaque joueur les résultats de son équipe. À la mêlée tournante, c'est le seul classement : il additionne les résultats des équipes où le joueur a joué.
 
 **À lire aussi** — [Imprimer le classement](Imprimer-et-exporter-en-PDF.md).

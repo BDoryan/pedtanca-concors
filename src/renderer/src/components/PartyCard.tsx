@@ -4,7 +4,7 @@ import { faCircleInfo, faHourglassHalf, faLocationDot, faPen, faStopwatch, faTro
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
-import { formatMinutes, playersOf, sideOf } from '../lib/format'
+import { formatMinutes, playersOf, sideOf, teamLabel, teamNumber } from '../lib/format'
 import { Icon } from './ui'
 
 interface ScoreDialogProps {
@@ -43,7 +43,7 @@ function ScoreSide({ state, teamId, winner, points, onSelect }: ScoreSideProps) 
       </span>
       <span className="score-side-team">
         <span className="score-side-body">
-          <span className="score-side-name">{t('team', { id: teamId })}</span>
+          <span className="score-side-name">{teamLabel(state, teamId)}</span>
           <span className="score-side-players">{playersOf(state, teamId)}</span>
         </span>
         <span className={`score-side-points${points === null ? ' pending' : ''}`}>{points ?? '?'}</span>
@@ -88,7 +88,7 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
         <span className="score-versus">{t('versus')}</span>
         {side(party.teamB)}
       </div>
-      <p className="score-question">{t('score_question', { id: loser })}</p>
+      <p className="score-question">{t('score_question', { id: teamNumber(state, loser) })}</p>
       <div
         className="score-grid"
         style={{ gridTemplateColumns: `repeat(${scores.length}, minmax(0, 1fr))` }}
@@ -211,7 +211,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
         <span className="party-team-body">
           <span className="party-team-name">
             {side === 'winner' && <Icon icon={faTrophy} />}
-            {t('team', { id: teamId })}
+            {teamLabel(state, teamId)}
           </span>
           {showPlayers && players && <span className="party-team-players">{players}</span>}
         </span>
@@ -236,7 +236,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
     )
   }
 
-  const label = `${t('party_number', { number })} : ${t('team', { id: party.teamA })} ${t('versus')} ${t('team', { id: party.teamB })}`
+  const label = `${t('party_number', { number })} : ${teamLabel(state, party.teamA)} ${t('versus')} ${teamLabel(state, party.teamB)}`
   const separator = <span className="party-versus">{t('versus')}</span>
 
   if (inline) {

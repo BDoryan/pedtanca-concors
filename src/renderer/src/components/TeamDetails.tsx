@@ -1,6 +1,8 @@
 import { faArrowLeft, faHandPointer, faPen, faPersonWalkingArrowRight, faTrophy } from '@fortawesome/free-solid-svg-icons'
 import {
   currentPartyOf,
+  entersPlayers,
+  findTeam,
   hasWithdrawn,
   pointsDifference,
   teamRanking,
@@ -12,7 +14,7 @@ import {
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { formatDifference, playersOf } from '../lib/format'
+import { entryLabel, formatDifference, playersOf, teamLabel } from '../lib/format'
 import { PartyCard, PartyTime, TerrainBadge, useCorrection } from './PartyCard'
 import { Icon, Num } from './ui'
 
@@ -25,10 +27,17 @@ function Figure({ value, label }: { value: string | number; label: string }) {
   )
 }
 
+/** Partenaires d'un joueur de mêlée tournante dans une équipe ; vide pour une équipe qui dure. */
+function partnersOf(state: ContestState, entry: Team, teamId: number | undefined): string {
+  if (!entersPlayers(state) || teamId === undefined) return ''
+  return (findTeam(state, teamId)?.players ?? []).filter((player) => !entry.players.includes(player)).join(', ')
+}
+
 /** Un tour vu par l'équipe : gagné ou perdu, combien, et contre qui. Un clic corrige le résultat. */
-function ResultRow({ state, result }: { state: ContestState; result: TeamResult }) {
+function ResultRow({ state, entry, result }: { state: ContestState; entry: Team; result: TeamResult }) {
   const correct = useCorrection(state)
   const { party, opponent } = result
+  const partners = partnersOf(state, entry, result.team)
   const content = (
     <>
       <span className="result-where">
@@ -52,11 +61,15 @@ function ResultRow({ state, result }: { state: ContestState; result: TeamResult 
         <span className="result-points">{t('result_points', { points: result.points, opponent: result.opponentPoints })}</span>
       </span>
       {opponent === undefined ? (
-        <span className="result-opponent">{t(result.kind === 'bye' ? 'result_bye' : 'result_missed')}</span>
+        <span className="result-opponent">
+          {t(result.kind === 'bye' ? 'result_bye' : 'result_missed')}
+          {partners && <span className="result-opponent-players">{t('scrum_with', { players: partners })}</span>}
+        </span>
       ) : (
         <span className="result-opponent">
+          {partners && <span className="result-partners">{t('scrum_with', { players: partners })}</span>}
           <span className="result-versus">{t('versus')}</span>
-          <span className="result-opponent-name">{t('team', { id: opponent })}</span>
+          <span className="result-opponent-name">{teamLabel(state, opponent)}</span>
           <span className="result-opponent-players">{playersOf(state, opponent)}</span>
         </span>
       )}
@@ -91,7 +104,7 @@ interface TeamDetailsProps {
 }
 
 /**
- * Fiche d'une équipe choisie dans la liste : qui elle est et où elle en est au classement,
+ * Fiche d'une équipe (ou d'un joueur de mêlée tournante) choisie dans la liste : qui elle est et où elle en est au classement,
  * sa partie en cours, puis tous ses résultats.
  */
 export function TeamDetails({ state, team, partyNumber, onClose }: TeamDetailsProps) {
@@ -101,16 +114,30 @@ export function TeamDetails({ state, team, partyNumber, onClose }: TeamDetailsPr
   const results = teamResults(state, team.id)
   const withdrawn = hasWithdrawn(team)
   const running = state.status === 'START'
+  const single = entersPlayers(state)
+  const name = entryLabel(state, team)
+  const currentTeam = party && [party.teamA, party.teamB].find((id) => findTeam(state, id)?.players.includes(team.players[0] ?? ''))
+
+  const send = async () => {
+    const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'withdrawTeam', teamId: team.id }))
+    if (file) upsertContest(file)
+  }
 
   const withdraw = async () => {
+    if (single) {
+      const confirmed = await dialogs.confirm('danger', t('scrum_withdraw_title', { name }), [
+        ...(party ? [t('scrum_withdraw_party')] : []),
+        t('scrum_withdraw_message')
+      ])
+      if (confirmed) await send()
+      return
+    }
     const opponent = party ? (party.teamA === team.id ? party.teamB : party.teamA) : null
     const confirmed = await dialogs.confirm('danger', t('withdraw_title', { id: team.id }), [
       ...(opponent === null ? [] : [t('withdraw_opponent', { id: opponent })]),
       t('withdraw_message', { id: team.id })
     ])
-    if (!confirmed) return
-    const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'withdrawTeam', teamId: team.id }))
-    if (file) upsertContest(file)
+    if (confirmed) await send()
   }
 
   return (
@@ -125,26 +152,29 @@ export function TeamDetails({ state, team, partyNumber, onClose }: TeamDetailsPr
           <Num value={team.id} size={56} />
           <div className="team-sheet-identity">
             <h2 id="team-sheet-title">
-              {t('team', { id: team.id })}
+              {name}
               {withdrawn && <span className="badge neutral">{t('team_withdrawn')}</span>}
             </h2>
-            <p>{team.players.join(', ')}</p>
+            {!single && <p>{team.players.join(', ')}</p>}
+            {single && currentTeam !== undefined && (
+              <p>{t('scrum_current_team', { team: teamLabel(state, currentTeam), players: partnersOf(state, team, currentTeam) })}</p>
+            )}
           </div>
           {running && !withdrawn && (
             <button
               type="button"
               className="btn outline-secondary sm"
-              title={t('withdraw_hint')}
+              title={t(single ? 'scrum_withdraw_hint' : 'withdraw_hint')}
               onClick={() => void withdraw()}
             >
               <Icon icon={faPersonWalkingArrowRight} />
-              {t('withdraw_button')}
+              {t(single ? 'scrum_withdraw_button' : 'withdraw_button')}
             </button>
           )}
         </header>
         {rank && (
           <dl className="team-figures">
-            <Figure value={rank.position === 1 ? t('rank_first') : t('rank_other', { rank: rank.position })} label={t('figure_rank')} />
+            <Figure value={rank.position === 1 ? t(single ? 'scrum_rank_first' : 'rank_first') : t('rank_other', { rank: rank.position })} label={t('figure_rank')} />
             <Figure value={rank.stats.wins} label={t('figure_wins')} />
             <Figure value={rank.stats.losses} label={t('figure_losses')} />
             <Figure value={formatDifference(pointsDifference(rank.stats))} label={t('figure_difference')} />
@@ -164,7 +194,7 @@ export function TeamDetails({ state, team, partyNumber, onClose }: TeamDetailsPr
               </p>
             </>
           ) : (
-            <p className="team-idle">{t(withdrawn ? 'team_withdrawn_hint' : 'team_no_party')}</p>
+            <p className="team-idle">{t(single ? (withdrawn ? 'scrum_withdrawn_hint' : 'scrum_no_party') : withdrawn ? 'team_withdrawn_hint' : 'team_no_party')}</p>
           )}
         </section>
       )}
@@ -174,7 +204,7 @@ export function TeamDetails({ state, team, partyNumber, onClose }: TeamDetailsPr
           <h3>{t('team_played_parties')}</h3>
           <ul className="result-list">
             {results.map((result) => (
-              <ResultRow key={result.party?.id ?? `${result.kind}-${result.round}`} state={state} result={result} />
+              <ResultRow key={result.party?.id ?? `${result.kind}-${result.round}`} state={state} entry={team} result={result} />
             ))}
           </ul>
         </section>

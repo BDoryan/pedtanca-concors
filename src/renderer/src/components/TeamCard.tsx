@@ -1,8 +1,9 @@
 import { faTrashCan } from '@fortawesome/free-solid-svg-icons'
-import { hasWithdrawn, isEditable, registersPlayers, type ContestState, type Team } from '@engine/index'
+import { entersPlayers, hasWithdrawn, isEditable, type ContestState, type Team } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
+import { entryLabel } from '../lib/format'
 import { Icon, Num } from './ui'
 
 interface TeamCardProps {
@@ -16,9 +17,9 @@ interface TeamCardProps {
 export function TeamCard({ state, team, selected = false, onSelect }: TeamCardProps) {
   const dialogs = useDialogs()
   const editable = isEditable(state.status)
-  // Mêlée pas encore tirée : la ligne est un joueur, avec son numéro d'inscription.
-  const single = registersPlayers(state)
-  const title = single ? team.players.join(', ') : t('team', { id: team.id })
+  // Mêlée : la ligne peut être un joueur, avec son numéro d'inscription.
+  const single = entersPlayers(state)
+  const title = entryLabel(state, team)
 
   const remove = async () => {
     const confirmed = await dialogs.confirm('danger', t('delete_are_you_sure_title'), [

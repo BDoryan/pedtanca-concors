@@ -12,7 +12,7 @@ import {
   faUser,
   faUsers
 } from '@fortawesome/free-solid-svg-icons'
-import { canRedo, canUndo, checkStart, isEditable, newSeed, registersPlayers, replay, type ContestFile, type ContestState } from '@engine/index'
+import { canRedo, canUndo, checkStart, entersPlayers, isEditable, newSeed, registersPlayers, replay, type ContestFile, type ContestState } from '@engine/index'
 import type { PrintKind } from '@shared/api'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
@@ -77,8 +77,8 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
   }
 
   const print = async () => {
-    // Mêlée pas encore tirée : il n'y a pas d'équipes à imprimer.
-    const drawn = !registersPlayers(state)
+    // Équipes pas encore tirées, ou qui ne durent qu'un tour : le classement se fait par joueur.
+    const drawn = !entersPlayers(state)
     const kinds: PrintKind[] = ['confrontations', ...(drawn ? (['ranking-teams'] as const) : []), 'ranking-players']
     const choice = await dialogs.message(
       'primary',
@@ -129,11 +129,11 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
             <button
               type="button"
               aria-pressed={panel === 'teams'}
-              title={t('view_teams_title')}
+              title={t(entersPlayers(state) ? 'view_players_title' : 'view_teams_title')}
               onClick={() => setPanel('teams')}
             >
               <Icon icon={faUsers} />
-              <span className="segmented-label">{t('view_teams')}</span>
+              <span className="segmented-label">{t(entersPlayers(state) ? 'view_players' : 'view_teams')}</span>
             </button>
             <button
               type="button"

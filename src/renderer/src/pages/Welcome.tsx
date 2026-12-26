@@ -3,7 +3,7 @@ import { isRoundComplete, partiesInProgress, replay, teamRanking, type ContestFi
 import { t } from '@shared/i18n'
 import { Icon } from '../components/ui'
 import { track } from '../lib/analytics'
-import { entriesLabel, formationLabel } from '../lib/format'
+import { entriesLabel, entryLabel, formationLabel } from '../lib/format'
 
 const RECENT_CONTESTS = 8
 
@@ -35,7 +35,7 @@ export function describe({ state }: Pick<Entry, 'state'>): { tag: string; tone: 
     return {
       tag: t('welcome_tag_finished'),
       tone: 'finished',
-      text: first ? t('welcome_progress_winner', { team: t('team', { id: first.team.id }) }) : '',
+      text: first ? t('welcome_progress_winner', { team: entryLabel(state, first.team) }) : '',
       winner: Boolean(first)
     }
   }

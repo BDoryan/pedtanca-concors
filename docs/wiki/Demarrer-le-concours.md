@@ -13,6 +13,7 @@ La liste des équipes est maintenant fixée (une [équipe en retard](Corriger-un
 ## Comment fonctionne le tirage ?
 
 - À la mêlée, les équipes sont d'abord tirées au sort parmi les joueurs inscrits, puis numérotées.
+- À la mêlée tournante, de nouvelles équipes sont tirées à chaque tour. PedTanca évite de remettre ensemble les mêmes partenaires et, si possible, de retrouver les mêmes adversaires. Le classement ne compte pas dans ce tirage.
 - Au lancement, l'ordre initial des équipes est choisi au hasard.
 - À chaque tour suivant, PedTanca classe les équipes selon leurs résultats, puis fait se rencontrer les équipes voisines du classement (1re contre 2e, 3e contre 4e, etc.). Deux équipes ne se rencontrent pas une deuxième fois tant qu'un autre tirage est possible.
 - Deux équipes peuvent se rencontrer à nouveau au cours du concours.

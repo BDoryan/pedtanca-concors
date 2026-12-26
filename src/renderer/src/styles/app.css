@@ -1439,6 +1439,23 @@ h3 {
   color: var(--secondary-color);
 }
 
+/* Option de la mêlée : changer les équipes à chaque tour. */
+.wizard-option {
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--primary-subtle);
+  font-size: 17px;
+  white-space: normal;
+}
+.wizard-option-caption {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  color: var(--secondary-color);
+}
+
 /* Jeu (pétanque, provençal, lyonnaise) : choix secondaire, en pastilles. */
 .discipline-pills {
   border: none;
@@ -2222,6 +2239,11 @@ button.result-row:hover {
 }
 .result-opponent {
   min-width: 0;
+}
+/* Mêlée tournante : avec qui le joueur a joué ce tour-là. */
+.result-partners {
+  display: block;
+  font-size: 15px;
 }
 .result-versus {
   margin-right: 6px;
