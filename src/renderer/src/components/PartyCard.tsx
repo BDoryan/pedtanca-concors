@@ -107,7 +107,7 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
             {t('score_question', { id: teamNumber(state, winner) })}
           </p>
           <div
-            className="score-grid small"
+            className="score-grid"
             role="group"
             aria-labelledby="winner-points"
             style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}

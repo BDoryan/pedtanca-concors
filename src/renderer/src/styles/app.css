@@ -41,6 +41,9 @@
   --warning-border-subtle: #9fead4;
   --warning-emphasis: #0b5e46;
 
+  /* Orange : un avertissement à lire avant de continuer. */
+  --attention: #c2570c;
+
   --success: #1e7a50;
   --success-hover: #18653f;
   --success-subtle: #dcf0e5;
@@ -3001,7 +3004,7 @@ button.party-team:hover {
   color: var(--primary);
 }
 .dialog.warning .dialog-icon {
-  color: var(--warning-emphasis);
+  color: var(--attention);
 }
 .dialog.danger .dialog-icon {
   color: var(--danger);
@@ -3162,10 +3165,6 @@ button.score-side {
   cursor: default;
 }
 /* Durée limite : points de l'équipe gagnante, en doré comme elle. */
-.score-grid.small .score-button {
-  min-height: 46px;
-  font-size: 19px;
-}
 .score-button.chosen,
 .score-button.chosen:hover {
   border-color: var(--gold);

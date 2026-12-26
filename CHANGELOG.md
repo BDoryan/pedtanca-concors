@@ -38,6 +38,10 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 - Parties : la durée, le terrain et la poule sont écrits en petit sous « Partie 1 », au tableau, dans les listes et dans
   les résultats d'une équipe. On voit d'abord les équipes et le score. Le crayon pour corriger reste à droite.
 
+### Corrigé
+
+- Messages d'avertissement : le symbole « Attention » est orange, et non plus vert.
+
 ## [3.3.1] — 26 décembre 2026
 
 ### Corrigé

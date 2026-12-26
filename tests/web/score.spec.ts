@@ -111,6 +111,14 @@ test('parties en 11 points avec une durée limite', async ({ page }) => {
   const [winner, loser] = [dialog.locator('.score-grid').first(), dialog.locator('.score-grid').last()]
   await expect(winner.getByRole('button', { name: '11', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(loser.getByRole('button')).toHaveCount(11)
+  // Les boutons des deux équipes ont exactement la même taille.
+  const sizes = await dialog.locator('.score-button').evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const { width, height } = button.getBoundingClientRect()
+      return `${Math.round(width)} × ${Math.round(height)}`
+    })
+  )
+  expect(new Set(sizes).size).toBe(1)
   await winner.getByRole('button', { name: '8', exact: true }).click()
   await expect(loser.getByRole('button', { name: '8', exact: true })).toBeDisabled()
   await shot(page, '4-saisie')
