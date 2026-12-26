@@ -17,6 +17,8 @@
   --blanc: #ffffff;
   --perle: #e9ecec;
   --texte-secondaire: #4c5357;
+  /* Précisions facultatives, sous un titre ou un choix : en retrait, mais lisibles (contraste 4,5 au moins). */
+  --texte-discret: #62696e;
   --filet: #dce0e0;
 
   --primary: var(--graphite);
@@ -130,7 +132,8 @@ h3 {
 }
 
 .text-muted {
-  color: var(--secondary-color);
+  color: var(--texte-discret);
+  font-size: 15px;
 }
 
 /* ---------- Pastilles numérotées (rang du classement, numéro d'équipe) ---------- */
@@ -462,11 +465,20 @@ h3 {
   background: var(--primary);
   z-index: 10;
 }
-.sidebar .brand {
-  align-self: center;
+.sidebar-header {
   display: flex;
-  justify-content: center;
-  padding: 6px 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 12px 0 20px;
+}
+.sidebar .brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 234px;
+  min-width: 0;
+  padding: 4px 0;
   border: none;
   border-radius: var(--radius-lg);
   background: none;
@@ -475,9 +487,29 @@ h3 {
 .sidebar .brand:focus-visible {
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
 }
-.sidebar .logo {
-  width: 200px;
+.sidebar-brand-copy {
+  flex: 1;
+  min-width: 0;
+}
+.sidebar-wordmark {
+  display: block;
+  width: 100%;
   height: auto;
+}
+.sidebar-tagline {
+  display: block;
+  margin-top: 3px;
+  padding-inline-start: 2px;
+  color: var(--perle);
+  font: 400 11px/1.35 var(--font);
+  text-align: left;
+  white-space: nowrap;
+}
+.sidebar-mark {
+  display: block;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
 }
 /* Tableau de bord : une entrée de menu, surlignée quand on y est. */
 .sidebar-home {
@@ -516,6 +548,11 @@ h3 {
 .sidebar .sidebar-actions svg {
   width: 18px;
   flex: 0 0 18px;
+}
+/* « Paramètres » : toujours en bas, juste au-dessus du pied, même quand la barre est fermée. */
+.sidebar .sidebar-bottom {
+  flex: none;
+  margin-top: auto;
 }
 /* « Créer un concours » : le bouton blanc des maquettes, seul bouton plein de la barre. */
 .sidebar .sidebar-actions .btn:not(.outline-light) {
@@ -556,21 +593,19 @@ h3 {
 }
 /* Ouvrir ou fermer la barre latérale, sur les écrans larges (sur mobile, c'est le bouton « Menu »). */
 .sidebar-toggle {
-  position: absolute;
-  top: 12px;
-  right: 8px;
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-width: 40px;
-  min-height: 40px;
+  width: 36px;
+  min-height: 44px;
   padding: 0;
   border: none;
   border-radius: var(--radius);
   background: transparent;
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.65);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -580,6 +615,10 @@ h3 {
   background: rgba(255, 255, 255, 0.14);
   color: var(--blanc);
 }
+.sidebar-toggle:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.65);
+  outline-offset: 2px;
+}
 @media (min-width: 1024px) {
   .dashboard.sidebar-collapsed {
     padding-left: 76px;
@@ -587,19 +626,38 @@ h3 {
   .sidebar-collapsed .sidebar {
     width: 76px;
     padding-top: 12px;
+    gap: 12px;
+  }
+  .sidebar-collapsed .sidebar-header {
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
   }
   .sidebar-collapsed .sidebar-toggle {
-    position: static;
-    align-self: center;
-    width: 60px;
-    min-height: 56px;
+    width: 48px;
   }
-  .sidebar-collapsed .sidebar > :is(.brand, .section-title, .contest-list, .update-panel) {
+  .sidebar-collapsed .sidebar > :is(.section-title, .contest-list, .update-panel),
+  .sidebar-collapsed .sidebar-brand-copy {
     display: none;
+  }
+  .sidebar-collapsed .sidebar .brand {
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 44px;
+    padding: 0;
+  }
+  .sidebar-collapsed .sidebar-mark {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
   }
   .sidebar-collapsed .sidebar .sidebar-actions {
     align-items: center;
     padding: 0;
+  }
+  .sidebar-collapsed .sidebar .sidebar-bottom {
+    padding-bottom: 16px;
   }
   .sidebar-collapsed .sidebar .sidebar-actions .btn,
   .sidebar-collapsed .sidebar-home {
@@ -668,13 +726,59 @@ h3 {
   color: rgba(255, 255, 255, 0.6);
 }
 .app-credits {
-  padding: 0 0 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 0 8px;
   margin-top: -6px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.5);
 }
-.app-version .link,
-.app-credits .link {
+.app-suite {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 26px;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+}
+.app-suite:is(:hover, :focus-visible) span {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.app-suite:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.app-suite img {
+  display: block;
+  width: 90px;
+  height: auto;
+}
+.app-github {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+}
+.app-github:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.app-github:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.app-version .link {
   padding: 0;
   border: 0;
   background: none;
@@ -684,12 +788,10 @@ h3 {
   text-underline-offset: 2px;
   cursor: pointer;
 }
-.app-version .link:hover,
-.app-credits .link:hover {
+.app-version .link:hover {
   color: #fff;
 }
-.app-version .link svg,
-.app-credits .link svg {
+.app-version .link svg {
   margin-right: 4px;
 }
 
@@ -717,13 +819,14 @@ h3 {
 }
 .first-run-head {
   display: flex;
-  align-items: center;
-  gap: 24px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
 }
 .first-run-logo {
-  flex: 0 0 auto;
-  width: 104px;
+  width: min(374px, 100%);
   height: auto;
+  margin-bottom: 12px;
 }
 .first-run-head h1 {
   margin: 0;
@@ -734,7 +837,7 @@ h3 {
   color: var(--secondary);
 }
 .first-run-lead {
-  margin: 8px 0 0;
+  margin: 0;
   font-size: 18px;
   line-height: 1.5;
   color: var(--secondary-color);
@@ -828,19 +931,6 @@ h3 {
   min-height: 48px;
   font-weight: 600;
   border-radius: var(--radius-lg);
-}
-.app-consent input {
-  flex: 0 0 auto;
-  accent-color: var(--primary);
-}
-.app-consent {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 8px;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.55);
-  cursor: pointer;
 }
 .first-run-actions {
   display: flex;
@@ -998,6 +1088,41 @@ h3 {
   background: var(--tertiary-bg);
 }
 
+.settings {
+  height: 100%;
+  padding: clamp(20px, 4vw, 48px);
+}
+.settings h1 {
+  margin: 0 0 20px;
+  font-size: clamp(28px, 4vw, 38px);
+}
+.settings-card {
+  max-width: 680px;
+  padding: clamp(16px, 3vw, 28px);
+}
+.settings-card h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+}
+.settings-card .form-switch {
+  min-height: 44px;
+  white-space: normal;
+}
+.settings-card p {
+  margin: 8px 0 0;
+  color: var(--texte-discret);
+  line-height: 1.5;
+  font-size: 15px;
+}
+.settings-card details {
+  margin-top: 16px;
+}
+.settings-card summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 700;
+}
+
 /* ---------- Accueil ---------- */
 
 .welcome {
@@ -1062,8 +1187,8 @@ h3 {
 }
 .welcome-hint {
   margin: 4px 0 14px;
-  font-size: 17px;
-  color: var(--secondary-color);
+  font-size: 15px;
+  color: var(--texte-discret);
 }
 
 /* Concours en cours : la carte principale, avec son avancement et deux grands boutons. */
@@ -1434,9 +1559,10 @@ h3 {
   color: var(--secondary);
 }
 .big-choice-caption {
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.4;
-  color: var(--secondary-color);
+  color: var(--texte-discret);
+  text-wrap: balance;
 }
 
 /* Option de la mêlée : changer les équipes à chaque tour. */
@@ -1451,9 +1577,11 @@ h3 {
 }
 .wizard-option-caption {
   display: block;
-  margin-top: 2px;
+  margin-top: 1px;
+  line-height: 1.4;
   font-weight: 400;
-  color: var(--secondary-color);
+  color: var(--texte-discret);
+  font-size: 15px;
 }
 
 /* Jeu (pétanque, provençal, lyonnaise) : choix secondaire, en pastilles. */
@@ -1943,7 +2071,8 @@ h3 {
 }
 .section-subtitle {
   margin: 2px 0 0;
-  color: var(--secondary-color);
+  color: var(--texte-discret);
+  font-size: 15px;
 }
 .register-form {
   display: flex;
@@ -2384,7 +2513,8 @@ button.result-row:hover .result-edit {
 }
 .next-round-text p {
   margin: 4px 0 0;
-  color: var(--secondary-color);
+  color: var(--texte-discret);
+  font-size: 15px;
 }
 .next-round-actions {
   display: flex;
@@ -2415,8 +2545,8 @@ button.result-row:hover .result-edit {
   color: var(--secondary);
 }
 .round-progress {
-  font-size: 16px;
-  color: var(--secondary-color);
+  font-size: 15px;
+  color: var(--texte-discret);
 }
 /* Toutes les cartes d'un tour partagent les mêmes lignes (en-tête, équipe, « contre », équipe) :
    chaque équipe a la même hauteur, même quand des noms passent à la ligne. */
@@ -2653,7 +2783,7 @@ button.party-team:hover {
   gap: 8px;
   margin-right: 6px;
   font-size: 15px;
-  color: var(--secondary-color);
+  color: var(--texte-discret);
 }
 
 /* ---------- Classement (table table-striped table-bordered) ---------- */
@@ -2875,8 +3005,8 @@ button.score-side {
   align-items: center;
   gap: 8px;
   margin: 6px 0 0;
-  font-size: 15px;
-  color: var(--secondary-color);
+  font-size: 14px;
+  color: var(--texte-discret);
 }
 .dialog.wide {
   width: min(920px, 100%);
@@ -2967,7 +3097,7 @@ button.score-side {
 }
 .choice-tile-caption {
   font-size: 15px;
-  color: var(--secondary-color);
+  color: var(--texte-discret);
 }
 .dialog-actions {
   display: flex;
@@ -3328,19 +3458,15 @@ button.score-side {
   .mobile-brand {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    min-height: 44px;
+    padding: 0 4px;
     border: none;
     background: transparent;
-    color: #fff;
-    font-family: var(--font-title);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-    font-size: 20px;
     cursor: pointer;
   }
   .mobile-brand img {
-    width: auto;
-    height: 30px;
+    width: 156px;
+    height: auto;
   }
   .dashboard {
     padding: 56px 0 0;
@@ -3356,8 +3482,7 @@ button.score-side {
       visibility 0s 0.2s;
     z-index: 30;
   }
-  .sidebar .brand,
-  .sidebar-toggle {
+  .sidebar-header {
     display: none;
   }
   .dashboard.menu-open .sidebar {
@@ -3463,6 +3588,11 @@ button.score-side {
 
 /* Téléphone : tout sur une colonne, grands boutons sur toute la largeur. */
 @media (max-width: 640px) {
+  .sidebar .sidebar-actions .btn,
+  .sidebar-home {
+    gap: 8px;
+    padding-inline: 12px;
+  }
   .consent-banner {
     grid-template-columns: auto minmax(0, 1fr);
     gap: 12px;
@@ -3709,12 +3839,11 @@ button.score-side {
     padding: 24px 20px;
   }
   .first-run-head {
-    flex-direction: column;
-    gap: 12px;
+    align-items: center;
     text-align: center;
   }
   .first-run-logo {
-    width: 80px;
+    margin-bottom: 6px;
   }
   .first-run-head h1 {
     font-size: 28px;

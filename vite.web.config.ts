@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 /**
- * Version web installable (PWA) de PedTanca, publiée sur GitHub Pages.
+ * Version web installable (PWA) de Concors, publiée sur GitHub Pages.
  * Même interface et même moteur que l'application de bureau ; src/web remplace le preload d'Electron.
  * Les chemins sont relatifs : le site marche aussi bien dans /app/ que dans /pedtanca-poc/app/.
  */
@@ -46,9 +46,9 @@ export default defineConfig({
       injectRegister: false,
       manifest: {
         id: './',
-        name: 'PedTanca',
-        short_name: 'PedTanca',
-        description: 'Gestion de concours de pétanque : inscriptions, tirage des parties, scores et classement.',
+        name: 'Concors',
+        short_name: 'Concors',
+        description: 'Logiciel de concours de pétanque pour les inscriptions, le tirage des parties, les scores et le classement.',
         lang: 'fr',
         start_url: './',
         scope: './',

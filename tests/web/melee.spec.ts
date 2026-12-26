@@ -90,7 +90,7 @@ test('mêlée tournante : option de la mêlée, nouvelles équipes à chaque tou
   await page.locator('.big-choice', { hasText: 'Mêlée' }).click()
   await expect(option).not.toBeChecked()
   await option.check()
-  await expect(page.locator('.wizard-option')).toContainText("c'est la mêlée tournante")
+  await expect(page.locator('.wizard-option')).toContainText('Mêlée tournante : nouveaux partenaires')
   await page.waitForTimeout(250)
   await shot(page, '5-option')
   await next.click()

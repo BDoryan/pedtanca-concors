@@ -73,7 +73,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
   try {
     let { app, page } = await launch(userData)
 
-    // Accueil : plus de journal de bord, ni d'import, ni de paramètres.
+    // Accueil : le partage des statistiques se règle depuis les paramètres.
     // Première ouverture : présentation du projet, puis « Commencer ».
     const firstRun = page.getByRole('dialog', { name: 'Bienvenue !' })
     await expect(firstRun).toBeVisible()
@@ -85,13 +85,17 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await firstRun.getByRole('button', { name: 'Commencer' }).click()
     await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(page.getByRole('button', { name: /import|export|paramètre|crédit|journal/i })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /import|export|crédit|journal/i })).toHaveCount(0)
+    await expect(page.getByRole('checkbox', { name: 'Partager des statistiques anonymes' })).toHaveCount(0)
     await expect(page.locator('.how-steps li')).toHaveCount(3)
 
     // Mise à jour automatique : désactivée hors application installée, seule la version s'affiche.
-    const updatePanel = page.getByRole('region', { name: 'Mise à jour de PedTanca' })
+    const updatePanel = page.getByRole('region', { name: 'Mise à jour de Concors' })
     await expect(updatePanel.locator('.app-version')).toHaveText(/^Version \d+\.\d+\.\d+$/)
-    await expect(updatePanel.getByRole('button')).toHaveCount(3)
+    const suiteLink = updatePanel.getByRole('link', { name: 'Propulsé par PedTanca' })
+    await expect(suiteLink.getByRole('img', { name: 'PedTanca' })).toBeVisible()
+    await expect(updatePanel.getByText('Créé par')).toHaveCount(0)
+    await expect(updatePanel.getByRole('button')).toHaveCount(2)
     // « Un problème ? Une idée ? » ouvre le formulaire du dépôt (le navigateur est remplacé ici).
     await app.evaluate(({ shell }) => {
       ;(globalThis as { openedUrls?: string[] }).openedUrls = []
@@ -108,12 +112,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     )
     expect(report.searchParams.get('entry.1500313409')).toMatch(/^\d+\.\d+\.\d+$/)
     expect(report.searchParams.get('entry.1783423165')).toMatch(/^Application de bureau \((Windows|MacOS|Linux)\)$/)
-    // Pied : site du créateur et dépôt GitHub.
-    await updatePanel.getByRole('button', { name: 'Doryan Bessiere' }).click()
+    // Pied : suite PedTanca et dépôt GitHub.
+    await suiteLink.click()
     await updatePanel.getByRole('button', { name: 'GitHub' }).click()
     await expect.poll(openedUrls).toEqual([
       report.toString(),
-      'https://www.doryanbessiere.fr',
+      'https://www.pedtanca.fr/',
       'https://github.com/BDoryan/pedtanca-poc'
     ])
     // États envoyés comme le ferait le module de mise à jour.
@@ -138,18 +142,30 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
 
     // Barre latérale : réduite à ses icônes, elle laisse la place au contenu et garde ses boutons.
     const sidebar = page.locator('.sidebar')
+    const brand = sidebar.getByRole('button', { name: 'Concors — Logiciel de concours de pétanque' })
+    const wordmark = brand.locator('.sidebar-wordmark')
+    const mark = brand.locator('.sidebar-mark')
     const contentLeft = async () => (await page.locator('.dashboard-content').boundingBox())!.x
     expect(await contentLeft()).toBe(300)
+    await expect(wordmark).toBeVisible()
+    await expect(mark).toBeVisible()
+    expect((await brand.boundingBox())!.width).toBeLessThanOrEqual(240)
     await sidebar.getByRole('button', { name: 'Fermer le menu' }).click()
     await expect.poll(contentLeft).toBe(76)
+    await expect(mark).toBeVisible()
+    await expect(wordmark).toBeHidden()
     await expect(sidebar.getByRole('button', { name: 'Tableau de bord' })).toBeVisible()
     await expect(updatePanel).toBeHidden()
     await shot(page, '01b-menu-ferme')
     // Le choix est retenu à la prochaine ouverture.
     await page.reload()
     await expect.poll(contentLeft).toBe(76)
+    await expect(mark).toBeVisible()
+    await brand.click()
+    await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
     await sidebar.getByRole('button', { name: 'Ouvrir le menu' }).click()
     await expect.poll(contentLeft).toBe(300)
+    await expect(wordmark).toBeVisible()
     await expect(updatePanel).toBeVisible()
 
     // Assistant : une question par écran ; le déroulement, sans autre choix possible, n'est pas demandé.

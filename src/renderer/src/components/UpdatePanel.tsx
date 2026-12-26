@@ -3,7 +3,9 @@ import { faArrowRotateRight, faCircleCheck, faComments, faDesktop, faDownload, f
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import type { UpdateStatus } from '@shared/api'
 import { t } from '@shared/i18n'
-import { analyticsAvailable, setConsent, track, useConsent } from '../lib/analytics'
+import { LINKS } from '@shared/links'
+import { track } from '../lib/analytics'
+import { IMAGES } from '../lib/icons'
 import { Icon } from './ui'
 
 function useUpdateStatus(): UpdateStatus | null {
@@ -127,33 +129,31 @@ export function UpdatePanel() {
         )}
       </div>
       <div className="app-credits">
-        {t('created_by')}{' '}
-        <button type="button" className="link" onClick={() => void window.pm.openLink('author')}>
-          Doryan Bessiere
-        </button>
-        <span aria-hidden="true"> · </span>
-        <button type="button" className="link" onClick={() => void window.pm.openLink('repository')}>
-          <Icon icon={faGithub} />
-          GitHub
+        <a
+          className="app-suite"
+          href={LINKS.pedtanca}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(event) => {
+            if (window.pm.platform === 'desktop') {
+              event.preventDefault()
+              void window.pm.openLink('pedtanca')
+            }
+          }}
+        >
+          <span>{t('app_powered_by')}</span>
+          <img src={IMAGES.pedtancaLogoDark} alt={t('app_suite_name')} />
+        </a>
+        <button
+          type="button"
+          className="app-github"
+          aria-label={t('app_github')}
+          title={t('app_github')}
+          onClick={() => void window.pm.openLink('repository')}
+        >
+          <Icon icon={faGithub} size={16} />
         </button>
       </div>
-      {analyticsAvailable && <ConsentToggle />}
     </section>
-  )
-}
-
-/** Accord pour les statistiques anonymes, modifiable à tout moment. */
-function ConsentToggle() {
-  const consent = useConsent()
-  if (consent === null) return null
-  return (
-    <label className="app-consent" title={t('analytics_data')}>
-      <input
-        type="checkbox"
-        checked={consent === 'granted'}
-        onChange={(event) => setConsent(event.target.checked ? 'granted' : 'denied')}
-      />
-      {t('analytics_toggle')}
-    </label>
   )
 }
