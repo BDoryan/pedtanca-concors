@@ -13,6 +13,17 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.5.1] — 26 décembre 2026
+
+### Modifié
+
+- Le site de présentation a quitté ce projet : il est maintenant sur [www.pedtanca.fr](https://www.pedtanca.fr/).
+  Le logiciel en ligne reste à l'adresse [www.pedtanca.fr/app/](https://www.pedtanca.fr/app/), avec vos concours.
+
+### Technique
+
+- Le dossier `landing-page` est supprimé. La version web se compile seule, dans `out/web/app`, et la racine mène à `/app/`.
+
 ## [3.5.0] — 26 décembre 2026
 
 ### Ajouté

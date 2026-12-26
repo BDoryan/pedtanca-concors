@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Concors</title>
+    <!-- Le logiciel est dans /app/ : la racine y mène, en gardant la fin de l'adresse. -->
+    <script>
+      location.replace('./app/' + location.search + location.hash)
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=./app/" /></noscript>
+  </head>
+  <body>
+    <p><a href="./app/">Ouvrir Concors</a></p>
+  </body>
+</html>
