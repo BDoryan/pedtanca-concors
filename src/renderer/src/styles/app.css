@@ -4,6 +4,7 @@
  * et ce qui reste à faire (scores à saisir, toujours avec un libellé), blanc #FFFFFF pour les fonds,
  * gris perle #E9ECEC pour les fonds secondaires. Le menthe ne sert jamais de couleur de texte sur
  * fond blanc (illisible) : point, soulignement ou fond derrière un texte graphite.
+ * Résultats : doré pour l'équipe gagnante, gris perle pour la perdante.
  * Une seule police, DM Sans : le gras pour les titres, les scores et les équipes gagnantes,
  * la graisse normale pour les listes et les libellés.
  * Les tailles restent un peu plus grandes que d'habitude pour être lisibles par tous.
@@ -49,6 +50,11 @@
   --danger-subtle: #fbe1df;
   --danger-border-subtle: #f1b2ae;
   --danger-emphasis: #5c1512;
+
+  /* Doré : l'équipe gagnante, comme son trophée. */
+  --gold: #f5bf2a;
+  --gold-subtle: #fdf0c4;
+  --gold-emphasis: #6e4a00;
 
   --info-subtle: var(--perle);
   --info-emphasis: var(--graphite);
@@ -1941,28 +1947,44 @@ h3 {
 .party-row .party-team {
   height: 100%;
 }
-/* « Corriger » : discret, au bas d'une partie terminée. */
-.party-correct {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 8px;
-  min-height: 34px;
-  padding: 4px 10px;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--graphite);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
+/* Partie terminée : un clic sur le résultat le corrige, le crayon le signale. */
+.party-card.finished,
+.party-row.finished {
+  position: relative;
+}
+.party-row.finished {
+  grid-template-columns: 140px minmax(0, 1fr) minmax(0, 1fr) 40px;
+}
+.party-row.finished > span[aria-hidden='true'] {
+  display: none;
+}
+.finished .party-team {
   cursor: pointer;
 }
-.party-correct:hover {
-  background: var(--tertiary-bg);
+.party-correct {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--secondary-color);
+  font-size: 16px;
+  cursor: pointer;
 }
-.party-row .party-correct {
-  margin-left: -10px;
+.finished:hover > .party-correct {
+  background: var(--perle);
+  color: var(--graphite);
+}
+.party-card > .party-correct {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+}
+.party-card.finished .party-head {
+  padding-right: 40px;
 }
 /* Tablette à l'horizontale : la colonne est étroite, les deux équipes passent l'une sous l'autre. */
 @media (min-width: 1024px) and (max-width: 1279px) {
@@ -1973,8 +1995,13 @@ h3 {
   .party-row > :not(.party-row-number):not(.party-team) {
     justify-self: center;
   }
-  .party-row > span[aria-hidden='true'] {
-    display: none;
+  .party-row.finished {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .party-row > .party-correct {
+    position: absolute;
+    top: 4px;
+    right: 6px;
   }
 }
 .subsection-title {
@@ -2074,11 +2101,11 @@ h3 {
   font-family: var(--font-title);
   font-weight: 700;
   letter-spacing: -0.02em;
-  font-size: 24px;
+  font-size: 22px;
   color: var(--secondary);
 }
 .round-progress {
-  font-size: 15px;
+  font-size: 16px;
   color: var(--secondary-color);
 }
 .round-parties {
@@ -2132,7 +2159,7 @@ h3 {
   justify-content: space-between;
   gap: 6px 8px;
   padding: 0 2px 4px;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--secondary);
 }
@@ -2180,8 +2207,12 @@ button.party-team:hover {
   background: var(--primary-subtle);
   box-shadow: inset 0 0 0 2px var(--primary);
 }
+/* Résultat : l'équipe gagnante ressort en doré, avec son trophée ; la perdante reste neutre. */
 .party-team.winner {
-  background: var(--primary-subtle);
+  background: var(--gold-subtle);
+}
+.party-team.winner .party-team-name svg {
+  color: var(--gold-emphasis);
 }
 .party-team-body {
   flex: 1;
@@ -2199,7 +2230,6 @@ button.party-team:hover {
   color: var(--graphite);
 }
 .party-team.loser .party-team-name {
-  font-weight: 400;
   color: var(--secondary-color);
 }
 .party-team-players {
@@ -2224,13 +2254,12 @@ button.party-team:hover {
   font-variant-numeric: tabular-nums;
 }
 .party-team.winner .party-points {
-  background: var(--primary);
-  color: #fff;
+  background: var(--gold);
+  color: var(--graphite);
 }
 .party-team.loser .party-points {
   background: var(--body-bg);
-  border: 1px solid var(--border-color);
-  color: var(--secondary);
+  color: var(--secondary-color);
 }
 .party-versus {
   align-self: center;
@@ -2248,14 +2277,14 @@ button.party-team:hover {
   gap: 6px;
   padding: 10px 12px 12px;
 }
-/* Exemptée : la partie est gagnée d'office, comme une victoire (graphite). */
+/* Exemptée : la partie est gagnée d'office, en doré comme une victoire. */
 .bye-card .party-team {
-  background: var(--primary-subtle);
+  background: var(--gold-subtle);
 }
 .bye-card .bye-result {
   margin: 4px 2px 0;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--gold-emphasis);
 }
 .final-ranking {
   max-width: 1000px;
@@ -2429,8 +2458,8 @@ button.party-team:hover {
   background: var(--tertiary-bg);
 }
 .score-side.winner {
-  background: var(--primary-subtle);
-  border-color: var(--primary-border-subtle);
+  background: var(--gold-subtle);
+  border-color: transparent;
 }
 .score-side-label {
   display: flex;
@@ -2442,11 +2471,9 @@ button.party-team:hover {
   text-transform: uppercase;
   color: var(--secondary-color);
 }
-.score-side.winner .score-side-label {
-  color: var(--primary);
-}
+.score-side.winner .score-side-label,
 .score-side.winner .score-side-label svg {
-  color: var(--graphite);
+  color: var(--gold-emphasis);
 }
 .score-side-team {
   display: flex;
@@ -2477,11 +2504,11 @@ button.party-team:hover {
   font-variant-numeric: tabular-nums;
   color: var(--primary);
 }
-.score-side.winner .score-side-points {
-  color: var(--primary);
+.score-side.loser .score-side-points {
+  color: var(--secondary-color);
 }
-.score-side-points.pending {
-  color: #b4bbbb;
+.score-side.loser .score-side-points.pending {
+  color: var(--secondary-color);
 }
 .score-versus {
   align-self: center;
@@ -3189,6 +3216,14 @@ button.party-team:hover {
   }
   .party-row > :not(.party-row-number):not(.party-team) {
     justify-self: center;
+  }
+  .party-row.finished {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .party-row > .party-correct {
+    position: absolute;
+    top: 4px;
+    right: 6px;
   }
   .final-ranking {
     padding: 16px;

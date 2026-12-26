@@ -15,16 +15,10 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 
 ## [3.1.0] — non publiée
 
-### Modifié
-
-- Les illustrations du site, des articles et des guides reprennent la palette graphite et menthe de PedTanca.
-
-## [3.1.0] — non publiée
-
 ### Ajouté
 
-- Corriger un score à tout moment : chaque partie terminée a un bouton « Corriger », même si d'autres tours
-  ont été joués depuis ou si le concours est terminé. On peut changer les points ou l'équipe gagnante,
+- Corriger un score à tout moment : cliquez sur le résultat d'une partie terminée (un crayon le signale),
+  même si d'autres tours ont été joués depuis ou si le concours est terminé. On peut changer les points ou l'équipe gagnante,
   sans annuler le reste. Le classement est recalculé ; les tours déjà tirés gardent leurs rencontres.
 - Équipe en retard : un bouton, sous la recherche, l'inscrit pendant le concours. Si une équipe est exemptée,
   elles peuvent jouer l'une contre l'autre tout de suite ; sinon l'équipe entre au tirage suivant.
@@ -37,6 +31,10 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 
 - Tirage : deux équipes ne se rencontrent plus une deuxième fois tant qu'un autre tirage est possible.
   Les équipes restent rapprochées selon leur classement. Les tours déjà tirés ne changent pas.
+- L'équipe gagnante ressort en doré, avec son trophée ; la perdante reste en gris. On voit le résultat d'un coup d'œil.
+- Tableau : les titres sont mieux équilibrés. « Partie 1 » a la même taille que les noms d'équipe,
+  et les deux équipes d'une partie sont écrites de la même façon.
+- Les illustrations du site, des articles et des guides reprennent la palette graphite et menthe de PedTanca.
 
 ### Corrigé
 

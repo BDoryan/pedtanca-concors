@@ -254,6 +254,14 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(finishedCard.locator('.party-points')).toHaveText(['13 points', '7 points'])
     await expect(finishedCard.locator('.party-time')).toHaveAttribute('aria-label', "Durée de la partie : moins d'1 min")
     await expect(finishedCard.locator('.party-versus')).toHaveCount(0)
+    // Un clic sur le résultat ouvre la correction, comme pour la saisie.
+    await finishedCard.locator('.party-team.loser').click()
+    await expect(page.getByRole('dialog', { name: 'Corriger le résultat' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    // La gagnante ressort en doré, la perdante reste gris perle.
+    await expect(finishedCard.locator('.party-team.winner')).toHaveCSS('background-color', 'rgb(253, 240, 196)')
+    await expect(finishedCard.locator('.party-team.loser')).toHaveCSS('background-color', 'rgb(233, 236, 236)')
     await expect(finishedCard.locator('.party-time')).not.toHaveClass(/running/)
     await expect(board.locator('.party-card').nth(1).locator('.party-time')).toHaveClass(/running/)
 

@@ -4,6 +4,7 @@ import {
   faHandPointer,
   faMagnifyingGlassMinus,
   faMagnifyingGlassPlus,
+  faPen,
   faUpDownLeftRight
 } from '@fortawesome/free-solid-svg-icons'
 import { isRoundComplete, type ContestState } from '@engine/index'
@@ -248,6 +249,12 @@ export function ContestBoard({ state, showPlayers, setShowPlayers, zoom, setZoom
           <span className="board-hint">
             <Icon icon={faHandPointer} />
             {t('click_winner_hint')}
+          </span>
+        )}
+        {(state.status === 'FINISH' || isRoundComplete(state)) && (
+          <span className="board-hint">
+            <Icon icon={faPen} />
+            {t('click_result_hint')}
           </span>
         )}
         <span className="board-hint">

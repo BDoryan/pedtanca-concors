@@ -28,7 +28,7 @@ Vérifiez que toutes les rencontres du tour actuel ont un résultat. Le panneau 
 
 ## Pourquoi ne puis-je plus cliquer sur une partie ?
 
-Son résultat est déjà enregistré. Cliquez sur **Corriger**, sur la partie, pour [changer le score ou le gagnant](Corriger-une-erreur.md).
+Son résultat est déjà enregistré. Cliquez sur ce résultat pour [changer le score ou le gagnant](Corriger-une-erreur.md).
 
 ## Une équipe arrive en retard ou s'en va
 

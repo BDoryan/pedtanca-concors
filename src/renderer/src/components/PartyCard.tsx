@@ -170,11 +170,11 @@ export function PartyCard({ state, party, number, showPlayers, inline = false, s
     <button
       type="button"
       className="party-correct"
+      title={t('score_correct')}
       aria-label={t('score_correct_label', { number, round: party.round })}
       onClick={correct}
     >
       <Icon icon={faPen} />
-      {t('score_correct')}
     </button>
   )
 
@@ -205,7 +205,10 @@ export function PartyCard({ state, party, number, showPlayers, inline = false, s
         {content}
       </button>
     ) : (
-      <div className={className}>{content}</div>
+      // Même geste que la saisie : un clic sur le résultat le corrige. Au clavier, le crayon fait la même chose.
+      <div className={className} onClick={finished ? correct : undefined}>
+        {content}
+      </div>
     )
   }
 
@@ -220,11 +223,11 @@ export function PartyCard({ state, party, number, showPlayers, inline = false, s
           {showRound ? t('party_of_round', { round: party.round, number }) : t('party_number', { number })}
           <TerrainBadge party={party} />
           <PartyTime party={party} />
-          {correctButton}
         </span>
         {row(party.teamA, party.pointsA)}
         {separator ?? <span aria-hidden="true" />}
         {row(party.teamB, party.pointsB)}
+        {correctButton}
       </article>
     )
   }

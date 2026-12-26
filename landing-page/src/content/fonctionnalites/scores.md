@@ -24,6 +24,6 @@ La carte affiche le résultat avec un trophée près du gagnant. Le [classement]
 
 ## Revenir sur une erreur
 
-Avant de sélectionner les points du perdant, fermez la fenêtre avec **Annuler** si vous avez cliqué sur le mauvais gagnant. Après validation, cliquez sur **Corriger**, sur la carte de la partie, et choisissez le bon résultat. Cela reste possible après plusieurs tours.
+Avant de sélectionner les points du perdant, fermez la fenêtre avec **Annuler** si vous avez cliqué sur le mauvais gagnant. Après validation, cliquez sur le résultat de la partie et choisissez le bon résultat. Cela reste possible après plusieurs tours.
 
 > Le classement est recalculé aussitôt. Les tours déjà tirés gardent leurs rencontres ; seul le prochain tirage peut changer.

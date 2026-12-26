@@ -15,7 +15,7 @@ Cliquez sur **Rétablir** (flèche courbée vers la droite) pour rejouer la dern
 Chaque partie terminée peut être corrigée, même après d'autres tours ou une fois le concours terminé.
 
 1. Retrouvez la partie dans le **Tableau**, ou choisissez l'équipe dans la vue **Équipes** : ses parties jouées s'affichent à droite.
-2. Cliquez sur **Corriger**.
+2. Cliquez sur le résultat, ou sur le crayon à côté. La fenêtre **Corriger le résultat** s'ouvre.
 3. Si le gagnant est faux, cliquez sur **C'est l'équipe n°… qui a gagné**.
 4. Choisissez le bon nombre de points pour l'équipe perdante.
 
@@ -35,7 +35,7 @@ Chaque tour manqué compte comme une défaite 6 à 13.
 1. Dans la vue **Équipes**, choisissez l'équipe dans la liste.
 2. Cliquez sur **Abandon de l'équipe** et confirmez.
 
-Son adversaire gagne la partie en cours 13 à 6 ; vous pouvez ensuite **Corriger** ce score. L'équipe garde ses résultats, mais n'est plus tirée. Il doit rester au moins deux équipes en jeu.
+Son adversaire gagne la partie en cours 13 à 6 ; vous pouvez ensuite corriger ce score. L'équipe garde ses résultats, mais n'est plus tirée. Il doit rester au moins deux équipes en jeu.
 
 ## Pourquoi un bouton est-il grisé ?
 
