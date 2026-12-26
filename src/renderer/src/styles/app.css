@@ -1167,7 +1167,7 @@ h3 {
 /* Mode d'emploi quand aucun concours n'existe encore. */
 .how-steps {
   list-style: none;
-  margin: 0;
+  margin: 18px 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

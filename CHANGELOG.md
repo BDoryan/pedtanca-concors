@@ -31,6 +31,10 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 - Les écrans publics sont en graphite, le terrain de chaque partie dans une pastille bien visible.
 - Les captures de la documentation et du site montrent la nouvelle apparence.
 
+### Corrigé
+
+- Tableau de bord : le titre « Comment ça marche ? » n'est plus collé aux trois étapes.
+
 ## [2.6.0] — 19 décembre 2026
 
 ### Modifié
