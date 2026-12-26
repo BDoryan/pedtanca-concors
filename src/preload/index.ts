@@ -28,7 +28,14 @@ const api: PetanqueApi = {
   installUpdate: () => ipcRenderer.invoke(IPC.installUpdate),
   reportBug: () => ipcRenderer.invoke(IPC.reportBug),
   openLink: (target) => ipcRenderer.invoke(IPC.openLink, target),
-  onUpdateChanged: (listener) => subscribe(IPC.updateChanged, listener)
+  onUpdateChanged: (listener) => subscribe(IPC.updateChanged, listener),
+  getCloudStatus: () => ipcRenderer.invoke(IPC.cloudStatus),
+  onCloudChanged: (listener) => subscribe(IPC.cloudChanged, listener),
+  cloudSignIn: (email, password) => ipcRenderer.invoke(IPC.cloudSignIn, email, password),
+  cloudSignOut: () => ipcRenderer.invoke(IPC.cloudSignOut),
+  cloudSync: () => ipcRenderer.invoke(IPC.cloudSync),
+  cloudFindSession: () => ipcRenderer.invoke(IPC.cloudFindSession),
+  cloudUseSession: () => ipcRenderer.invoke(IPC.cloudUseSession)
 }
 
 contextBridge.exposeInMainWorld('pm', api)

@@ -1,16 +1,19 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { _electron as electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
 import { checkAnalytics } from '../analytics'
+import { FakeCloudApi } from '../cloud-api'
 
 const SHOTS = process.env.PM_SCREENSHOTS
 const HEADLESS = process.env.PM_HEADED ? [] : ['--ozone-platform=headless']
 
-async function launch(userData: string): Promise<{ app: ElectronApplication; page: Page }> {
+async function launch(userData: string, env: Record<string, string> = {}): Promise<{ app: ElectronApplication; page: Page }> {
   const app = await electron.launch({
     args: [...HEADLESS, join(import.meta.dirname, '../../out/main/index.js')],
-    env: { ...process.env, PM_USER_DATA: userData }
+    env: { ...process.env, PM_USER_DATA: userData, ...env }
   })
   const page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
@@ -599,6 +602,72 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
     await app.close()
   } finally {
+    rmSync(userData, { recursive: true, force: true })
+  }
+})
+
+test('compte facultatif sur ordinateur : connexion gardée, copie en ligne et reprise', async () => {
+  const userData = mkdtempSync(join(tmpdir(), 'pm-compte-'))
+  const api = new FakeCloudApi()
+  const agents = new Set<string>()
+  const origins = new Set<string>()
+  // La vraie connexion est un cookie : l'application doit le garder et le renvoyer.
+  const server = createServer(async (request, response) => {
+    const chunks: Buffer[] = []
+    for await (const chunk of request) chunks.push(chunk as Buffer)
+    agents.add(request.headers['user-agent'] ?? '')
+    origins.add(request.headers.origin ?? '')
+    for (const [name, value] of Object.entries(FakeCloudApi.headers(request.headers.origin))) response.setHeader(name, value)
+    if (request.method === 'OPTIONS') return void response.writeHead(204).end()
+    api.session = /session=club/.test(request.headers.cookie ?? '') ? 'club@exemple.fr' : null
+    const { status, data } = api.handle(request.method!, request.url!, FakeCloudApi.body(Buffer.concat(chunks), request.headers['content-encoding']))
+    const cookie = request.url === '/auth/sign-in/email' && status === 200 ? 'session=club; Max-Age=2592000' : request.url === '/auth/sign-out' ? 'session=; Max-Age=0' : null
+    if (cookie) response.setHeader('Set-Cookie', `${cookie}; Path=/; HttpOnly; SameSite=Lax`)
+    response.writeHead(status, { 'Content-Type': 'application/json' })
+    response.end(JSON.stringify(data))
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const env = { PM_API_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}` }
+  const account = (page: Page) => page.getByRole('region', { name: 'Mon compte' })
+  try {
+    let { app, page } = await launch(userData, env)
+    await page.evaluate(() => {
+      localStorage.setItem('pedtanca:analytics', 'denied')
+      localStorage.setItem('pedtanca:welcome-seen', '1')
+    })
+    await page.reload()
+    await page.locator('.sidebar').getByRole('button', { name: 'Se connecter' }).click()
+    expect(api.calls).toEqual([])
+    await account(page).getByLabel('Adresse e-mail').fill('club@exemple.fr')
+    await account(page).getByLabel('Mot de passe', { exact: true }).fill('une-boule-pres-du-but')
+    await account(page).getByRole('button', { name: 'Se connecter' }).click()
+    await expect(account(page).getByRole('status')).toContainText('Vos concours sont enregistrés en ligne.')
+    await shot(page, 'compte-ordinateur')
+    expect([...agents]).toEqual([expect.stringMatching(/^Concors\/\d+\.\d+\.\d+ \((Windows|Macintosh|Linux)\)$/)])
+    expect([...origins]).toEqual(['http://127.0.0.1:4321'])
+    expect(readFileSync(join(userData, 'compte.json'), 'utf8')).not.toContain('boule')
+
+    const result = await page.evaluate<{ ok: boolean }>(`window.pm.createContest('Concours du club', {
+      discipline: 'PETANQUE', course: 'FRAMING_NO_LIMIT', composition: 'SELECTION', formation: 'ONE_ON_ONE'
+    })`)
+    expect(result.ok).toBe(true)
+    await expect.poll(() => api.contests.size).toBe(1)
+    await expect(account(page).getByRole('status')).toContainText('Vos concours sont enregistrés en ligne.')
+    await app.close()
+
+    // Au lancement suivant : toujours connecté. Un concours perdu sur l'ordinateur revient du compte.
+    rmSync(join(userData, 'contests'), { recursive: true })
+    ;({ app, page } = await launch(userData, env))
+    await expect(page.locator('.contest-pane')).toHaveText(/Concours du club/)
+    await expect(page.locator('.sidebar').getByRole('button', { name: 'Enregistré en ligne' })).toBeVisible()
+    await page.getByRole('button', { name: 'Paramètres' }).click()
+    await account(page).getByRole('button', { name: 'Se déconnecter' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
+    await expect(account(page).getByLabel('Adresse e-mail')).toBeVisible()
+    await expect(page.locator('.contest-pane')).toHaveCount(1)
+    await app.close()
+  } finally {
+    server.close()
     rmSync(userData, { recursive: true, force: true })
   }
 })

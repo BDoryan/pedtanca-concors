@@ -27,6 +27,20 @@ export type UpdateState =
 
 export type UpdateStatus = UpdateState & { current: string }
 
+/** Où en est la copie en ligne des concours (voir cloud.ts). */
+export interface CloudStatus {
+  /** Compte connecté dans Concors ; null : concours sur cet appareil seulement. */
+  email: string | null
+  /** signin : reconnexion nécessaire ; full : plus de place ; outdated : concours d'une version plus récente. */
+  state: 'off' | 'syncing' | 'synced' | 'offline' | 'signin' | 'full' | 'outdated' | 'error'
+  /** Déjà connecté sur le site avec cette adresse, mais pas encore dans Concors. */
+  suggested: string | null
+  /** Nombre de concours de l'appareil liés à un autre compte. */
+  elsewhere: number
+  /** Noms des secondes versions gardées depuis l'ouverture, quand un concours a changé sur deux appareils. */
+  copies: string[]
+}
+
 /** API exposée au rendu : par le preload dans Electron, par src/web/api.ts dans la version web. */
 export interface PetanqueApi {
   /** « desktop » : application Electron ; « web » : version navigateur installable (PWA). */
@@ -51,6 +65,15 @@ export interface PetanqueApi {
   /** Ouvre un lien du pied de menu dans le navigateur. */
   openLink(target: LinkTarget): Promise<void>
   onUpdateChanged(listener: (status: UpdateStatus) => void): () => void
+  /** Compte PedTanca, facultatif : copie en ligne des concours. */
+  getCloudStatus(): Promise<CloudStatus>
+  onCloudChanged(listener: (status: CloudStatus) => void): () => void
+  cloudSignIn(email: string, password: string): Promise<Result<null>>
+  cloudSignOut(): Promise<Result<null>>
+  cloudSync(): Promise<void>
+  /** Cherche une connexion déjà ouverte sur le site (`suggested`), puis l'utilise si la personne le veut. */
+  cloudFindSession(): Promise<void>
+  cloudUseSession(): Promise<Result<null>>
   /** Version web : sauvegarde d'un concours dans un fichier, et restauration. */
   exportContest?(contestId: string): Promise<Result<null>>
   importContest?(): Promise<Result<ContestFile | null>>
@@ -77,5 +100,12 @@ export const IPC = {
   installUpdate: 'update:install',
   updateChanged: 'update:changed',
   reportBug: 'bug:report',
-  openLink: 'link:open'
+  openLink: 'link:open',
+  cloudStatus: 'cloud:status',
+  cloudChanged: 'cloud:changed',
+  cloudSignIn: 'cloud:sign-in',
+  cloudSignOut: 'cloud:sign-out',
+  cloudSync: 'cloud:sync',
+  cloudFindSession: 'cloud:find-session',
+  cloudUseSession: 'cloud:use-session'
 } as const

@@ -52,7 +52,7 @@ Ouvrez PedTanca sur l'appareil, dans la version et le profil utilisateur utilis�
 
 ## Que deviennent mes données ?
 
-Les inscriptions et résultats restent dans l'espace de stockage local du logiciel. Si vous avez activé les statistiques anonymes lorsqu'elles sont proposées, des informations sur les fonctionnalités utilisées peuvent être envoyées, sans les noms des concours ou des joueurs. Le choix reste modifiable en bas de la barre latérale.
+Les inscriptions et résultats restent dans l'espace de stockage local du logiciel. Si vous connectez un compte, ce qui est facultatif, une [copie est aussi enregistrée en ligne](Sauvegarder-et-restaurer.md). Si vous avez activé les statistiques anonymes lorsqu'elles sont proposées, des informations sur les fonctionnalités utilisées peuvent être envoyées, sans les noms des concours ou des joueurs. Le choix reste modifiable en bas de la barre latérale.
 
 ## Je rencontre un autre problème
 

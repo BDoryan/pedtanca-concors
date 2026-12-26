@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { faAnglesLeft, faAnglesRight, faBars, faComments, faDownload, faFileImport, faGear, faHouse, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { replay, type ContestFile } from '@engine/index'
 import { t } from '@shared/i18n'
+import { accountSummary } from '../components/Account'
 import { ContestContainer } from '../components/ContestContainer'
 import { ContestForm } from '../components/ContestForm'
 import { FirstRunWelcome } from '../components/FirstRunWelcome'
 import { analyticsAvailable, track, useConsent } from '../lib/analytics'
 import { UpdatePanel } from '../components/UpdatePanel'
 import { Icon } from '../components/ui'
+import { useCloud } from '../lib/cloud'
 import { upsertContest, useContest, useContests } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { IMAGES } from '../lib/icons'
@@ -18,14 +20,15 @@ import { describe, Welcome } from './Welcome'
 type View = { kind: 'empty' } | { kind: 'form'; key: number } | { kind: 'contest'; id: string } | { kind: 'settings' }
 
 /** Carte d'un concours dans la barre latérale : son nom, son état en un mot, sa formation, sa sauvegarde et sa corbeille. */
-function ContestCard({ file, active, onOpen, onDeleted }: { file: ContestFile; active: boolean; onOpen: () => void; onDeleted: () => void }) {
+function ContestCard({ file, active, online, onOpen, onDeleted }: { file: ContestFile; active: boolean; online: boolean; onOpen: () => void; onDeleted: () => void }) {
   const dialogs = useDialogs()
   const state = replay(file)
   const info = describe({ state })
 
   const remove = async () => {
     const confirmed = await dialogs.confirm('danger', t('delete_are_you_sure_title'), [
-      t('contest_delete_are_you_sure_message')
+      t('contest_delete_are_you_sure_message'),
+      ...(online ? [t('cloud_delete_message')] : [])
     ])
     if (!confirmed) return
     const result = await window.pm.deleteContest(file.id)
@@ -103,6 +106,18 @@ export function Dashboard() {
   const { contests, loaded, loadErrors } = useContests()
   const [view, setView] = useState<View>({ kind: 'empty' })
   const startupDone = useRef(false)
+
+  const cloud = useCloud()
+  const account = accountSummary(cloud)
+  // Un concours modifié sur deux appareils : on prévient une fois que les deux versions sont là.
+  const announced = useRef(0)
+  useEffect(() => {
+    const copies = cloud?.copies ?? []
+    for (const name of copies.slice(announced.current)) {
+      void dialogs.message('primary', t('cloud_copy_title'), [t('cloud_copy_message', { name })])
+    }
+    announced.current = copies.length
+  }, [cloud, dialogs])
 
   // L'accord peut être donné pendant la première ouverture, après le montage du tableau de bord.
   const consent = useConsent()
@@ -226,6 +241,7 @@ export function Dashboard() {
               key={file.id}
               file={file}
               active={view.kind === 'contest' && view.id === file.id}
+              online={Boolean(cloud?.email)}
               onOpen={() => setView({ kind: 'contest', id: file.id })}
               onDeleted={create}
             />
@@ -244,6 +260,15 @@ export function Dashboard() {
           >
             <Icon icon={faComments} />
             <span className="sidebar-label">{t('report_bug')}</span>
+          </button>
+          <button
+            type="button"
+            className="sidebar-link"
+            title={collapsed ? account.label : undefined}
+            onClick={() => setView({ kind: 'settings' })}
+          >
+            <Icon icon={account.icon} />
+            <span className="sidebar-label">{account.label}</span>
           </button>
           <button
             type="button"

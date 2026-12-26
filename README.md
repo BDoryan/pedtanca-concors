@@ -8,10 +8,10 @@
 
 [![Build](https://github.com/BDoryan/pedtanca-concors/actions/workflows/build.yml/badge.svg)](https://github.com/BDoryan/pedtanca-concors/actions/workflows/build.yml)
 [![Dernière version](https://img.shields.io/github/v/release/BDoryan/pedtanca-concors?label=version&color=7C2B25)](https://github.com/BDoryan/pedtanca-concors/releases/latest)
-[![Version web](https://img.shields.io/badge/version%20web-en%20ligne-452A1E)](https://www.pedtanca.fr/app/)
+[![Version web](https://img.shields.io/badge/version%20web-en%20ligne-452A1E)](https://concors.pedtanca.fr/)
 [![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-1B1D21)](LICENSE)
 
-[**Découvrir PedTanca**](https://www.pedtanca.fr/) · [**Ouvrir la version web**](https://www.pedtanca.fr/app/) · [Captures](#captures) · [Nouveautés](CHANGELOG.md) · [Pour les développeurs](#pour-les-développeurs)
+[**Découvrir PedTanca**](https://www.pedtanca.fr/) · [**Ouvrir la version web**](https://concors.pedtanca.fr/) · [Captures](#captures) · [Nouveautés](CHANGELOG.md) · [Pour les développeurs](#pour-les-développeurs)
 
 <img src="docs/captures/tableau.png" alt="Tableau des rencontres d'un concours en doublette" width="900" />
 
@@ -28,7 +28,7 @@ PedTanca reprend la même organisation des écrans que PetanqueManager pour que 
 suite, avec une interface plus lisible, pensée pour être utilisée au bord des terrains.
 
 C'est un **projet étudiant, gratuit, libre et open source** (licence [GPL-3.0](LICENSE)).
-Il fonctionne **entièrement sans internet** : les concours restent sur votre appareil et ne sont jamais envoyés en ligne.
+Il fonctionne **entièrement sans internet** : les concours restent sur votre appareil. Ils ne sont copiés en ligne que si vous connectez un compte, ce qui est facultatif.
 
 ## Ce que fait PedTanca
 
@@ -93,7 +93,7 @@ Pour vous rassurer :
 - l'application n'envoie aucune donnée de vos concours : elle consulte ce dépôt pour savoir si une nouvelle version
   existe, n'envoie des statistiques anonymes que si vous l'avez accepté, et « Un problème ? Une idée ? » n'envoie que
   ce que vous y écrivez ;
-- vous pouvez aussi utiliser la [version web](https://www.pedtanca.fr/app/), qui ne demande aucune installation.
+- vous pouvez aussi utiliser la [version web](https://concors.pedtanca.fr/), qui ne demande aucune installation.
 
 </details>
 
@@ -103,7 +103,7 @@ Sur macOS, l'application signale la nouvelle version et ouvre sa page de téléc
 
 ### Sur tablette ou dans le navigateur
 
-Ouvrez **[www.pedtanca.fr/app/](https://www.pedtanca.fr/app/)**, puis :
+Ouvrez **[concors.pedtanca.fr](https://concors.pedtanca.fr/)**, puis :
 
 - **Chrome, Edge, Android** : bouton « Installer l'application » en bas de la barre latérale ;
 - **iPhone, iPad** : dans Safari, *Partager* → *Sur l'écran d'accueil*.
@@ -172,7 +172,11 @@ npm run dist          # installeurs dans dist/
 `PM_SCREENSHOTS=/un/dossier npm run test:e2e` enregistre une capture de chaque écran des parcours.
 
 Le site [www.pedtanca.fr](https://www.pedtanca.fr/) a son propre dépôt, [pedtanca-site](https://github.com/BDoryan/pedtanca-site). Il reprend chaque nuit
-la version web de la branche `main` pour la proposer sur [www.pedtanca.fr/app/](https://www.pedtanca.fr/app/).
+la version web de la branche `main` à son ancienne adresse, www.pedtanca.fr/app/ : elle y remet les concours du navigateur à
+[concors.pedtanca.fr](https://concors.pedtanca.fr/), puis y mène (`src/web/moving.ts`).
+
+Pour travailler sur le compte avec l'API locale ([pedtanca-api](https://github.com/BDoryan/pedtanca-api), dépôt privé) :
+`VITE_API_URL=http://127.0.0.1:4000 npm run dev:web -- --host 127.0.0.1`, ou `PM_API_URL=http://127.0.0.1:4000 npm run dev`.
 
 <details>
 <summary><b>Organisation du code</b></summary>
@@ -201,6 +205,8 @@ rétablir la rejoue. Chaque tirage au sort garde sa graine, si bien qu'un histor
   `~/Library/Application Support/PetanqueManager/contests` (macOS). Les écritures passent par un fichier temporaire
   puis un renommage : un arrêt brutal ne corrompt jamais un concours.
 - **Web** : base IndexedDB du navigateur, modifiée sous un verrou partagé entre onglets.
+- **Compte** (facultatif) : l'appareil garde l'original, l'API PedTanca en reçoit une copie (`src/shared/cloud.ts`). Rien n'est
+  écrasé : si un concours a changé sur deux appareils, les deux versions sont gardées.
 
 Les identifiants internes (nom du paquet, dossier de données) restent ceux de PetanqueManager pour que les concours
 déjà enregistrés soient retrouvés. Les fichiers de version 1 gardent leur tirage automatique pour être relus à l'identique.

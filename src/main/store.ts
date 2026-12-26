@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { access, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   createContestFile,
@@ -78,6 +78,36 @@ export class ContestStore {
       await rm(this.pathOf(id), { force: true })
       this.contests.delete(id)
     })
+  }
+
+  /**
+   * Version reçue du compte en ligne. Refusée si le concours a changé ici depuis `expected`
+   * (null : il ne doit pas exister ici).
+   */
+  replace(file: ContestFile, expected: string | null): Promise<boolean> {
+    return this.serialize(async () => {
+      if ((this.contests.get(file.id)?.updatedAt ?? null) !== expected) return false
+      if (expected === null) await this.setAside(file.id)
+      await this.save(file)
+      return true
+    })
+  }
+
+  /** Supprimé sur un autre appareil : seulement s'il n'a pas changé ici depuis. */
+  remove(id: string, expected: string): Promise<boolean> {
+    return this.serialize(async () => {
+      if (this.contests.get(id)?.updatedAt !== expected) return false
+      await rm(this.pathOf(id), { force: true })
+      this.contests.delete(id)
+      return true
+    })
+  }
+
+  /** Un fichier illisible porte déjà ce nom : il est mis de côté, jamais écrasé. */
+  private async setAside(id: string): Promise<void> {
+    const path = this.pathOf(id)
+    const exists = await access(path).then(() => true, () => false)
+    if (exists) await rename(path, `${path}.illisible`)
   }
 
   private update(id: string, change: (file: ContestFile) => ContestFile): Promise<ContestFile> {

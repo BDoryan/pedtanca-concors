@@ -13,6 +13,27 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.6.0] — 27 décembre 2026
+
+### Ajouté
+
+- Compte PedTanca, facultatif : connectez-vous dans les Paramètres, et vos concours sont aussi enregistrés en ligne. Vous les
+  retrouvez sur vos autres appareils, et rien n'est perdu si l'ordinateur tombe en panne. Sans compte, rien ne change et rien
+  n'est envoyé.
+- Sans internet, Concors continue comme avant. Les changements partent dès le retour de la connexion.
+- Si un même concours a changé sur deux appareils, les deux versions sont gardées et Concors vous prévient.
+
+### Modifié
+
+- Concors en ligne a maintenant sa propre adresse : [concors.pedtanca.fr](https://concors.pedtanca.fr/). L'ancienne,
+  www.pedtanca.fr/app/, y mène, et vos concours suivent. Si Concors était sur votre écran d'accueil, ajoutez-le de nouveau
+  depuis la nouvelle adresse.
+- Le choix sur les statistiques vaut maintenant pour Concors seul. Le site pose sa propre question.
+
+### Technique
+
+- Demande l'API PedTanca avec les adresses `/compte/concours`, et `https://concors.pedtanca.fr` parmi ses origines permises.
+
 ## [3.5.1] — 26 décembre 2026
 
 ### Modifié

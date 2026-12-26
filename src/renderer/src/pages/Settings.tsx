@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { faRotate } from '@fortawesome/free-solid-svg-icons'
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
 import { t } from '@shared/i18n'
+import { Account } from '../components/Account'
 import { UPDATE_RESULT, useUpdateStatus } from '../components/UpdatePanel'
 import { Icon } from '../components/ui'
 import { analyticsAvailable, setConsent, useConsent } from '../lib/analytics'
@@ -46,6 +47,7 @@ export function Settings() {
   return (
     <div className="settings scroll">
       <h1 ref={heading} tabIndex={-1}>{t('settings_title')}</h1>
+      <Account />
       <About />
       {analyticsAvailable && (
         <section className="settings-card card" aria-labelledby="settings-analytics">
