@@ -114,7 +114,7 @@ Après une première ouverture avec internet, l'application fonctionne **hors li
 > Dans la version web, les concours sont enregistrés dans le navigateur de l'appareil. Pensez à
 > « Télécharger une sauvegarde » (icône sur chaque concours) : vider les données du navigateur les efface,
 > et Safari les efface après 7 jours sans utilisation si l'application n'est pas sur l'écran d'accueil.
-> « Restaurer une sauvegarde » les retrouve, sur le même appareil ou sur un autre.
+> « Restaurer », à côté de « Vos concours », les retrouve, sur le même appareil ou sur un autre.
 
 L'affichage est prévu pour les écrans d'au moins 1024 pixels de large : ordinateur, ou tablette tenue à l'horizontale.
 
@@ -260,7 +260,7 @@ Le paquet `.deb` règle ces droits à l'installation.
 <summary><b>Statistiques anonymes (PostHog)</b></summary>
 
 Après la présentation, un bandeau propose d'accepter ou de refuser les statistiques. Vous pouvez continuer
-sans répondre. Vous pouvez aussi modifier votre choix en bas du menu. Seul un accord explicite déclenche
+sans répondre. Vous pouvez aussi modifier votre choix dans « Paramètres ». Seul un accord explicite déclenche
 l'envoi des événements suivants à PostHog en Europe.
 
 `app_opened`, `contest_created`, `contest_started`, `round_drawn`, `contest_finished`, `simulation_used`,

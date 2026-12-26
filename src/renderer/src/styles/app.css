@@ -459,8 +459,8 @@ h3 {
   width: 300px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding-top: 48px;
+  gap: 20px;
+  padding-top: 22px;
   color: var(--blanc);
   background: var(--primary);
   z-index: 10;
@@ -506,70 +506,100 @@ h3 {
   width: 44px;
   height: 44px;
 }
-/* Tableau de bord : une entrée de menu, surlignée quand on y est. */
-.sidebar-home {
+/* Entrées du menu : de simples lignes, sans cadre ; un fond léger marque la page ouverte. */
+.sidebar-link {
   display: flex;
   align-items: center;
-  border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--blanc);
+  border: none;
+  background: none;
+  color: rgba(255, 255, 255, 0.8);
   text-align: left;
   cursor: pointer;
 }
-.sidebar-home:hover {
-  background: rgba(255, 255, 255, 0.22);
+.sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--blanc);
 }
-.sidebar-home.active {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.35);
+.sidebar-link.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--blanc);
+}
+.sidebar :is(.sidebar-link, .sidebar-restore, .sidebar-toggle):focus-visible {
+  outline: 2px solid var(--blanc);
+  outline-offset: 2px;
 }
 .sidebar .sidebar-actions {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   padding: 0 20px;
 }
-/* Les trois entrées du haut : même hauteur, même texte, icônes dans une même colonne. */
+/* Même hauteur et mêmes marges partout : les icônes restent dans une même colonne. */
 .sidebar .sidebar-actions .btn,
-.sidebar-home {
-  min-height: 46px;
+.sidebar-link {
+  min-height: 44px;
   justify-content: flex-start;
   gap: 12px;
   padding: 0 18px;
   border-radius: 999px;
   font-size: 15px;
+}
+.sidebar .sidebar-actions .btn {
   font-weight: 700;
+}
+.sidebar-link {
+  font-weight: 500;
 }
 .sidebar .sidebar-actions svg {
   width: 18px;
   flex: 0 0 18px;
 }
-/* « Paramètres » : toujours en bas, juste au-dessus du pied, même quand la barre est fermée. */
+/* Aide et « Paramètres » : toujours en bas, juste au-dessus du pied, même quand la barre est fermée. */
 .sidebar .sidebar-bottom {
   flex: none;
+  gap: 0;
   margin-top: auto;
 }
 /* « Créer un concours » : le bouton blanc des maquettes, seul bouton plein de la barre. */
-.sidebar .sidebar-actions .btn:not(.outline-light) {
+.sidebar .sidebar-actions .btn {
   background: var(--blanc);
   border-color: var(--blanc);
   color: var(--primary);
 }
-.sidebar .sidebar-actions .btn:not(.outline-light):hover:not(:disabled) {
-  background: #fff;
-  border-color: #fff;
+.sidebar .sidebar-actions .btn:hover:not(:disabled) {
+  background: var(--perle);
+  border-color: var(--perle);
 }
-.sidebar .sidebar-actions .btn.outline-light {
-  border-color: rgba(255, 255, 255, 0.4);
+.section-head-dark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  padding: 0 20px;
+}
+/* « Restaurer » : rarement utile, donc discret, à côté de la liste qu'il complète. */
+.sidebar-restore {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  margin-right: -10px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: rgba(255, 255, 255, 0.65);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.sidebar-restore:hover {
+  background: rgba(255, 255, 255, 0.08);
   color: var(--blanc);
 }
-.sidebar .sidebar-actions .btn.outline-light:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.7);
-}
 .sidebar .section-title {
-  margin: 4px 20px 0;
+  margin: 0;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -582,35 +612,32 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: -8px;
+  margin-top: -10px;
   padding: 0 12px 20px;
   overflow-x: hidden;
 }
-/* Ouvrir ou fermer la barre latérale, sur les écrans larges (sur mobile, c'est le bouton « Menu »). */
+/* Ouvrir ou fermer la barre latérale : une languette fixe, au milieu de son bord, toujours à la même hauteur
+   (sur mobile, c'est le bouton « Menu »). */
 .sidebar-toggle {
   position: absolute;
-  top: 12px;
-  right: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 40px;
-  min-height: 40px;
+  top: 50%;
+  right: -14px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 56px;
+  margin-top: -28px;
   padding: 0;
-  border: none;
-  border-radius: var(--radius);
-  background: transparent;
-  color: rgba(255, 255, 255, 0.8);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  border: 1px solid var(--filet);
+  border-radius: 14px;
+  background: var(--blanc);
+  color: var(--graphite);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
 }
 .sidebar-toggle:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: var(--blanc);
+  background: var(--perle);
 }
 @media (min-width: 1024px) {
   .dashboard.sidebar-collapsed {
@@ -618,16 +645,10 @@ h3 {
   }
   .sidebar-collapsed .sidebar {
     width: 76px;
-    padding-top: 12px;
-    gap: 12px;
+    padding-top: 16px;
+    gap: 14px;
   }
-  .sidebar-collapsed .sidebar-toggle {
-    position: static;
-    align-self: center;
-    width: 60px;
-    min-height: 48px;
-  }
-  .sidebar-collapsed .sidebar > :is(.section-title, .contest-list, .update-panel),
+  .sidebar-collapsed .sidebar > :is(.section-head-dark, .contest-list, .update-panel),
   .sidebar-collapsed .sidebar-brand-copy {
     display: none;
   }
@@ -648,10 +669,11 @@ h3 {
     padding: 0;
   }
   .sidebar-collapsed .sidebar .sidebar-bottom {
+    gap: 6px;
     padding-bottom: 16px;
   }
   .sidebar-collapsed .sidebar .sidebar-actions .btn,
-  .sidebar-collapsed .sidebar-home {
+  .sidebar-collapsed .sidebar-link {
     width: 48px;
     min-height: 48px;
     justify-content: center;
@@ -670,8 +692,8 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px 12px 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  margin-top: -8px;
+  padding: 10px 12px 14px;
 }
 .update-notice {
   display: flex;
@@ -706,24 +728,15 @@ h3 {
   background: var(--warning);
   transition: width 0.3s;
 }
-.app-version {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 28px;
-  padding: 0 4px 0 8px;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
-}
 .app-credits {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 0 4px 0 8px;
-  margin-top: -6px;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding: 0 8px;
   font-size: 13px;
+  color: rgba(255, 255, 255, 0.55);
 }
 .app-suite {
   display: flex;
@@ -731,7 +744,7 @@ h3 {
   gap: 8px;
   width: fit-content;
   min-height: 26px;
-  color: rgba(255, 255, 255, 0.75);
+  color: inherit;
   text-decoration: none;
 }
 .app-suite:is(:hover, :focus-visible) span {
@@ -745,45 +758,12 @@ h3 {
 }
 .app-suite img {
   display: block;
-  width: 90px;
+  width: 80px;
+  opacity: 0.8;
   height: auto;
 }
-.app-github {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: transparent;
-  color: rgba(255, 255, 255, 0.65);
-  cursor: pointer;
-}
-.app-github:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-}
-.app-github:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-.app-version .link {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: rgba(255, 255, 255, 0.75);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-.app-version .link:hover {
-  color: #fff;
-}
-.app-version .link svg {
-  margin-right: 4px;
+.app-credits > * {
+  white-space: nowrap;
 }
 
 /* ---------- Présentation à la première ouverture ---------- */
@@ -1090,6 +1070,15 @@ h3 {
 .settings-card {
   max-width: 680px;
   padding: clamp(16px, 3vw, 28px);
+}
+.settings-card + .settings-card {
+  margin-top: 16px;
+}
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
 }
 .settings-card h2 {
   margin: 0 0 16px;
@@ -3657,7 +3646,7 @@ button.score-side {
 /* Téléphone : tout sur une colonne, grands boutons sur toute la largeur. */
 @media (max-width: 640px) {
   .sidebar .sidebar-actions .btn,
-  .sidebar-home {
+  .sidebar-link {
     gap: 8px;
     padding-inline: 12px;
   }

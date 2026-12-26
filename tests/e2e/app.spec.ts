@@ -92,10 +92,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // Mise à jour automatique : désactivée hors application installée, seule la version s'affiche.
     const updatePanel = page.getByRole('region', { name: 'Mise à jour de Concors' })
     await expect(updatePanel.locator('.app-version')).toHaveText(/^Version \d+\.\d+\.\d+$/)
+    // Un menu qui respire : un seul bouton plein, le reste en lignes simples.
+    await expect(page.locator('.sidebar .btn')).toHaveText(['Créer un concours'])
     const suiteLink = updatePanel.getByRole('link', { name: 'Propulsé par PedTanca' })
     await expect(suiteLink.getByRole('img', { name: 'PedTanca' })).toBeVisible()
     await expect(updatePanel.getByText('Créé par')).toHaveCount(0)
-    await expect(updatePanel.getByRole('button')).toHaveCount(2)
+    await expect(updatePanel.getByRole('button')).toHaveCount(0)
     // « Un problème ? Une idée ? » ouvre le formulaire du dépôt (le navigateur est remplacé ici).
     await app.evaluate(({ shell }) => {
       ;(globalThis as { openedUrls?: string[] }).openedUrls = []
@@ -103,7 +105,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
         ;(globalThis as { openedUrls?: string[] }).openedUrls?.push(url)
       }
     })
-    await updatePanel.getByRole('button', { name: 'Un problème ? Une idée ?' }).click()
+    await page.locator('.sidebar').getByRole('button', { name: 'Un problème ? Une idée ?' }).click()
     const openedUrls = () => app.evaluate(() => (globalThis as { openedUrls?: string[] }).openedUrls ?? [])
     await expect.poll(openedUrls).toHaveLength(1)
     const report = new URL((await openedUrls())[0] ?? '')
@@ -112,9 +114,11 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     )
     expect(report.searchParams.get('entry.1500313409')).toMatch(/^\d+\.\d+\.\d+$/)
     expect(report.searchParams.get('entry.1783423165')).toMatch(/^Application de bureau \((Windows|MacOS|Linux)\)$/)
-    // Pied : suite PedTanca et dépôt GitHub.
+    // Pied : suite PedTanca. Paramètres : version, mises à jour et dépôt GitHub.
     await suiteLink.click()
-    await updatePanel.getByRole('button', { name: 'GitHub' }).click()
+    await page.getByRole('button', { name: 'Paramètres' }).click()
+    const about = page.getByRole('region', { name: 'À propos de Concors' })
+    await about.getByRole('button', { name: 'Voir le projet sur GitHub' }).click()
     await expect.poll(openedUrls).toEqual([
       report.toString(),
       'https://www.pedtanca.fr/',
@@ -128,16 +132,18 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await sendUpdate({ state: 'downloading', version: '9.9.9', percent: 42, current: '2.0.1' })
     await expect(updatePanel.getByRole('status')).toContainText('Mise à jour 9.9.9')
     await expect(updatePanel.getByRole('status')).toContainText('Téléchargement… 42 %')
-    await expect(updatePanel.getByRole('button', { name: 'Vérifier les mises à jour' })).toHaveCount(0)
+    await expect(about.getByRole('button', { name: 'Vérifier les mises à jour' })).toHaveCount(0)
     await sendUpdate({ state: 'ready', version: '9.9.9', current: '2.0.1' })
     await expect(updatePanel.getByRole('status')).toContainText('Version 9.9.9 prête')
     await expect(updatePanel.getByRole('button', { name: 'Redémarrer maintenant' })).toBeVisible()
     await shot(page, '00-mise-a-jour-prete')
     await sendUpdate({ state: 'up-to-date', current: '2.0.1' })
     await expect(updatePanel.getByRole('status')).toHaveCount(0)
-    await expect(updatePanel.locator('.app-version > span')).toHaveText('Version 2.0.1 · à jour')
-    await expect(updatePanel.getByRole('button', { name: 'Vérifier les mises à jour' })).toBeEnabled()
+    await expect(about.getByRole('status')).toHaveText('Version 2.0.1 · à jour')
+    await expect(about.getByRole('button', { name: 'Vérifier les mises à jour' })).toBeEnabled()
     await sendUpdate({ state: 'disabled', current: '2.0.0' })
+    await expect(about.getByRole('button', { name: 'Vérifier les mises à jour' })).toHaveCount(0)
+    await page.locator('.sidebar').getByRole('button', { name: 'Tableau de bord' }).click()
     await shot(page, '01-accueil')
 
     // Barre latérale : réduite à ses icônes, elle laisse la place au contenu et garde ses boutons.
@@ -156,12 +162,20 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     expect((await wordmark.boundingBox())!.y).toBeCloseTo(markBounds.y)
     expect(taglineBounds.y + taglineBounds.height).toBeCloseTo(markBounds.y + markBounds.height)
     expect((await brand.boundingBox())!.width).toBeLessThanOrEqual(240)
+    // La languette est au milieu du bord du menu, ouvert ou fermé.
+    const toggleMiddle = async (name: string) => {
+      const box = (await sidebar.getByRole('button', { name }).boundingBox())!
+      return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) }
+    }
+    const height = (await page.locator('.dashboard').boundingBox())!.height
+    expect(await toggleMiddle('Fermer le menu')).toEqual({ x: 300, y: Math.round(height / 2) })
     await sidebar.getByRole('button', { name: 'Fermer le menu' }).click()
     await expect.poll(contentLeft).toBe(76)
     await expect(mark).toBeVisible()
     await expect(wordmark).toBeHidden()
     await expect(sidebar.getByRole('button', { name: 'Tableau de bord' })).toBeVisible()
     await expect(updatePanel).toBeHidden()
+    expect(await toggleMiddle('Ouvrir le menu')).toEqual({ x: 76, y: Math.round(height / 2) })
     await shot(page, '01b-menu-ferme')
     // Le choix est retenu à la prochaine ouverture.
     await page.reload()

@@ -27,6 +27,9 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 ### Modifié
 
 - Création d'un concours : une question de plus, « Comment se déroule le concours ? ».
+- Menu plus aéré : « Créer un concours » est le seul bouton mis en avant. « Restaurer » se trouve à côté de « Vos concours ».
+  La recherche de mises à jour et le lien vers GitHub sont dans « Paramètres ».
+- Le bouton pour ouvrir ou fermer le menu est une languette au milieu de son bord, toujours à la même place.
 
 ## [3.2.0] — 26 décembre 2026
 
