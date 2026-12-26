@@ -43,13 +43,14 @@ describe('création', () => {
     ).toBe('contest_name_not_defined')
   })
 
-  it("n'accepte que le parcours sans limite en équipes formées", () => {
+  it("n'accepte que le parcours sans limite, en équipes formées ou à la mêlée", () => {
     expect(validateConfiguration(DEFAULT_CONFIGURATION)).toBeNull()
     expect(validateConfiguration({ ...DEFAULT_CONFIGURATION, course: 'POOLS_DAM' })).toBe(
       'contest_configuration_not_available'
     )
-    expect(validateConfiguration({ ...DEFAULT_CONFIGURATION, composition: 'SCRUM', formation: 'DOUBLETS' })).toBe(
-      'contest_configuration_not_available'
+    expect(validateConfiguration({ ...DEFAULT_CONFIGURATION, composition: 'ROTATING_SCRUM', formation: 'DOUBLETS' })).toBeNull()
+    expect(validateConfiguration({ ...DEFAULT_CONFIGURATION, composition: 'SCRUM' })).toBe(
+      'contest_configuration_failed_caused_by_invalid_formation'
     )
     expect(validateConfiguration({ ...DEFAULT_CONFIGURATION, formation: 'TRIPLETS' })).toBeNull()
   })

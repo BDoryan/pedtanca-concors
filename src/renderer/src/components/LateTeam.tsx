@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { faUserClock } from '@fortawesome/free-solid-svg-icons'
-import { FORMATION_SIZE, lateTeamOpponent, replay, type ContestState } from '@engine/index'
+import { entersPlayers, entrySize, lateTeamOpponent, replay, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
@@ -13,21 +13,22 @@ interface LateTeamDialogProps {
   close: () => void
 }
 
-/** Équipe arrivée après le démarrage : ses joueurs, puis quand elle commence si une équipe est exemptée. */
+/** Équipe (ou joueur de mêlée tournante) arrivée après le démarrage : ses joueurs, puis quand elle commence si une équipe est exemptée. */
 function LateTeamDialog({ state, onSubmit, close }: LateTeamDialogProps) {
-  const size = FORMATION_SIZE[state.configuration.formation]
+  const single = entersPlayers(state)
+  const size = entrySize(state)
   const opponent = lateTeamOpponent(state)
   const [players, setPlayers] = useState<string[]>(() => Array.from({ length: size }, () => ''))
   return (
     <DialogFrame
       type="primary"
       icon={faUserClock}
-      title={t('late_team_title')}
-      messages={[opponent === null ? t('late_team_message') : t('late_team_message_opponent', { id: opponent })]}
+      title={t(single ? 'scrum_late_title' : 'late_team_title')}
+      messages={[opponent === null ? t(single ? 'scrum_late_message' : 'late_team_message') : t('late_team_message_opponent', { id: opponent })]}
       buttons={[
         { label: t('cancel'), style: 'flat' },
         ...(opponent === null
-          ? [{ label: t('contest_add_team'), style: 'success' as const }]
+          ? [{ label: t(single ? 'scrum_add_player' : 'contest_add_team'), style: 'success' as const }]
           : [
               { label: t('late_team_next_round'), style: 'flat' as const },
               { label: t('late_team_play_now'), style: 'success' as const }
@@ -43,7 +44,7 @@ function LateTeamDialog({ state, onSubmit, close }: LateTeamDialogProps) {
         {players.map((name, index) => (
           <div key={index} className="field">
             <label className="form-label" htmlFor={`late-player-${index}`}>
-              {t('player_number', { number: index + 1 })}
+              {single ? t('scrum_player_name') : t('player_number', { number: index + 1 })}
             </label>
             <input
               id={`late-player-${index}`}
@@ -62,9 +63,11 @@ function LateTeamDialog({ state, onSubmit, close }: LateTeamDialogProps) {
   )
 }
 
-/** Bouton « Équipe en retard », sous la recherche, tant que le concours est en cours. */
+/** Bouton « Équipe en retard » ou « Joueur en retard », sous la recherche, tant que le concours est en cours. */
 export function LateTeamButton({ state }: { state: ContestState }) {
   const dialogs = useDialogs()
+  const single = entersPlayers(state)
+  const errorTitle = t(single ? 'scrum_add_player_error' : 'contest_add_team_error')
   const open = () =>
     dialogs.open((close) => (
       <LateTeamDialog
@@ -73,14 +76,18 @@ export function LateTeamButton({ state }: { state: ContestState }) {
         onSubmit={async (players, playNow) => {
           const entered = players.map((name) => name.trim()).filter((name) => name.length > 0)
           if (entered.length === 0) {
-            void dialogs.message('danger', t('contest_add_team_error'), [t('complete_form')])
+            void dialogs.message('danger', errorTitle, [t('complete_form')])
             return
           }
           const result = await window.pm.dispatch(state.id, { type: 'addLateTeam', players: entered, playNow })
-          const file = dialogs.check(result, t('contest_add_team_error'))
+          const file = dialogs.check(result, errorTitle)
           if (!file) return
           close()
           upsertContest(file)
+          if (single) {
+            void dialogs.message('success', t('contest_add_team_success_title'), [t('scrum_late_done', { name: entered.join(', ') })])
+            return
+          }
           const id = replay(file).teams.at(-1)?.id ?? state.nextTeamId
           void dialogs.message('success', t('contest_add_team_success_title'), [
             t('contest_add_team_success_message', { players: entered.join(', '), id })
@@ -91,7 +98,7 @@ export function LateTeamButton({ state }: { state: ContestState }) {
   return (
     <button type="button" className="btn outline-secondary block" onClick={open}>
       <Icon icon={faUserClock} />
-      {t('late_team_button')}
+      {t(single ? 'scrum_late_button' : 'late_team_button')}
     </button>
   )
 }

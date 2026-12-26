@@ -1,8 +1,9 @@
 import { faTrashCan } from '@fortawesome/free-solid-svg-icons'
-import { hasWithdrawn, isEditable, type ContestState, type Team } from '@engine/index'
+import { entersPlayers, hasWithdrawn, isEditable, type ContestState, type Team } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
+import { entryLabel } from '../lib/format'
 import { Icon, Num } from './ui'
 
 interface TeamCardProps {
@@ -16,10 +17,13 @@ interface TeamCardProps {
 export function TeamCard({ state, team, selected = false, onSelect }: TeamCardProps) {
   const dialogs = useDialogs()
   const editable = isEditable(state.status)
+  // Mêlée : la ligne peut être un joueur, avec son numéro d'inscription.
+  const single = entersPlayers(state)
+  const title = entryLabel(state, team)
 
   const remove = async () => {
     const confirmed = await dialogs.confirm('danger', t('delete_are_you_sure_title'), [
-      t('team_delete_are_you_sure_message')
+      single ? t('scrum_delete_player', { name: title }) : t('team_delete_are_you_sure_message')
     ])
     if (!confirmed) return
     const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'removeTeam', teamId: team.id }))
@@ -43,17 +47,17 @@ export function TeamCard({ state, team, selected = false, onSelect }: TeamCardPr
       <Num value={team.id} size={36} />
       <div className="team-row-body">
         <div className="name">
-          {t('team', { id: team.id })}
+          {title}
           {hasWithdrawn(team) && <span className="badge neutral">{t('team_withdrawn')}</span>}
         </div>
-        <div className="players">{team.players.join(', ')}</div>
+        {!single && <div className="players">{team.players.join(', ')}</div>}
       </div>
       {editable && (
         <button
           type="button"
           className="icon-btn delete"
           title={t('delete')}
-          aria-label={`${t('delete')} ${t('team', { id: team.id })}`}
+          aria-label={`${t('delete')} ${title}`}
           onClick={(event) => {
             event.stopPropagation()
             void remove()

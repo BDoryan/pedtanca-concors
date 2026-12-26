@@ -1,8 +1,9 @@
 import { faChevronRight, faDisplay, faPlay, faPlus, faTrophy } from '@fortawesome/free-solid-svg-icons'
-import { isRoundComplete, LABELS, partiesInProgress, replay, teamRanking, type ContestFile, type ContestState } from '@engine/index'
+import { isRoundComplete, partiesInProgress, replay, teamRanking, type ContestFile, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { Icon } from '../components/ui'
 import { track } from '../lib/analytics'
+import { entriesLabel, entryLabel, formationLabel } from '../lib/format'
 
 const RECENT_CONTESTS = 8
 
@@ -15,14 +16,6 @@ interface WelcomeProps {
 interface Entry {
   file: ContestFile
   state: ContestState
-}
-
-export function teamsLabel(count: number): string {
-  return t(count > 1 ? 'welcome_teams_many' : 'welcome_teams_one', { count })
-}
-
-export function formationLabel(file: ContestFile): string {
-  return t(LABELS.formation[file.configuration.formation][0])
 }
 
 /** Date en toutes lettres : « vendredi 18 décembre », ou « 18 décembre 2026 ». */
@@ -42,7 +35,7 @@ export function describe({ state }: Pick<Entry, 'state'>): { tag: string; tone: 
     return {
       tag: t('welcome_tag_finished'),
       tone: 'finished',
-      text: first ? t('welcome_progress_winner', { team: t('team', { id: first.team.id }) }) : '',
+      text: first ? t('welcome_progress_winner', { team: entryLabel(state, first.team) }) : '',
       winner: Boolean(first)
     }
   }
@@ -59,7 +52,7 @@ export function describe({ state }: Pick<Entry, 'state'>): { tag: string; tone: 
   return {
     tag: t('welcome_tag_registration'),
     tone: 'registration',
-    text: t('welcome_row_registration', { teams: teamsLabel(state.teams.length) }),
+    text: t('welcome_row_registration', { teams: entriesLabel(state) }),
     winner: false
   }
 }
@@ -82,7 +75,7 @@ function LiveContest({ entry, onOpen }: { entry: Entry; onOpen: (id: string) => 
       </div>
       <h2 className="live-contest-name">{file.name}</h2>
       <p className="live-contest-meta">
-        {formationLabel(file)} · {teamsLabel(state.teams.length)}
+        {formationLabel(file.configuration)} · {entriesLabel(state)}
       </p>
 
       {round && (
@@ -171,7 +164,7 @@ export function Welcome({ contests, onCreate, onOpen }: WelcomeProps) {
                           {info.text}
                         </span>
                         <span className="contest-row-meta">
-                          {formationLabel(file)} · {teamsLabel(state.teams.length)} ·{' '}
+                          {formationLabel(file.configuration)} · {entriesLabel(state)} ·{' '}
                           {t('welcome_created_on', { date: longDate(new Date(file.createdAt), true) })}
                         </span>
                       </span>

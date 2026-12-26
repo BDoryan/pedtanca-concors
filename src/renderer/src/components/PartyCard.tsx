@@ -4,7 +4,7 @@ import { faCircleInfo, faHourglassHalf, faLocationDot, faPen, faStopwatch, faTro
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
-import { formatMinutes, playersOf, sideOf } from '../lib/format'
+import { formatMinutes, playersOf, sideOf, teamLabel, teamNumber } from '../lib/format'
 import { Icon } from './ui'
 
 interface ScoreDialogProps {
@@ -43,7 +43,7 @@ function ScoreSide({ state, teamId, winner, points, onSelect }: ScoreSideProps) 
       </span>
       <span className="score-side-team">
         <span className="score-side-body">
-          <span className="score-side-name">{t('team', { id: teamId })}</span>
+          <span className="score-side-name">{teamLabel(state, teamId)}</span>
           <span className="score-side-players">{playersOf(state, teamId)}</span>
         </span>
         <span className={`score-side-points${points === null ? ' pending' : ''}`}>{points ?? '?'}</span>
@@ -88,7 +88,7 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
         <span className="score-versus">{t('versus')}</span>
         {side(party.teamB)}
       </div>
-      <p className="score-question">{t('score_question', { id: loser })}</p>
+      <p className="score-question">{t('score_question', { id: teamNumber(state, loser) })}</p>
       <div
         className="score-grid"
         style={{ gridTemplateColumns: `repeat(${scores.length}, minmax(0, 1fr))` }}
@@ -120,6 +120,32 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
   )
 }
 
+/** Ouvre la correction d'une partie terminée. */
+export function useCorrection(state: ContestState): (party: Party) => void {
+  const dialogs = useDialogs()
+  return (party) => {
+    const recordedWinner = party.winner
+    if (recordedWinner === null) return
+    const recordedScore = recordedWinner === party.teamA ? party.pointsB : party.pointsA
+    dialogs.open((close) => (
+      <ScoreDialog
+        state={state}
+        party={party}
+        winner={recordedWinner}
+        correction
+        close={close}
+        onScore={async (winner, loserScore) => {
+          if (winner === recordedWinner && loserScore === recordedScore) return
+          const file = dialogs.check(
+            await window.pm.dispatch(state.id, { type: 'correctResult', partyId: party.id, winner, loserScore })
+          )
+          if (file) upsertContest(file)
+        }}
+      />
+    ))
+  }
+}
+
 interface PartyCardProps {
   state: ContestState
   party: Party
@@ -127,8 +153,6 @@ interface PartyCardProps {
   showPlayers: boolean
   /** Affichage en ligne (page des équipes) : « Partie N · équipe · contre · équipe ». */
   inline?: boolean
-  /** Précise le tour de la partie (parties d'une équipe, tous tours confondus). */
-  showRound?: boolean
 }
 
 /**
@@ -136,7 +160,7 @@ interface PartyCardProps {
  * des équipes. Tant que la partie est en cours, un clic sur une équipe la désigne gagnante et ouvre
  * la saisie du score du perdant, comme le clic sur un triangle de la case de l'ancienne version.
  */
-export function PartyCard({ state, party, number, showPlayers, inline = false, showRound = false }: PartyCardProps) {
+export function PartyCard({ state, party, number, showPlayers, inline = false }: PartyCardProps) {
   const dialogs = useDialogs()
   const playable = state.status === 'START' && party.winner === null
 
@@ -164,27 +188,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false, s
 
   const finished = party.winner !== null
 
-  const correct = () => {
-    const recordedWinner = party.winner
-    if (recordedWinner === null) return
-    const recordedScore = recordedWinner === party.teamA ? party.pointsB : party.pointsA
-    dialogs.open((close) => (
-      <ScoreDialog
-        state={state}
-        party={party}
-        winner={recordedWinner}
-        correction
-        close={close}
-        onScore={async (winner, loserScore) => {
-          if (winner === recordedWinner && loserScore === recordedScore) return
-          const file = dialogs.check(
-            await window.pm.dispatch(state.id, { type: 'correctResult', partyId: party.id, winner, loserScore })
-          )
-          if (file) upsertContest(file)
-        }}
-      />
-    ))
-  }
+  const correct = useCorrection(state)
 
   const correctButton = finished && (
     <button
@@ -192,7 +196,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false, s
       className="party-correct"
       title={t('score_correct')}
       aria-label={t('score_correct_label', { number, round: party.round })}
-      onClick={correct}
+      onClick={() => correct(party)}
     >
       <Icon icon={faPen} />
     </button>
@@ -207,7 +211,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false, s
         <span className="party-team-body">
           <span className="party-team-name">
             {side === 'winner' && <Icon icon={faTrophy} />}
-            {t('team', { id: teamId })}
+            {teamLabel(state, teamId)}
           </span>
           {showPlayers && players && <span className="party-team-players">{players}</span>}
         </span>
@@ -226,27 +230,26 @@ export function PartyCard({ state, party, number, showPlayers, inline = false, s
       </button>
     ) : (
       // Même geste que la saisie : un clic sur le résultat le corrige. Au clavier, le crayon fait la même chose.
-      <div className={className} onClick={finished ? correct : undefined}>
+      <div className={className} onClick={finished ? () => correct(party) : undefined}>
         {content}
       </div>
     )
   }
 
-  const label = `${t('party_number', { number })} : ${t('team', { id: party.teamA })} ${t('versus')} ${t('team', { id: party.teamB })}`
+  const label = `${t('party_number', { number })} : ${teamLabel(state, party.teamA)} ${t('versus')} ${teamLabel(state, party.teamB)}`
   const separator = <span className="party-versus">{t('versus')}</span>
 
   if (inline) {
     return (
-      <article className={`party-row card${finished ? ' finished' : ''}`} aria-label={label}>
+      <article className="party-row card" aria-label={label}>
         <span className="party-row-number">
-          {showRound ? t('party_of_round', { round: party.round, number }) : t('party_number', { number })}
+          {t('party_number', { number })}
           <TerrainBadge party={party} />
           <PartyTime party={party} />
         </span>
         {row(party.teamA, party.pointsA)}
         {separator}
         {row(party.teamB, party.pointsB)}
-        {correctButton}
       </article>
     )
   }
@@ -269,7 +272,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false, s
 }
 
 /** Terrain de la partie, ou « En attente » tant qu'aucun terrain n'est libre. */
-function TerrainBadge({ party }: { party: Party }) {
+export function TerrainBadge({ party }: { party: Party }) {
   if (party.terrain !== null) {
     return (
       <span className="terrain-badge">
@@ -303,7 +306,7 @@ function useMinutes(party: Party): number | null {
  * Durée de la partie : pastille jaune tant qu'elle se joue, chronomètre discret une fois terminée.
  * La couleur suffit à distinguer les deux ; le texte complet est lu par les lecteurs d'écran.
  */
-function PartyTime({ party }: { party: Party }) {
+export function PartyTime({ party }: { party: Party }) {
   const minutes = useMinutes(party)
   if (isWaitingForTerrain(party) || minutes === null) return null
   const running = party.winner === null

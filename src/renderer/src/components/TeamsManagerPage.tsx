@@ -1,43 +1,42 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  faCircleCheck,
   faCircleInfo,
-  faDisplay,
   faFlagCheckered,
   faHandPointer,
-  faListOl,
   faMagnifyingGlass,
-  faPersonWalkingArrowRight,
-  faUserPlus,
-  faXmark
+  faUserPlus
 } from '@fortawesome/free-solid-svg-icons'
 import {
   canFinish,
-  currentPartyOf,
   isRoundComplete,
   displayedTeams,
-  finishedPartiesOf,
-  findTeam,
-  FORMATION_SIZE,
-  hasWithdrawn,
+  entersPlayers,
+  entriesOf,
+  findEntry,
+  entrySize,
   isEditable,
   LABELS,
+  MINIMUM_SCRUM_PLAYERS,
   MINIMUM_TEAMS,
   partiesInProgress,
   playerCount,
+  isRotating,
   replay,
   type ContestState
 } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
+import { entriesLabel, formationLabel, scrumTeamsLabel } from '../lib/format'
 import { LateTeamButton } from './LateTeam'
 import { PartyCard } from './PartyCard'
 import { TerrainsStat } from './Terrains'
 import { NextRoundPanel, useRoundActions } from './RoundActions'
 import { RankingTable } from './RankingTable'
 import { TeamCard } from './TeamCard'
+import { TeamDetails } from './TeamDetails'
 import { Icon, StatusBadge } from './ui'
-import { track } from '../lib/analytics'
 
 /** Recherche sur le nom d'un joueur ou le numéro d'équipe. */
 function matches(search: string, teamId: number, players: string[]): boolean {
@@ -65,13 +64,17 @@ function Stat({ value, label }: { value: number; label: string }) {
 export function TeamsManagerPage({ state }: { state: ContestState }) {
   const dialogs = useDialogs()
   const editable = isEditable(state.status)
-  const size = FORMATION_SIZE[state.configuration.formation]
+  // Mêlée : on inscrit des joueurs seuls, un par un ; si elle est tournante, on les suit jusqu'à la fin.
+  const single = entersPlayers(state)
+  const size = entrySize(state)
   const lastRound = state.rounds.at(-1)
 
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [players, setPlayers] = useState<string[]>(['', '', ''])
   const [selectedTeam, setSelectedTeam] = useState<number | null>(null)
+  /** Mêlée : dernier joueur inscrit, confirmé sous le champ sans fenêtre à fermer. */
+  const [lastPlayer, setLastPlayer] = useState<string | null>(null)
   const firstField = useRef<HTMLInputElement>(null)
 
   // Recherche différée de 250 ms, comme dans l'ancienne version.
@@ -82,7 +85,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
 
   // Une équipe retirée (suppression, annulation) ne reste pas sélectionnée.
   useEffect(() => {
-    if (selectedTeam !== null && !state.teams.some((team) => team.id === selectedTeam)) setSelectedTeam(null)
+    if (selectedTeam !== null && !entriesOf(state).some((entry) => entry.id === selectedTeam)) setSelectedTeam(null)
   }, [state, selectedTeam])
 
   const teams = useMemo(
@@ -90,24 +93,28 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
     [state, search]
   )
   const inProgress = partiesInProgress(state)
-  const selectedParty = selectedTeam !== null ? currentPartyOf(state, selectedTeam) : undefined
-  const selected = selectedTeam !== null ? findTeam(state, selectedTeam) : undefined
-  const played = selected ? finishedPartiesOf(state, selected.id) : []
+  const selected = selectedTeam !== null ? findEntry(state, selectedTeam) : undefined
   const partyNumber = (partyId: string) => (lastRound?.parties.findIndex((party) => party.id === partyId) ?? 0) + 1
   const done = lastRound ? lastRound.parties.filter((party) => party.winner !== null).length : 0
 
   const addTeam = async () => {
     const entered = players.slice(0, size)
     if (entered.every((name) => name.trim().length === 0)) {
-      void dialogs.message('danger', t('contest_add_team_error'), [t('complete_form')])
+      if (!single) void dialogs.message('danger', t('contest_add_team_error'), [t('complete_form')])
+      firstField.current?.focus()
       return
     }
     const result = await window.pm.dispatch(state.id, { type: 'addTeam', players: entered })
-    const file = dialogs.check(result, t('contest_add_team_error'))
+    const file = dialogs.check(result, t(single ? 'scrum_add_player_error' : 'contest_add_team_error'))
     if (!file) return
     upsertContest(file)
     const id = replay(file).teams.at(-1)?.id ?? state.nextTeamId
     setPlayers(['', '', ''])
+    if (single) {
+      setLastPlayer(entered[0]?.trim() ?? null)
+      firstField.current?.focus()
+      return
+    }
     await dialogs.message('success', t('contest_add_team_success_title'), [
       t('contest_add_team_success_message', {
         players: entered.filter((name) => name.trim()).map((name) => name.trim()).join(', '),
@@ -117,22 +124,17 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
     firstField.current?.focus()
   }
 
-  const withdraw = async (teamId: number) => {
-    const party = currentPartyOf(state, teamId)
-    const opponent = party ? (party.teamA === teamId ? party.teamB : party.teamA) : null
-    const confirmed = await dialogs.confirm('danger', t('withdraw_title', { id: teamId }), [
-      ...(opponent === null ? [] : [t('withdraw_opponent', { id: opponent })]),
-      t('withdraw_message', { id: teamId })
-    ])
-    if (!confirmed) return
-    const file = dialogs.check(await window.pm.dispatch(state.id, { type: 'withdrawTeam', teamId }))
-    if (file) upsertContest(file)
-  }
-
   const { finish } = useRoundActions(state)
   const remaining = inProgress.length
 
-  const missingTeams = Math.max(0, MINIMUM_TEAMS - state.teams.length)
+  const minimum = single ? MINIMUM_SCRUM_PLAYERS : MINIMUM_TEAMS
+  const missing = Math.max(0, minimum - state.teams.length)
+  const startHint = () => {
+    if (missing > 0) return t(single ? 'scrum_hint_missing' : 'start_hint_missing', { count: missing, minimum })
+    return single ? t('scrum_hint_ready', { teams: scrumTeamsLabel(state) }) : t('start_hint_ready')
+  }
+  /** Le nom confirmé disparaît si l'inscription est annulée ou supprimée. */
+  const confirmed = single && lastPlayer !== null && state.teams.some((team) => team.players[0] === lastPlayer)
 
   return (
     <div className="teams-manager">
@@ -145,12 +147,12 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
             <StatusBadge status={state.status} />
             <span>
               {t(LABELS.discipline[state.configuration.discipline][0])} ·{' '}
-              {t(LABELS.formation[state.configuration.formation][0])}
+              {formationLabel(state.configuration)}
             </span>
           </div>
         </div>
         <div className="stats">
-          <Stat value={state.teams.length} label={t('stat_teams')} />
+          {!single && <Stat value={state.teams.length} label={t('stat_teams')} />}
           <Stat value={playerCount(state)} label={t('stat_players')} />
           <Stat value={inProgress.length} label={t('stat_parties')} />
           <TerrainsStat state={state} />
@@ -158,14 +160,14 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
       </header>
 
       <div className="teams-layout">
-        <section className="teams-panel" aria-label={t('teams_title')}>
+        <section className="teams-panel" aria-label={t(single ? 'view_players' : 'teams_title')}>
           <div className="panel-head">
             <label className="search-field">
               <Icon icon={faMagnifyingGlass} />
               <input
                 type="search"
-                placeholder={t('contest_container_search_field_prompt_text')}
-                aria-label={t('contest_container_search_field_prompt_text')}
+                placeholder={t(single ? 'scrum_search' : 'contest_container_search_field_prompt_text')}
+                aria-label={t(single ? 'scrum_search' : 'contest_container_search_field_prompt_text')}
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
               />
@@ -183,7 +185,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
               />
             ))}
             {teams.length === 0 && (
-              <p className="empty-state">{search.trim() ? t('no_team_found') : t('no_team_yet')}</p>
+              <p className="empty-state">{t(single ? (search.trim() ? 'scrum_no_player_found' : 'scrum_no_player_yet') : search.trim() ? 'no_team_found' : 'no_team_yet')}</p>
             )}
           </div>
         </section>
@@ -193,12 +195,11 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
             <div className="panel-section narrow">
               <div className="section-head">
                 <div>
-                  <h2>{t('add_team_title')}</h2>
+                  <h2>{t(single ? 'scrum_add_player_title' : 'add_team_title')}</h2>
                   <p className="section-subtitle">
-                    {t('add_team_formation', {
-                      formation: t(LABELS.formation[state.configuration.formation][0]),
-                      count: size
-                    })}
+                    {single
+                      ? t(isRotating(state.configuration) ? 'scrum_rotating_subtitle' : 'scrum_add_player_subtitle')
+                      : t('add_team_formation', { formation: formationLabel(state.configuration), count: size })}
                   </p>
                 </div>
               </div>
@@ -212,7 +213,7 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                 {Array.from({ length: size }, (_, index) => (
                   <div key={index} className="field">
                     <label className="form-label" htmlFor={`player-${index}`}>
-                      {t('player_number', { number: index + 1 })}
+                      {single ? t('scrum_player_name') : t('player_number', { number: index + 1 })}
                     </label>
                     <input
                       id={`player-${index}`}
@@ -230,92 +231,33 @@ export function TeamsManagerPage({ state }: { state: ContestState }) {
                 <div className="register-actions">
                   <button type="submit" className="btn lg">
                     <Icon icon={faUserPlus} />
-                    {t('contest_add_team')}
+                    {t(single ? 'scrum_add_player' : 'contest_add_team')}
                   </button>
                   <span className="text-muted">{t('add_team_hint')}</span>
                 </div>
+                {single && (
+                  <p className="register-done" role="status">
+                    {confirmed && (
+                      <>
+                        <Icon icon={faCircleCheck} />
+                        <span>
+                          {t('scrum_registered')} <strong>{lastPlayer}</strong> · {entriesLabel(state)}
+                        </span>
+                      </>
+                    )}
+                  </p>
+                )}
               </form>
 
               <p className="note">
                 <Icon icon={faCircleInfo} />
-                {missingTeams > 0
-                  ? t('start_hint_missing', { count: missingTeams, minimum: MINIMUM_TEAMS })
-                  : t('start_hint_ready')}
+                {startHint()}
               </p>
             </div>
           ) : (
             <div className="panel-section">
-              <div className="action-bar">
-                <span className="action-label">{t('public_screens')}</span>
-                <button
-                  type="button"
-                  className="btn outline-secondary"
-                  onClick={() => {
-                    track('public_screen_opened', { kind: 'parties' })
-                    void window.pm.openPublicWindow(state.id, 'parties')
-                  }}
-                >
-                  <Icon icon={faDisplay} />
-                  {t('contest_show_parties_started')}
-                </button>
-                <button
-                  type="button"
-                  className="btn outline-secondary"
-                  onClick={() => {
-                    track('public_screen_opened', { kind: 'ranking' })
-                    void window.pm.openPublicWindow(state.id, 'ranking')
-                  }}
-                >
-                  <Icon icon={faListOl} />
-                  {t('contest_show_ranking')}
-                </button>
-              </div>
-
-              {selectedTeam !== null ? (
-                <>
-                  <div className="section-head">
-                    <h2>{t('selected_team_party', { id: selectedTeam })}</h2>
-                    <button type="button" className="btn outline-secondary" onClick={() => setSelectedTeam(null)}>
-                      <Icon icon={faXmark} />
-                      {t('show_all_parties')}
-                    </button>
-                  </div>
-                  {selectedParty ? (
-                    <>
-                      <PartyCard state={state} party={selectedParty} number={partyNumber(selectedParty.id)} showPlayers inline />
-                      <p className="note">
-                        <Icon icon={faHandPointer} />
-                        {t('click_winner_hint')}
-                      </p>
-                    </>
-                  ) : (
-                    <p className="empty-state">
-                      {t(selected && hasWithdrawn(selected) ? 'team_withdrawn_hint' : 'team_no_party')}
-                    </p>
-                  )}
-                  {played.length > 0 && (
-                    <>
-                      <h3 className="subsection-title">{t('team_played_parties')}</h3>
-                      <div className="party-list">
-                        {played.map(({ party, number }) => (
-                          <PartyCard key={party.id} state={state} party={party} number={number} showPlayers inline showRound />
-                        ))}
-                      </div>
-                    </>
-                  )}
-                  {state.status === 'START' && selected && !hasWithdrawn(selected) && (
-                    <div className="aside-action">
-                      <div>
-                        <h3>{t('withdraw_section')}</h3>
-                        <p className="text-muted">{t('withdraw_hint')}</p>
-                      </div>
-                      <button type="button" className="btn outline-danger" onClick={() => void withdraw(selected.id)}>
-                        <Icon icon={faPersonWalkingArrowRight} />
-                        {t('withdraw_button')}
-                      </button>
-                    </div>
-                  )}
-                </>
+              {selected ? (
+                <TeamDetails state={state} team={selected} partyNumber={partyNumber} onClose={() => setSelectedTeam(null)} />
               ) : state.status === 'START' ? (
                 <>
                   <div className="section-head">

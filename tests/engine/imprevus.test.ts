@@ -11,7 +11,9 @@ import {
   partiesInProgress,
   redo,
   replay,
+  pointsDifference,
   teamRanking,
+  teamResults,
   undo,
   type ContestAction,
   type ContestFile,
@@ -247,3 +249,24 @@ function playRemaining(file: ContestFile): ContestFile {
     file
   )
 }
+
+describe("résultats d'une équipe", () => {
+  it('expliquent ses chiffres au classement, exemptions et tours manqués compris', () => {
+    let file = playCurrentRound(start(5))
+    file = apply(file, { type: 'addLateTeam', players: ['En retard'] })
+    file = playCurrentRound(drawNextRound(file))
+    const state = replay(file)
+    for (const { team, stats: totals } of teamRanking(state)) {
+      const results = teamResults(state, team.id)
+      expect(results.map((result) => result.round)).toEqual([2, 1])
+      expect(results.filter((result) => result.won)).toHaveLength(totals.wins)
+      expect(results.reduce((sum, result) => sum + result.points - result.opponentPoints, 0)).toBe(pointsDifference(totals))
+    }
+    expect(teamResults(state, 6).map((result) => result.kind)).toEqual(['party', 'missed'])
+    expect(state.teams.flatMap((team) => teamResults(state, team.id)).filter((result) => result.kind === 'bye')).toHaveLength(1)
+  })
+
+  it('sont vides avant le démarrage', () => {
+    expect(teamResults(replay(withTeams(4)), 1)).toEqual([])
+  })
+})

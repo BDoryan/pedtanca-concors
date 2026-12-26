@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
 import { faFilePdf, faPrint, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { hasWithdrawn, isWaitingForTerrain, partiesInProgress, playerRanking, pointsDifference, teamRanking, type ContestState } from '@engine/index'
+import { findTeam, hasWithdrawn, isScrum, isWaitingForTerrain, partiesInProgress, playerRanking, pointsDifference, teamRanking, type ContestState } from '@engine/index'
 import type { PrintKind } from '@shared/api'
 import { t } from '@shared/i18n'
 import { useContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { formatDifference, playersOf } from '../lib/format'
+import { formatDifference, playersOf, teamLabel } from '../lib/format'
 import { Icon } from '../components/ui'
 
 /** En-tête commun des feuilles : nom du concours, puis ce que la feuille contient. */
@@ -21,7 +21,8 @@ function SheetHeader({ state, title, details }: { state: ContestState; title: st
 
 /**
  * Feuille des rencontres à afficher près des terrains : une partie par ligne, numéros d'équipe en grand,
- * joueurs en dessous ; puis un index « équipe → partie » pour que chacun se retrouve vite.
+ * joueurs en dessous ; puis un index « équipe → partie » pour que chacun se retrouve vite. À la mêlée,
+ * les joueurs ne connaissent pas encore leur équipe : l'index est celui des joueurs, par ordre alphabétique.
  */
 function Confrontations({ state }: { state: ContestState }) {
   const round = state.rounds.at(-1)
@@ -30,6 +31,11 @@ function Confrontations({ state }: { state: ContestState }) {
   const lookup = parties
     .flatMap((party) => [party.teamA, party.teamB].map((team) => ({ team, number: numbers.get(party.id) ?? 0 })))
     .sort((a, b) => a.team - b.team)
+  const byPlayer = isScrum(state.configuration)
+    ? lookup
+        .flatMap(({ team, number }) => (findTeam(state, team)?.players ?? []).map((player) => ({ player, team, number })))
+        .sort((a, b) => a.player.localeCompare(b.player, 'fr'))
+    : []
   const date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
   return (
@@ -57,10 +63,22 @@ function Confrontations({ state }: { state: ContestState }) {
       </ol>
       {round?.bye != null && parties.length > 0 && (
         <p className="sheet-bye">
-          <strong>{t('print_bye', { team: t('team', { id: round.bye }) })}</strong> {playersOf(state, round.bye)}
+          <strong>{t('print_bye', { team: teamLabel(state, round.bye) })}</strong> {playersOf(state, round.bye)}
         </p>
       )}
-      {lookup.length > 0 && (
+      {byPlayer.length > 0 && (
+        <section className="sheet-lookup players">
+          <h2>{t('print_find_player')}</h2>
+          <ul>
+            {byPlayer.map(({ player, team, number }) => (
+              <li key={player}>
+                <strong>{player}</strong> → {teamLabel(state, team)}, {t('party_number', { number })}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {byPlayer.length === 0 && lookup.length > 0 && (
         <section className="sheet-lookup">
           <h2>{t('print_find_team')}</h2>
           <ul>
@@ -79,7 +97,7 @@ function Confrontations({ state }: { state: ContestState }) {
 function SheetTeam({ state, team }: { state: ContestState; team: number }) {
   return (
     <span className="sheet-team">
-      <span className="sheet-team-id">{t('team', { id: team })}</span>
+      <span className="sheet-team-id">{teamLabel(state, team)}</span>
       <span className="sheet-team-players">{playersOf(state, team)}</span>
     </span>
   )

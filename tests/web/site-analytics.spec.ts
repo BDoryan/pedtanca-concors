@@ -70,7 +70,7 @@ test('vitrine : bandeau des statistiques, page vue sur chaque page, choix commun
   await page.goto('./app/')
   await page.getByRole('dialog', { name: 'Bienvenue !' }).getByRole('button', { name: 'Commencer' }).click()
   await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Aidez-nous à améliorer PedTanca' })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Aidez-nous à améliorer Concors' })).toHaveCount(0)
   await expect.poll(() => requests.length).toBe(4)
   for (const event of events().slice(2)) expect(event).toMatchObject({ distinct_id: id, properties: { platform: 'web', $session_id: session } })
 

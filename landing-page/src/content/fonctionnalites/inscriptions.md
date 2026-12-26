@@ -21,6 +21,12 @@ Choisissez la formation lors de la création du concours. Le formulaire propose 
 
 Le logiciel accepte une équipe dès qu’au moins un nom est renseigné. Si vous voulez imprimer un classement individuel, vérifiez que chaque joueur figure bien dans la liste.
 
+## Inscrire des joueurs seuls à la mêlée
+
+À la création du concours, choisissez **Mêlée**. Vous saisissez alors un seul nom à la fois. PedTanca tire les équipes au sort au démarrage et ajoute quelques triplettes ou doublettes si le compte ne tombe pas juste.
+
+Pour une mêlée tournante, activez **Changer les équipes à chaque tour**. Chacun joue alors avec de nouveaux partenaires, et le classement se fait par joueur.
+
 ## Distinguer deux homonymes
 
 Tapez une partie du nom dans la recherche. PedTanca refuse un nom déjà inscrit, y compris si vous changez seulement les majuscules. Pour deux joueurs appelés Jean Martin, précisez par exemple leur club ou ajoutez un second prénom.

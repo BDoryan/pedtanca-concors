@@ -4,6 +4,7 @@ import { t } from '@shared/i18n'
 import { Num } from '../components/ui'
 import { RankingTable } from '../components/RankingTable'
 import { useContest } from '../lib/contests'
+import { playersOf, teamLabel, teamNumber } from '../lib/format'
 
 const SCROLL_SPEED = 40 // pixels par seconde
 const PAUSE_MS = 3000
@@ -70,13 +71,12 @@ function PublicHeader({ state, subtitle }: { state: ContestState | undefined; su
 
 function Confrontation({ state, party }: { state: ContestState; party: Party }) {
   const { teamA, teamB } = party
-  const players = (id: number) => state.teams.find((team) => team.id === id)?.players.join(', ') ?? ''
   const side = (id: number) => (
     <div className="side">
-      <Num value={id} size={68} />
+      <Num value={teamNumber(state, id)} size={68} />
       <div>
-        <div className="team-id">{t('team', { id })}</div>
-        <div className="team-players">{players(id)}</div>
+        <div className="team-id">{teamLabel(state, id)}</div>
+        <div className="team-players">{playersOf(state, id)}</div>
       </div>
     </div>
   )

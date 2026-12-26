@@ -1,3 +1,4 @@
+import { mkdirSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
@@ -21,8 +22,11 @@ import { COMPOSITIONS, COURSES, DISCIPLINES, FORMATIONS } from '../engine/config
 import { ContestStore } from './store'
 import { Updater } from './updater'
 
-// Dossier de données remplaçable pour les tests de bout en bout.
-if (process.env.PM_USER_DATA) app.setPath('userData', process.env.PM_USER_DATA)
+// Le nom affiché change, mais les concours et les préférences restent dans le profil historique.
+const userData = process.env.PM_USER_DATA ?? join(app.getPath('appData'), 'PetanqueManager')
+mkdirSync(userData, { recursive: true })
+app.setPath('userData', userData)
+app.setPath('sessionData', userData)
 
 const store = new ContestStore(join(app.getPath('userData'), 'contests'))
 let loadErrors: { fileName: string }[] = []
@@ -39,7 +43,7 @@ const configurationSchema = z.object({
 })
 const printKind = z.enum(['confrontations', 'ranking-teams', 'ranking-players'])
 const publicKind = z.enum(['parties', 'ranking'])
-const linkTarget = z.enum(['author', 'repository'])
+const linkTarget = z.enum(['repository', 'pedtanca'])
 
 // ---------------------------------------------------------------------------
 // Fenêtres

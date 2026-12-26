@@ -9,6 +9,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { isRoundComplete, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
+import { playersOf, teamLabel } from '../lib/format'
 import { clampZoom, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from '../lib/zoom'
 import { Icon } from './ui'
 import { PartyCard } from './PartyCard'
@@ -178,11 +179,9 @@ export function ContestBoard({ state, showPlayers, setShowPlayers, zoom, setZoom
                       </header>
                       <div className="party-team">
                         <span className="party-team-body">
-                          <span className="party-team-name">{t('team', { id: round.bye })}</span>
+                          <span className="party-team-name">{teamLabel(state, round.bye)}</span>
                           {showPlayers && (
-                            <span className="party-team-players">
-                              {state.teams.find((team) => team.id === round.bye)?.players.join(', ')}
-                            </span>
+                            <span className="party-team-players">{playersOf(state, round.bye)}</span>
                           )}
                         </span>
                       </div>

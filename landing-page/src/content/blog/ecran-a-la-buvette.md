@@ -16,8 +16,8 @@ Pour faire un essai avant l’arrivée des joueurs, préparez [un concours avec 
 
 ## Montrer les parties en cours
 
-1. Dans le concours démarré, ouvrez **Équipes**.
-2. Dans **Écrans publics**, choisissez **Afficher les parties lancées**.
+1. Dans le concours démarré, cliquez sur **Écran public**, en haut.
+2. Choisissez **Parties en cours**.
 3. Déplacez la nouvelle fenêtre sur le grand écran. Dans l’application de bureau, appuyez sur **F11** pour passer en plein écran.
 
 Si vous utilisez la version web, le navigateur peut ouvrir un nouvel onglet. Détachez-le dans une fenêtre pour pouvoir le déplacer sur le téléviseur.
@@ -26,6 +26,6 @@ Si vous utilisez la version web, le navigateur peut ouvrir un nouvel onglet. Dé
 
 Faites quelques pas en arrière. Les joueurs distinguent-ils leur numéro d’équipe et les noms de leurs adversaires ? Enregistrez un résultat sur l’ordinateur et vérifiez que la rencontre disparaît de l’écran public.
 
-À la fin du concours, utilisez **Afficher le classement** dans la vue **Équipes**. Si la liste est longue, elle défile automatiquement.
+À la fin du concours, cliquez sur **Écran public** et choisissez **Classement**. Si la liste est longue, elle défile automatiquement.
 
 > Les deux écrans utilisent le même ordinateur. Vous pouvez donc les installer dans un boulodrome sans Wi-Fi.

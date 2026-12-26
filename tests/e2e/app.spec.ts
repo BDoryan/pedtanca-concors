@@ -73,7 +73,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
   try {
     let { app, page } = await launch(userData)
 
-    // Accueil : plus de journal de bord, ni d'import, ni de paramètres.
+    // Accueil : le partage des statistiques se règle depuis les paramètres.
     // Première ouverture : présentation du projet, puis « Commencer ».
     const firstRun = page.getByRole('dialog', { name: 'Bienvenue !' })
     await expect(firstRun).toBeVisible()
@@ -85,13 +85,17 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await firstRun.getByRole('button', { name: 'Commencer' }).click()
     await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(page.getByRole('button', { name: /import|export|paramètre|crédit|journal/i })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /import|export|crédit|journal/i })).toHaveCount(0)
+    await expect(page.getByRole('checkbox', { name: 'Partager des statistiques anonymes' })).toHaveCount(0)
     await expect(page.locator('.how-steps li')).toHaveCount(3)
 
     // Mise à jour automatique : désactivée hors application installée, seule la version s'affiche.
-    const updatePanel = page.getByRole('region', { name: 'Mise à jour de PedTanca' })
+    const updatePanel = page.getByRole('region', { name: 'Mise à jour de Concors' })
     await expect(updatePanel.locator('.app-version')).toHaveText(/^Version \d+\.\d+\.\d+$/)
-    await expect(updatePanel.getByRole('button')).toHaveCount(3)
+    const suiteLink = updatePanel.getByRole('link', { name: 'Propulsé par PedTanca' })
+    await expect(suiteLink.getByRole('img', { name: 'PedTanca' })).toBeVisible()
+    await expect(updatePanel.getByText('Créé par')).toHaveCount(0)
+    await expect(updatePanel.getByRole('button')).toHaveCount(2)
     // « Un problème ? Une idée ? » ouvre le formulaire du dépôt (le navigateur est remplacé ici).
     await app.evaluate(({ shell }) => {
       ;(globalThis as { openedUrls?: string[] }).openedUrls = []
@@ -108,12 +112,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     )
     expect(report.searchParams.get('entry.1500313409')).toMatch(/^\d+\.\d+\.\d+$/)
     expect(report.searchParams.get('entry.1783423165')).toMatch(/^Application de bureau \((Windows|MacOS|Linux)\)$/)
-    // Pied : site du créateur et dépôt GitHub.
-    await updatePanel.getByRole('button', { name: 'Doryan Bessiere' }).click()
+    // Pied : suite PedTanca et dépôt GitHub.
+    await suiteLink.click()
     await updatePanel.getByRole('button', { name: 'GitHub' }).click()
     await expect.poll(openedUrls).toEqual([
       report.toString(),
-      'https://www.doryanbessiere.fr',
+      'https://www.pedtanca.fr/',
       'https://github.com/BDoryan/pedtanca-poc'
     ])
     // États envoyés comme le ferait le module de mise à jour.
@@ -138,28 +142,50 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
 
     // Barre latérale : réduite à ses icônes, elle laisse la place au contenu et garde ses boutons.
     const sidebar = page.locator('.sidebar')
+    const brand = sidebar.getByRole('button', { name: 'Concors — Logiciel de concours de pétanque' })
+    const wordmark = brand.locator('.sidebar-wordmark')
+    const tagline = brand.locator('.sidebar-tagline')
+    const mark = brand.locator('.sidebar-mark')
     const contentLeft = async () => (await page.locator('.dashboard-content').boundingBox())!.x
     expect(await contentLeft()).toBe(300)
+    await expect(wordmark).toBeVisible()
+    await expect(mark).toBeVisible()
+    await expect(tagline).toHaveCSS('white-space', 'nowrap')
+    const markBounds = (await mark.boundingBox())!
+    const taglineBounds = (await tagline.boundingBox())!
+    expect((await wordmark.boundingBox())!.y).toBeCloseTo(markBounds.y)
+    expect(taglineBounds.y + taglineBounds.height).toBeCloseTo(markBounds.y + markBounds.height)
+    expect((await brand.boundingBox())!.width).toBeLessThanOrEqual(240)
     await sidebar.getByRole('button', { name: 'Fermer le menu' }).click()
     await expect.poll(contentLeft).toBe(76)
+    await expect(mark).toBeVisible()
+    await expect(wordmark).toBeHidden()
     await expect(sidebar.getByRole('button', { name: 'Tableau de bord' })).toBeVisible()
     await expect(updatePanel).toBeHidden()
     await shot(page, '01b-menu-ferme')
     // Le choix est retenu à la prochaine ouverture.
     await page.reload()
     await expect.poll(contentLeft).toBe(76)
+    await expect(mark).toBeVisible()
+    await brand.click()
+    await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
     await sidebar.getByRole('button', { name: 'Ouvrir le menu' }).click()
     await expect.poll(contentLeft).toBe(300)
+    await expect(wordmark).toBeVisible()
     await expect(updatePanel).toBeVisible()
 
-    // Assistant : une question par écran ; déroulement et composition, sans autre choix possible, ne sont pas demandés.
+    // Assistant : une question par écran ; le déroulement, sans autre choix possible, n'est pas demandé.
     await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
     await expect(page.getByRole('heading', { name: 'Comment s’appelle votre concours ?' })).toBeVisible()
-    await expect(page.locator('.stepper li')).toHaveText(['1Nom', '2Équipes', '3Vérification'])
+    await expect(page.locator('.stepper li')).toHaveText(['1Nom', '2Inscription', '3Équipes', '4Vérification'])
     const next = page.getByRole('button', { name: 'Suivant' })
     await expect(next).toBeDisabled()
     await page.getByLabel('Nom du concours').fill('Concours du dimanche')
     await shot(page, '02-assistant-etape1')
+    await next.click()
+    // Équipes déjà formées : le cas courant, choisi d'avance.
+    await expect(page.getByRole('heading', { name: 'Comment sont formées les équipes ?' })).toBeVisible()
+    await expect(page.getByRole('radio', { name: /Équipes déjà formées/ })).toBeChecked()
     await next.click()
     await expect(page.getByRole('heading', { name: 'Combien de joueurs par équipe ?' })).toBeVisible()
     // Aucune formation n'est choisie d'avance : c'est le seul vrai choix à faire.
@@ -174,6 +200,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // « Modifier » ramène à l'étape concernée, sans rien perdre.
     await summary.getByRole('button', { name: 'Modifier' }).first().click()
     await expect(page.getByLabel('Nom du concours')).toHaveValue('Concours du dimanche')
+    await next.click()
     await next.click()
     await next.click()
     await page.getByRole('button', { name: 'Créer le concours' }).click()
@@ -371,16 +398,22 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     const playing = await mainPanel.locator('.party-row').first().locator('.party-team-name').first().innerText()
     const playingId = playing.replace(/\D/g, '')
     await page.locator('.team-row').filter({ hasText: playing }).click()
-    await expect(page.getByRole('heading', { name: `Partie de l'équipe n°${playingId}` })).toBeVisible()
+    // Fiche de l'équipe : ses chiffres, sa partie en cours et ses résultats.
+    const sheet = page.getByRole('region', { name: `Équipe n°${playingId}` })
+    await expect(sheet.locator('.team-figures dt')).toHaveText(['Classement', 'Victoires', 'Défaites', 'Différence'])
+    await expect(page.getByRole('heading', { name: 'Partie en cours', exact: true })).toBeVisible()
+    await expect(mainPanel.locator('.result-row')).toHaveCount(1)
     await expect(mainPanel.locator('.party-row')).toHaveCount(1)
     await page.getByRole('button', { name: 'Toutes les parties' }).click()
     await expect(mainPanel.locator('.party-row')).toHaveCount(2)
 
     // Correction : la partie du tour 1 se retrouve par son équipe, et le résultat se change sans rien annuler.
     await page.locator('.team-row').filter({ hasText: firstWinner }).click()
-    const old = mainPanel.locator('.party-row.finished').first()
-    await expect(old).toContainText('Tour 1 · Partie')
-    await old.getByRole('button', { name: /^Corriger la partie \d+ du tour 1$/ }).click()
+    // Elle peut être exemptée au tour 2 : on prend sa partie du tour 1.
+    const old = mainPanel.locator('.result-row').filter({ hasText: 'Tour 1 · Partie' })
+    await expect(old).toHaveCount(1)
+    await expect(old.locator('.result-outcome')).toHaveText('Gagnée')
+    await page.getByRole('button', { name: /^Corriger la partie \d+ du tour 1 : Gagnée 13 à \d+$/ }).click()
     const correction = page.getByRole('dialog', { name: 'Corriger le résultat' })
     await expect(correction.locator('.score-button.current')).toHaveCount(1)
     const loserBefore = await correction.locator('.score-side.loser .score-side-name').innerText()
@@ -393,11 +426,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     expect(await correction.locator('.score-side-name').allInnerTexts()).toEqual(places)
     await shot(page, '07d-correction')
     await correction.getByRole('button', { name: '4', exact: true }).click()
-    await expect(old.locator('.party-team.winner .party-team-name')).toHaveText(loserBefore)
-    await expect(old.locator('.party-team.loser .party-points')).toHaveText('4 points')
+    await expect(old.locator('.result-outcome')).toHaveText('Perdue')
+    await expect(old.locator('.result-points')).toHaveText('4 à 13')
+    await expect(old.locator('.result-opponent-name')).toHaveText(loserBefore)
     await shot(page, '07e-equipe-choisie')
     await page.getByRole('button', { name: 'Annuler la dernière action' }).click()
-    await expect(old.locator('.party-team.winner .party-team-name')).not.toHaveText(loserBefore)
+    await expect(old.locator('.result-outcome')).toHaveText('Gagnée')
 
     // Équipe en retard : un nom déjà pris garde le formulaire ouvert, puis elle joue contre l'équipe exemptée.
     await page.getByRole('button', { name: 'Équipe en retard' }).click()
@@ -427,7 +461,9 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await withdraw.getByRole('button', { name: 'Oui' }).click()
     await expect(page.locator('.team-row.withdrawn')).toContainText('Abandon')
     await expect(page.getByRole('button', { name: "Abandon de l'équipe" })).toHaveCount(0)
-    await expect(mainPanel.locator('.party-row.finished .party-points')).toHaveText(['13 points', '6 points'])
+    // Sa partie perdue d'office, et le tour 1 manqué.
+    await expect(mainPanel.locator('.result-points')).toHaveText(['6 à 13', '6 à 13'])
+    await expect(mainPanel.locator('.result-row').last()).toContainText('Arrivée en retard : tour manqué')
     await shot(page, '07h-equipe-abandon')
     await page.getByRole('group', { name: 'Affichage' }).getByRole('button', { name: 'Tableau', exact: true }).click()
     await shot(page, '07i-tableau-corriger')
@@ -440,9 +476,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(mainPanel.locator('.party-row')).toHaveCount(2)
 
     // Écran public des parties lancées.
+    await page.getByRole('button', { name: 'Écran public' }).click()
+    const publicChoice = page.getByRole('dialog', { name: 'Écran public' })
+    await shot(page, '08a-choix-ecran-public')
     const [publicWindow] = await Promise.all([
       app.waitForEvent('window'),
-      page.getByRole('button', { name: 'Afficher les parties lancées' }).click()
+      publicChoice.getByRole('button', { name: 'Parties en cours' }).click()
     ])
     await fitWindows(app)
     await expect(publicWindow.locator('.confrontation')).toHaveCount(2)

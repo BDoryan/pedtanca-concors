@@ -1,6 +1,7 @@
-import logo from '../assets/brand/logo-principal-blanc.svg'
-import logoHorizontal from '../assets/brand/logo-horizontal-blanc.svg'
-import symbol from '../assets/brand/symbole-graphite.svg'
+import concorsLogoLight from '../assets/brand/concors/logo-graphite.svg'
+import concorsCompactDark from '../assets/brand/concors/logo-compact-blanc.svg'
+import concorsWordmarkDark from '../assets/brand/concors/lettrage-blanc.svg'
+import concorsIconDark from '../assets/brand/concors/icone-fond-sombre.svg'
+import pedtancaLogoDark from '../assets/brand/logo-horizontal-blanc.svg'
 
-/** Logos du kit PEDTANCA : Blanc-Menthe sur fond graphite, Graphite-Menthe sur fond clair. */
-export const IMAGES = { logo, logoHorizontal, symbol }
+export const IMAGES = { concorsLogoLight, concorsCompactDark, concorsWordmarkDark, concorsIconDark, pedtancaLogoDark }

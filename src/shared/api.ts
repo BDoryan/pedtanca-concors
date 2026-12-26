@@ -47,7 +47,7 @@ export interface PetanqueApi {
   installUpdate(): Promise<void>
   /** Ouvre le formulaire « Signaler un problème » (Google Forms, sans compte), version et appareil remplis. */
   reportBug(): Promise<void>
-  /** Ouvre le site du créateur ou le dépôt GitHub dans le navigateur. */
+  /** Ouvre un lien du pied de menu dans le navigateur. */
   openLink(target: LinkTarget): Promise<void>
   onUpdateChanged(listener: (status: UpdateStatus) => void): () => void
   /** Version web : sauvegarde d'un concours dans un fichier, et restauration. */

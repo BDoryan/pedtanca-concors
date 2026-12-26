@@ -29,6 +29,7 @@
   --radius-lg: .75rem;
   --line: #dce0e0;
   --body: #4c5357;
+  --discret: #62696e;      /* légendes, dates et précisions : en retrait, mais lisibles */
   --display: 'DM Sans', system-ui, sans-serif;
   font: 100%/1.6 'DM Sans', system-ui, sans-serif;
   color: var(--brown);

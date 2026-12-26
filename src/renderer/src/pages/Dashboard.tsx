@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { faAnglesLeft, faBars, faDownload, faFileImport, faHouse, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faAnglesLeft, faAnglesRight, faBars, faDownload, faFileImport, faGear, faHouse, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { replay, type ContestFile } from '@engine/index'
 import { t } from '@shared/i18n'
 import { ContestContainer } from '../components/ContestContainer'
@@ -11,9 +11,11 @@ import { Icon } from '../components/ui'
 import { upsertContest, useContest, useContests } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { IMAGES } from '../lib/icons'
-import { describe, formationLabel, teamsLabel, Welcome } from './Welcome'
+import { entriesLabel, formationLabel } from '../lib/format'
+import { Settings } from './Settings'
+import { describe, Welcome } from './Welcome'
 
-type View = { kind: 'empty' } | { kind: 'form'; key: number } | { kind: 'contest'; id: string }
+type View = { kind: 'empty' } | { kind: 'form'; key: number } | { kind: 'contest'; id: string } | { kind: 'settings' }
 
 /** Carte d'un concours dans la barre latérale : son nom, son état en un mot, sa formation, sa sauvegarde et sa corbeille. */
 function ContestCard({ file, active, onOpen, onDeleted }: { file: ContestFile; active: boolean; onOpen: () => void; onDeleted: () => void }) {
@@ -33,12 +35,12 @@ function ContestCard({ file, active, onOpen, onDeleted }: { file: ContestFile; a
   return (
     <div className={`contest-pane${active ? ' active' : ''}`}>
       <button type="button" className="contest-pane-open" aria-current={active ? 'page' : undefined} onClick={onOpen}>
-        <span className="title" title={`${file.name} · ${formationLabel(file)}`}>
+        <span className="title" title={`${file.name} · ${formationLabel(file.configuration)}`}>
           {file.name}
         </span>
         <span className="subtitle">
           <span className={`pane-tag ${info.tone}`}>{info.tag}</span>
-          <span className="meta">{teamsLabel(state.teams.length)}</span>
+          <span className="meta">{entriesLabel(state)}</span>
         </span>
       </button>
       <div className="pane-actions">
@@ -158,7 +160,7 @@ export function Dashboard() {
           {t('menu')}
         </button>
         <button type="button" className="mobile-brand" onClick={() => setView({ kind: 'empty' })}>
-          <img src={IMAGES.logoHorizontal} alt="PedTanca" />
+          <img src={IMAGES.concorsCompactDark} alt={t('app_name')} />
         </button>
       </header>
       <div className="sidebar-backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />
@@ -172,11 +174,21 @@ export function Dashboard() {
           aria-label={t(collapsed ? 'sidebar_open' : 'sidebar_close')}
           onClick={() => setCollapsed(!collapsed)}
         >
-          <Icon icon={collapsed ? faBars : faAnglesLeft} size={20} />
+          <Icon icon={collapsed ? faAnglesRight : faAnglesLeft} size={20} />
           {collapsed && <span>{t('menu')}</span>}
         </button>
-        <button type="button" className="brand" title={t('home')} onClick={() => setView({ kind: 'empty' })}>
-          <img className="logo" src={IMAGES.logo} alt="PedTanca" />
+        <button
+          type="button"
+          className="brand"
+          title={t('home')}
+          aria-label={t('app_logo_label')}
+          onClick={() => setView({ kind: 'empty' })}
+        >
+          <img className="sidebar-mark" src={IMAGES.concorsIconDark} alt="" />
+          <span className="sidebar-brand-copy">
+            <img className="sidebar-wordmark" src={IMAGES.concorsWordmarkDark} alt="" />
+            <span className="sidebar-tagline">{t('app_tagline')}</span>
+          </span>
         </button>
         <nav className="sidebar-actions">
           <button
@@ -218,6 +230,20 @@ export function Dashboard() {
           ))}
           {loaded && contests.length === 0 && <p className="empty-list">{t('no_contests')}</p>}
         </div>
+        {analyticsAvailable && (
+          <nav className="sidebar-actions sidebar-bottom" aria-label={t('settings_title')}>
+            <button
+              type="button"
+              className={`sidebar-home${view.kind === 'settings' ? ' active' : ''}`}
+              aria-current={view.kind === 'settings' ? 'page' : undefined}
+              title={collapsed ? t('settings_title') : undefined}
+              onClick={() => setView({ kind: 'settings' })}
+            >
+              <Icon icon={faGear} />
+              <span className="sidebar-label">{t('settings_title')}</span>
+            </button>
+          </nav>
+        )}
         <UpdatePanel />
       </aside>
 
@@ -227,8 +253,9 @@ export function Dashboard() {
         )}
         {view.kind === 'form' && <ContestForm key={view.key} onCreated={(file) => setView({ kind: 'contest', id: file.id })} />}
         {view.kind === 'contest' && <OpenContest id={view.id} />}
+        {view.kind === 'settings' && <Settings />}
       </main>
-      <FirstRunWelcome askConsent={analyticsAvailable && consent === null} />
+      <FirstRunWelcome askConsent={analyticsAvailable && consent === null && view.kind !== 'settings'} />
     </div>
   )
 }

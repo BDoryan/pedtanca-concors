@@ -1,9 +1,9 @@
 {
   "name": "petanquemanager",
-  "productName": "PetanqueManager",
-  "version": "3.1.0",
+  "productName": "Concors",
+  "version": "3.2.0",
   "private": true,
-  "description": "Gestion de concours de pétanque (réécriture TypeScript / Electron)",
+  "description": "Logiciel de concours de pétanque",
   "author": "Doryan BESSIERE",
   "license": "GPL-3.0-or-later",
   "repository": {
@@ -57,7 +57,7 @@
   },
   "build": {
     "appId": "fr.doryanbessiere.petanquemanager",
-    "productName": "PetanqueManager",
+    "productName": "Concors",
     "directories": {
       "output": "dist",
       "buildResources": "resources"
@@ -70,6 +70,7 @@
     ],
     "icon": "resources/icon.png",
     "win": {
+      "executableName": "PetanqueManager",
       "target": [
         "nsis"
       ]
@@ -79,6 +80,7 @@
       "allowToChangeInstallationDirectory": true
     },
     "mac": {
+      "executableName": "PetanqueManager",
       "target": [
         "dmg",
         "zip"
@@ -92,7 +94,7 @@
       ],
       "category": "Utility",
       "maintainer": "Doryan BESSIERE",
-      "synopsis": "Gestion de concours de pétanque"
+      "synopsis": "Logiciel de concours de pétanque"
     },
     "artifactName": "PedTanca-${version}-${os}-${arch}.${ext}",
     "publish": [

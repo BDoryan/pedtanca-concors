@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { faCheck, faChevronLeft, faChevronRight, faPen, faUser, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons'
+import { faCheck, faChevronLeft, faChevronRight, faPen, faShuffle, faUser, faUserGroup, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons'
 import {
   AVAILABLE_COURSES,
   COMPOSITION_FORMATIONS,
@@ -15,6 +15,7 @@ import {
 } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
+import { formationLabel } from '../lib/format'
 import { useDialogs } from '../lib/dialogs'
 import { Icon } from './ui'
 import { track } from '../lib/analytics'
@@ -96,8 +97,8 @@ function Players({ formation }: { formation: Formation }) {
 
 /**
  * Assistant de création, pensé pour des personnes peu habituées à l'informatique : une question par
- * écran, sans jargon. Les étapes où un seul choix est disponible (déroulement, composition) ne sont
- * pas montrées ; elles reviendront d'elles-mêmes quand d'autres choix seront pris en charge.
+ * écran, sans jargon. Une étape où un seul choix est disponible (déroulement) n'est pas montrée ;
+ * elle reviendra d'elle-même quand d'autres choix seront pris en charge.
  */
 export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => void }) {
   const dialogs = useDialogs()
@@ -106,7 +107,11 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
   const [formation, setFormation] = useState<Formation | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const compositions = COURSE_COMPOSITIONS[configuration.course].filter(isCompositionAvailable)
+  // La mêlée tournante n'est pas un choix à part : c'est une option de la mêlée.
+  const compositions = COURSE_COMPOSITIONS[configuration.course].filter(
+    (composition) => isCompositionAvailable(composition) && composition !== 'ROTATING_SCRUM'
+  )
+  const rotating = configuration.composition === 'ROTATING_SCRUM'
   const steps: Step[] = [
     'name',
     ...(AVAILABLE_COURSES.length > 1 ? (['course'] as const) : []),
@@ -201,18 +206,35 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
         )}
 
         {step === 'composition' && (
-          <BigChoices
-            name="composition"
-            label={t('wizard_question_composition')}
-            value={configuration.composition}
-            options={compositions}
-            title={(composition) => t(LABELS.composition[composition][0])}
-            caption={(composition) => t(LABELS.composition[composition][1])}
-            onChange={(composition) => {
-              update({ composition })
-              if (formation && !COMPOSITION_FORMATIONS[composition].includes(formation)) setFormation(null)
-            }}
-          />
+          <>
+            <BigChoices
+              name="composition"
+              label={t('wizard_question_composition')}
+              value={rotating ? 'SCRUM' : configuration.composition}
+              options={compositions}
+              title={(composition) => t(LABELS.composition[composition][0])}
+              caption={(composition) => t(LABELS.composition[composition][1])}
+              visual={(composition) => <Icon icon={composition === 'SELECTION' ? faUserGroup : faShuffle} />}
+              onChange={(composition) => {
+                update({ composition })
+                if (formation && !COMPOSITION_FORMATIONS[composition].includes(formation)) setFormation(null)
+              }}
+            />
+            {configuration.composition !== 'SELECTION' && (
+              <label className="form-switch wizard-option">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={rotating}
+                  onChange={(event) => update({ composition: event.target.checked ? 'ROTATING_SCRUM' : 'SCRUM' })}
+                />
+                <span>
+                  <strong>{t('scrum_rotating_option')}</strong>
+                  <span className="wizard-option-caption">{t(rotating ? 'scrum_rotating_on' : 'scrum_rotating_off')}</span>
+                </span>
+              </label>
+            )}
+          </>
         )}
 
         {step === 'teams' && (
@@ -258,7 +280,7 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
             <div>
               <dt>{t('wizard_summary_teams')}</dt>
               <dd>
-                {t(LABELS.formation[formation][0])} · {playersLabel(formation)} ·{' '}
+                {formationLabel({ ...configuration, formation })} · {playersLabel(formation)} ·{' '}
                 {t(LABELS.discipline[configuration.discipline][0])}
               </dd>
               <button type="button" className="btn outline-secondary sm" onClick={() => goTo('teams')}>

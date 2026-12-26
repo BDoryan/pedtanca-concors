@@ -3,6 +3,17 @@ import { generatePlayerName } from './names'
 import { pairTeams, meetingsOf } from './pairing'
 import { BYE_POINTS_CONCEDED, computeTeamStats, teamRanking, WINNER_POINTS } from './ranking'
 import { MINIMUM_TEAMS } from './rules'
+import {
+  drawRotatingTeams,
+  drawScrumTeams,
+  entersPlayers,
+  entriesOf,
+  isRotating,
+  isScrum,
+  MINIMUM_ROTATING_PLAYERS,
+  MINIMUM_SCRUM_PLAYERS,
+  teamsOfEntry
+} from './scrum'
 import { createRng, randomInt, shuffle, type Rng } from './rng'
 import {
   CONTEST_FILE_FORMAT,
@@ -63,6 +74,7 @@ export function initialState(file: ContestFile): ContestState {
     configuration: file.configuration,
     status: 'WAITING',
     teams: [],
+    entrants: [],
     nextTeamId: 1,
     startOrder: [],
     rounds: [],
@@ -163,8 +175,14 @@ export function applyAction(state: ContestState, action: ContestAction): Contest
   }
 }
 
-function statusForTeams(teamCount: number): ContestStatus {
-  return teamCount >= MINIMUM_TEAMS ? 'READY' : 'WAITING'
+/** Prêt à démarrer : assez d'équipes, ou assez de joueurs pour une mêlée. */
+function statusForEntries(state: ContestState, count: number): ContestStatus {
+  return count >= (isScrum(state.configuration) ? MINIMUM_SCRUM_PLAYERS : MINIMUM_TEAMS) ? 'READY' : 'WAITING'
+}
+
+/** Joueurs par inscription : un seul tant que les équipes ne sont pas tirées, ou si elles changent à chaque tour. */
+export function entrySize(state: ContestState): number {
+  return entersPlayers(state) ? 1 : FORMATION_SIZE[state.configuration.formation]
 }
 
 function assertEditable(state: ContestState): void {
@@ -175,7 +193,7 @@ function assertEditable(state: ContestState): void {
 function checkPlayers(state: ContestState, rawPlayers: readonly string[]): string[] {
   // Comme dans l'ancienne version, une équipe peut être inscrite incomplète :
   // de 1 joueur jusqu'au nombre prévu par la formation. Les champs vides sont ignorés.
-  const size = FORMATION_SIZE[state.configuration.formation]
+  const size = entrySize(state)
   const players = rawPlayers.map((name) => name.trim()).filter((name) => name.length > 0)
   if (players.length === 0 || players.length > size) {
     throw new ContestError('complete_form')
@@ -186,10 +204,13 @@ function checkPlayers(state: ContestState, rawPlayers: readonly string[]): strin
     if (inTeam.has(key)) throw new ContestError('contest_add_player_exception_username_already_used', { name })
     inTeam.add(key)
   }
-  const taken = new Set(state.teams.flatMap((team) => team.players.map((p) => p.toLowerCase())))
+  const taken = new Set(entriesOf(state).flatMap((entry) => entry.players.map((p) => p.toLowerCase())))
   const duplicate = players.find((name) => taken.has(name.toLowerCase()))
   if (duplicate) {
-    throw new ContestError('contest_add_team_exception_players_already_in_list', { username: duplicate })
+    throw new ContestError(
+      entersPlayers(state) ? 'scrum_player_already_registered' : 'contest_add_team_exception_players_already_in_list',
+      { username: duplicate }
+    )
   }
   return players
 }
@@ -198,14 +219,14 @@ function addTeam(state: ContestState, rawPlayers: readonly string[]): ContestSta
   assertEditable(state)
   const players = checkPlayers(state, rawPlayers)
   const teams = [...state.teams, { id: state.nextTeamId, players }]
-  return { ...state, teams, nextTeamId: state.nextTeamId + 1, status: statusForTeams(teams.length) }
+  return { ...state, teams, nextTeamId: state.nextTeamId + 1, status: statusForEntries(state, teams.length) }
 }
 
 function removeTeam(state: ContestState, teamId: number): ContestState {
   assertEditable(state)
   if (!state.teams.some((team) => team.id === teamId)) throw new ContestError('contest_team_not_found')
   const teams = state.teams.filter((team) => team.id !== teamId)
-  return { ...state, teams, status: statusForTeams(teams.length) }
+  return { ...state, teams, status: statusForEntries(state, teams.length) }
 }
 
 function simulate(state: ContestState, count: number, rng: Rng): ContestState {
@@ -213,7 +234,7 @@ function simulate(state: ContestState, count: number, rng: Rng): ContestState {
   if (!Number.isInteger(count) || count < 1 || count > MAX_SIMULATED_TEAMS) {
     throw new ContestError('simulate_invalid_count', { max: String(MAX_SIMULATED_TEAMS) })
   }
-  const size = FORMATION_SIZE[state.configuration.formation]
+  const size = entrySize(state)
   const taken = new Set(state.teams.flatMap((team) => team.players.map((p) => p.toLowerCase())))
   let next = state
   for (let i = 0; i < count; i++) {
@@ -228,18 +249,41 @@ function simulate(state: ContestState, count: number, rng: Rng): ContestState {
   return next
 }
 
+/** Démarrage : une mêlée tire d'abord ses équipes, gardées jusqu'à la fin ; puis le premier tour est tiré. */
 function start(state: ContestState, rng: Rng, at: string | null): ContestState {
   if (state.status !== 'READY') throw new ContestError('contest_not_ready')
+  const { configuration } = state
+  if (isRotating(configuration)) {
+    const startOrder = shuffle(
+      state.teams.map((entrant) => entrant.id),
+      rng
+    )
+    const started: ContestState = { ...state, status: 'START', entrants: state.teams, teams: [], nextTeamId: 1, startOrder, rounds: [] }
+    return drawRotatingRound(started, 1, rng, at)
+  }
+  const teams = isScrum(configuration) ? drawScrumTeams(state.teams, configuration.formation, rng) : state.teams
+  const nextTeamId = isScrum(configuration) ? teams.length + 1 : state.nextTeamId
   const startOrder = shuffle(
-    state.teams.map((team) => team.id),
+    teams.map((team) => team.id),
     rng
   )
-  const started: ContestState = { ...state, status: 'START', startOrder, rounds: [] }
+  const started: ContestState = { ...state, status: 'START', teams, nextTeamId, startOrder, rounds: [] }
   return { ...started, rounds: [generateRound(started, 1, rng, at)] }
 }
 
+/** Tour de mêlée tournante : de nouvelles équipes, qui s'ajoutent à celles des tours d'avant. */
+function drawRotatingRound(state: ContestState, number: number, rng: Rng, at: string | null): ContestState {
+  const { teams, pairs, bye } = drawRotatingTeams(state, number, rng)
+  return {
+    ...state,
+    teams: [...state.teams, ...teams],
+    nextTeamId: state.nextTeamId + teams.length,
+    rounds: [...state.rounds, { number, parties: createParties(state, number, pairs, at), bye }]
+  }
+}
+
 /**
- * Tour suivant du parcours « nombre de parties non défini » en équipes formées :
+ * Tour suivant du parcours « nombre de parties non défini », quand les équipes durent tout le concours :
  * les équipes sont appariées dans l'ordre du classement (1re contre 2e, 3e contre 4e…).
  * Si leur nombre est impair, une équipe est exemptée et gagne 13 à 6 : elle est tirée
  * au sort parmi celles qui ont eu le moins d'exemptions. Les équipes qui ont abandonné ne sont plus tirées.
@@ -274,17 +318,22 @@ export function generateRound(
     bye = drawn.bye
     order = drawn.pairs.flat()
   }
-  const parties: Party[] = []
-  for (let i = 0; i + 1 < order.length; i += 2) {
+  const pairs: [number, number][] = []
+  for (let i = 0; i + 1 < order.length; i += 2) pairs.push([order[i] as number, order[i + 1] as number])
+  return { number, parties: createParties(state, number, pairs, drawnAt), bye }
+}
+
+/** Parties d'un tour qui vient d'être tiré, avec leur terrain. */
+function createParties(state: ContestState, number: number, pairs: readonly [number, number][], drawnAt: string | null): Party[] {
+  return pairs.map(([teamA, teamB], index) => {
     // Avec des terrains : les premières parties reçoivent les terrains 1, 2… ; les autres attendent.
-    const index = parties.length
     const terrain = state.terrains > 0 && index < state.terrains ? index + 1 : null
     const waiting = state.terrains > 0 && terrain === null
-    parties.push({
+    return {
       id: `r${number}-p${index + 1}`,
       round: number,
-      teamA: order[i] as number,
-      teamB: order[i + 1] as number,
+      teamA,
+      teamB,
       winner: null,
       pointsA: null,
       pointsB: null,
@@ -292,9 +341,8 @@ export function generateRound(
       finishedAt: null,
       terrain,
       startedAt: waiting ? null : drawnAt
-    })
-  }
-  return { number, parties, bye }
+    }
+  })
 }
 
 /** Partie qui attend qu'un terrain se libère pour commencer. */
@@ -401,6 +449,15 @@ function addLateTeam(state: ContestState, rawPlayers: readonly string[], playNow
   const current = state.rounds.at(-1)
   if (state.status !== 'START' || !current) throw new ContestError('contest_not_in_progress')
   const players = checkPlayers(state, rawPlayers)
+  if (isRotating(state.configuration)) {
+    // Un joueur seul : il sera placé dans une équipe au prochain tirage.
+    const id = Math.max(...state.entrants.map((entrant) => entrant.id)) + 1
+    return {
+      ...state,
+      entrants: [...state.entrants, { id, players, joinedRound: current.number + 1 }],
+      startOrder: [...state.startOrder, id]
+    }
+  }
   const id = state.nextTeamId
   const opponent = playNow ? lateTeamOpponent(state) : null
   if (playNow && opponent === null) throw new ContestError('contest_late_team_no_opponent')
@@ -435,6 +492,7 @@ function addLateTeam(state: ContestState, rawPlayers: readonly string[], playNow
 function withdrawTeam(state: ContestState, teamId: number, at: string | null): ContestState {
   const current = state.rounds.at(-1)
   if (state.status !== 'START' || !current) throw new ContestError('contest_not_in_progress')
+  if (isRotating(state.configuration)) return withdrawPlayer(state, teamId, current.number)
   const team = findTeam(state, teamId)
   if (!team) throw new ContestError('contest_team_not_found')
   if (hasWithdrawn(team)) throw new ContestError('contest_team_already_withdrawn')
@@ -450,6 +508,20 @@ function withdrawTeam(state: ContestState, teamId: number, at: string | null): C
 }
 
 /**
+ * Départ d'un joueur de mêlée tournante : il n'est plus tiré ensuite. Sa partie en cours n'est pas perdue
+ * d'office, car elle compte aussi pour ses partenaires : l'organisateur saisit le score joué.
+ */
+function withdrawPlayer(state: ContestState, id: number, round: number): ContestState {
+  const player = state.entrants.find((entrant) => entrant.id === id)
+  if (!player) throw new ContestError('scrum_player_not_found')
+  if (hasWithdrawn(player)) throw new ContestError('scrum_player_already_withdrawn')
+  if (state.entrants.filter((entrant) => !hasWithdrawn(entrant)).length <= MINIMUM_ROTATING_PLAYERS) {
+    throw new ContestError('scrum_withdraw_minimum', { minimum: String(MINIMUM_ROTATING_PLAYERS) })
+  }
+  return { ...state, entrants: state.entrants.map((entrant) => (entrant === player ? { ...entrant, withdrawnRound: round } : entrant)) }
+}
+
+/**
  * Tirage du tour suivant, lancé par l'organisateur une fois toutes les parties du tour jouées.
  * Rien n'est tiré d'avance : si le concours s'arrête là, l'exemption d'un tour jamais joué
  * ne donne pas une victoire de plus à une équipe.
@@ -458,6 +530,7 @@ function nextRound(state: ContestState, rng: Rng, at: string | null, noRematch: 
   if (state.status !== 'START') throw new ContestError('contest_not_in_progress')
   const last = state.rounds.at(-1)
   if (!last || !isRoundComplete(state)) throw new ContestError('contest_round_not_complete')
+  if (isRotating(state.configuration)) return drawRotatingRound(state, last.number + 1, rng, at)
   return { ...state, rounds: [...state.rounds, generateRound(state, last.number + 1, rng, at, noRematch)] }
 }
 
@@ -472,7 +545,10 @@ function finish(state: ContestState): ContestState {
   if (!unplayed && !state.autoNextRound && !isRoundComplete(state)) {
     throw new ContestError('contest_round_not_complete')
   }
-  return { ...state, status: 'FINISH', rounds: unplayed ? state.rounds.slice(0, -1) : state.rounds }
+  if (!unplayed) return { ...state, status: 'FINISH' }
+  // Mêlée tournante : les équipes du tour retiré disparaissent avec lui.
+  const teams = state.teams.filter((team) => team.round === undefined || team.round !== last.number)
+  return { ...state, status: 'FINISH', teams, rounds: state.rounds.slice(0, -1) }
 }
 
 // ---------------------------------------------------------------------------
@@ -496,15 +572,17 @@ export function activeTeams(state: ContestState): Team[] {
 export function lateTeamOpponent(state: ContestState): number | null {
   const current = state.rounds.at(-1)
   if (state.status !== 'START' || !current || current.bye === null || isRoundComplete(state)) return null
+  if (isRotating(state.configuration)) return null
   const team = findTeam(state, current.bye)
   return team && !hasWithdrawn(team) ? team.id : null
 }
 
-/** Parties terminées d'une équipe, de la plus récente à la plus ancienne, avec leur numéro dans le tour. */
-export function finishedPartiesOf(state: ContestState, teamId: number): { party: Party; number: number }[] {
+/** Parties terminées d'un inscrit, de la plus récente à la plus ancienne, avec leur numéro dans le tour. */
+export function finishedPartiesOf(state: ContestState, entryId: number): { party: Party; number: number }[] {
+  const teams = new Set(teamsOfEntry(state, entryId).map((team) => team.id))
   return state.rounds
     .flatMap((round) => round.parties.map((party, index) => ({ party, number: index + 1 })))
-    .filter(({ party }) => party.winner !== null && (party.teamA === teamId || party.teamB === teamId))
+    .filter(({ party }) => party.winner !== null && (teams.has(party.teamA) || teams.has(party.teamB)))
     .reverse()
 }
 
@@ -540,13 +618,15 @@ export function partiesInProgress(state: ContestState): Party[] {
   return state.rounds.at(-1)?.parties.filter((party) => party.winner === null) ?? []
 }
 
-/** Partie en cours de l'équipe, s'il y en a une. */
-export function currentPartyOf(state: ContestState, teamId: number): Party | undefined {
-  return partiesInProgress(state).find((party) => party.teamA === teamId || party.teamB === teamId)
+/** Partie en cours d'un inscrit, s'il y en a une. */
+export function currentPartyOf(state: ContestState, entryId: number): Party | undefined {
+  const teams = new Set(teamsOfEntry(state, entryId).map((team) => team.id))
+  return partiesInProgress(state).find((party) => teams.has(party.teamA) || teams.has(party.teamB))
 }
 
-/** Équipes dans l'ordre d'affichage : ordre du tirage une fois le concours lancé. */
+/** Inscrits dans l'ordre d'affichage : ordre du tirage une fois le concours lancé, ou d'inscription pour des joueurs. */
 export function displayedTeams(state: ContestState): Team[] {
+  if (state.entrants.length > 0) return state.entrants
   if (state.startOrder.length === 0) return state.teams
   return state.startOrder
     .map((id) => findTeam(state, id))
@@ -554,5 +634,5 @@ export function displayedTeams(state: ContestState): Team[] {
 }
 
 export function playerCount(state: ContestState): number {
-  return state.teams.reduce((sum, team) => sum + team.players.length, 0)
+  return entriesOf(state).reduce((sum, entry) => sum + entry.players.length, 0)
 }

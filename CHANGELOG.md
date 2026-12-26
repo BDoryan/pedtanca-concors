@@ -13,6 +13,31 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.2.0] — 26 décembre 2026
+
+### Ajouté
+
+- Mêlée : les joueurs s'inscrivent seuls, un nom après l'autre, et les équipes sont tirées au sort au démarrage.
+  Par défaut, elles restent les mêmes jusqu'à la fin. Il faut au moins 8 joueurs.
+- Mêlée tournante : une option de la mêlée, « Changer les équipes à chaque tour ». On évite de remettre ensemble
+  les mêmes partenaires. Le classement et les fiches se font par joueur. Un joueur peut arriver en retard ou s'en aller.
+- Mêlée : si le compte ne tombe pas juste, quelques triplettes complètent les doublettes, ou l'inverse.
+  Tout le monde joue et personne n'est exempté au premier tour. La répartition s'affiche avant de démarrer.
+- Mêlée : la feuille des rencontres liste les joueurs par ordre alphabétique, avec leur équipe et leur partie.
+
+### Modifié
+
+- Le logiciel s'appelle désormais Concors, une application de la suite PedTanca. Son nouveau logo reste visible quand le menu est replié, et vos concours restent accessibles comme avant.
+- Le choix de partager les statistiques se trouve dans « Paramètres ».
+- Création d'un concours : une question de plus, « Comment sont formées les équipes ? ».
+- Écran public : un seul bouton, dans la barre du haut. On choisit ensuite ce que les joueurs verront,
+  les parties en cours ou le classement.
+- Fiche d'une équipe : son classement, ses victoires, ses défaites et sa différence de points s'affichent en haut.
+  Chaque résultat dit s'il est gagné ou perdu, avec le score et l'adversaire ; un clic le corrige.
+  Les exemptions et les tours manqués apparaissent aussi.
+- L'abandon d'une équipe se trouve maintenant en haut de sa fiche.
+- Les précisions sous les titres et les choix sont plus discrètes : l'essentiel se lit d'abord.
+
 ## [3.1.0] — 26 décembre 2026
 
 ### Ajouté

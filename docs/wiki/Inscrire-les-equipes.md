@@ -13,6 +13,13 @@ Le nombre de champs dépend de la formation. Une inscription comprend au minimum
 
 Les noms déjà inscrits dans ce concours sont refusés, même avec une casse différente. Pour deux personnes qui ont exactement le même nom, ajoutez un élément distinctif à leur nom.
 
+## Inscrire les joueurs d'une mêlée
+
+1. Saisissez le nom d'un joueur dans **Nom du joueur**.
+2. Appuyez sur **Entrée**, ou cliquez sur **Inscrire ce joueur**. Son nom est confirmé sous le champ, et vous pouvez saisir le suivant.
+
+À partir de 8 joueurs, PedTanca indique les équipes que le tirage formera. En doublette, jusqu'à trois triplettes peuvent compléter le tirage ; en triplette, jusqu'à cinq doublettes. Le nombre d'équipes est toujours pair : personne n'est exempté au premier tour.
+
 ## Retrouver une équipe
 
 Dans la zone de recherche **Joueur ou n° d'équipe**, saisissez une partie du nom ou le numéro de l'équipe.
@@ -34,6 +41,6 @@ Le bouton **Simulation** de la barre d'outils ajoute des équipes fictives à la
 
 ## Quand peut-on démarrer ?
 
-Il faut au minimum 4 équipes. Le bouton **Démarrer le concours** devient disponible lorsque ce minimum est atteint.
+Il faut au minimum 4 équipes, ou 8 joueurs pour une mêlée. Le bouton **Démarrer le concours** devient disponible lorsque ce minimum est atteint.
 
 **Prochaine étape** — [Démarrer le concours](Demarrer-le-concours.md).

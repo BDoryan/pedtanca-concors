@@ -1,9 +1,9 @@
-import { hasWithdrawn, pointsDifference, teamRanking, type ContestState } from '@engine/index'
+import { entersPlayers, hasWithdrawn, pointsDifference, teamRanking, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
-import { formatDifference } from '../lib/format'
+import { entryLabel, formatDifference } from '../lib/format'
 import { Num } from './ui'
 
-/** Classement des équipes (ContestRanking) : #, joueurs, victoires, défaites, différence de points. */
+/** Classement des équipes, ou des joueurs d'une mêlée tournante (ContestRanking) : #, joueurs, victoires, défaites, différence de points. */
 export function RankingTable({ state, big = false }: { state: ContestState; big?: boolean }) {
   const ranking = teamRanking(state)
   return (
@@ -27,8 +27,8 @@ export function RankingTable({ state, big = false }: { state: ContestState; big?
                 <span className="sr-only">{rank.position}</span>
               </td>
               <td className="name">
-                <span className="team-name">{t('team', { id: rank.team.id })}</span>
-                <span className="team-players"> — {rank.team.players.join(', ')}</span>
+                <span className="team-name">{entryLabel(state, rank.team)}</span>
+                {!entersPlayers(state) && <span className="team-players"> — {rank.team.players.join(', ')}</span>}
                 {hasWithdrawn(rank.team) && <span className="badge neutral">{t('team_withdrawn')}</span>}
               </td>
               <td>{rank.stats.wins}</td>

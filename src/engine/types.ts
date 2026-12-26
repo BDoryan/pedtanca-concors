@@ -11,6 +11,9 @@ export interface Team {
   joinedRound?: number
   /** Tour pendant (ou après) lequel l'équipe a abandonné : elle n'est plus tirée ensuite. */
   withdrawnRound?: number
+  /** Mêlée tournante : tour pour lequel l'équipe a été tirée, et son numéro dans ce tour (1, 2…). */
+  round?: number
+  number?: number
 }
 
 export interface Party {
@@ -99,6 +102,11 @@ export interface ContestState {
   status: ContestStatus
   /** Équipes dans l'ordre d'inscription. */
   teams: Team[]
+  /**
+   * Mêlée tournante démarrée : les joueurs inscrits, chacun comme une « équipe » d'une personne.
+   * Les équipes de `teams` ne durent alors qu'un tour. Vide pour les autres concours.
+   */
+  entrants: Team[]
   nextTeamId: number
   /** Ordre tiré au sort au démarrage ; départage les égalités au classement. */
   startOrder: number[]

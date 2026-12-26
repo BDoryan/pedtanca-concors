@@ -54,11 +54,12 @@ export const COMPOSITION_FORMATIONS: Record<Composition, readonly Formation[]> =
 }
 
 /**
- * Périmètre de la v1 : un seul déroulement et une seule composition sont actifs.
- * Les autres restent affichés, grisés, dans l'assistant.
+ * Ce que le logiciel sait faire aujourd'hui : un seul déroulement, en équipes formées ou à la mêlée,
+ * tournante ou non.
+ * L'assistant ne montre que ces choix.
  */
 export const AVAILABLE_COURSES: readonly Course[] = ['FRAMING_NO_LIMIT']
-export const AVAILABLE_COMPOSITIONS: readonly Composition[] = ['SELECTION']
+export const AVAILABLE_COMPOSITIONS: readonly Composition[] = ['SELECTION', 'SCRUM', 'ROTATING_SCRUM']
 
 export const DEFAULT_CONFIGURATION: ContestConfiguration = {
   discipline: 'PETANQUE',
