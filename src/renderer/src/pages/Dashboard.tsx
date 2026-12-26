@@ -2,22 +2,23 @@ import { useEffect, useRef, useState } from 'react'
 import { faAnglesLeft, faAnglesRight, faBars, faComments, faDownload, faFileImport, faGear, faHouse, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { replay, type ContestFile } from '@engine/index'
 import { t } from '@shared/i18n'
-import { accountSummary } from '../components/Account'
+import { SidebarAccount } from '../components/Account'
 import { ContestContainer } from '../components/ContestContainer'
 import { ContestForm } from '../components/ContestForm'
 import { FirstRunWelcome } from '../components/FirstRunWelcome'
 import { analyticsAvailable, track, useConsent } from '../lib/analytics'
+import { useReminders } from '../components/Reminders'
 import { UpdatePanel } from '../components/UpdatePanel'
 import { Icon } from '../components/ui'
 import { useCloud } from '../lib/cloud'
 import { upsertContest, useContest, useContests } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { IMAGES } from '../lib/icons'
-import { entriesLabel, formationLabel } from '../lib/format'
+import { contestSummary, entriesLabel, formationLabel } from '../lib/format'
 import { Settings } from './Settings'
 import { describe, Welcome } from './Welcome'
 
-type View = { kind: 'empty' } | { kind: 'form'; key: number } | { kind: 'contest'; id: string } | { kind: 'settings' }
+type View = { kind: 'empty' } | { kind: 'form'; key: number } | { kind: 'contest'; id: string } | { kind: 'settings'; key: number; signIn: boolean }
 
 /** Carte d'un concours dans la barre latérale : son nom, son état en un mot, sa formation, sa sauvegarde et sa corbeille. */
 function ContestCard({ file, active, online, onOpen, onDeleted }: { file: ContestFile; active: boolean; online: boolean; onOpen: () => void; onDeleted: () => void }) {
@@ -108,7 +109,6 @@ export function Dashboard() {
   const startupDone = useRef(false)
 
   const cloud = useCloud()
-  const account = accountSummary(cloud)
   // Un concours modifié sur deux appareils : on prévient une fois que les deux versions sont là.
   const announced = useRef(0)
   useEffect(() => {
@@ -144,6 +144,12 @@ export function Dashboard() {
       setView({ kind: 'form', key: Date.now() })
     }
   }, [contests, loaded, view])
+
+  const openSettings = (signIn: boolean) => setView({ kind: 'settings', key: Date.now(), signIn })
+
+  useReminders(loaded && view.kind === 'empty' && !(analyticsAvailable && consent === null), contests, cloud, () =>
+    openSettings(true)
+  )
 
   // Écrans étroits : la barre latérale devient un menu, refermé dès qu'on a choisi où aller.
   const [menuOpen, setMenuOpen] = useState(false)
@@ -255,7 +261,11 @@ export function Dashboard() {
             title={collapsed ? t('report_bug') : undefined}
             onClick={() => {
               track('feedback_opened')
-              void window.pm.reportBug()
+              const open = view.kind === 'contest' ? contests.find((contest) => contest.id === view.id) : undefined
+              void window.pm.reportBug({
+                screen: `${window.innerWidth} × ${window.innerHeight}`,
+                contest: open && contestSummary(replay(open))
+              })
             }}
           >
             <Icon icon={faComments} />
@@ -263,23 +273,15 @@ export function Dashboard() {
           </button>
           <button
             type="button"
-            className="sidebar-link"
-            title={collapsed ? account.label : undefined}
-            onClick={() => setView({ kind: 'settings' })}
-          >
-            <Icon icon={account.icon} />
-            <span className="sidebar-label">{account.label}</span>
-          </button>
-          <button
-            type="button"
             className={`sidebar-link${view.kind === 'settings' ? ' active' : ''}`}
             aria-current={view.kind === 'settings' ? 'page' : undefined}
             title={collapsed ? t('settings_title') : undefined}
-            onClick={() => setView({ kind: 'settings' })}
+            onClick={() => openSettings(false)}
           >
             <Icon icon={faGear} />
             <span className="sidebar-label">{t('settings_title')}</span>
           </button>
+          <SidebarAccount status={cloud} collapsed={collapsed} onOpen={() => openSettings(!cloud?.email || cloud.state === 'signin')} />
         </nav>
         <UpdatePanel />
       </aside>
@@ -290,9 +292,12 @@ export function Dashboard() {
         )}
         {view.kind === 'form' && <ContestForm key={view.key} onCreated={(file) => setView({ kind: 'contest', id: file.id })} />}
         {view.kind === 'contest' && <OpenContest id={view.id} />}
-        {view.kind === 'settings' && <Settings />}
+        {view.kind === 'settings' && <Settings key={view.key} signIn={view.signIn} />}
       </main>
-      <FirstRunWelcome askConsent={analyticsAvailable && consent === null && view.kind !== 'settings'} />
+      <FirstRunWelcome
+        askConsent={analyticsAvailable && consent === null && view.kind !== 'settings'}
+        onSignIn={cloud && !cloud.email ? () => openSettings(true) : undefined}
+      />
     </div>
   )
 }

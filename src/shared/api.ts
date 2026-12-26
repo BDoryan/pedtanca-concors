@@ -1,3 +1,4 @@
+import type { BugReportContext } from './bugReport'
 import type { ContestAction, ContestConfiguration, ContestFile } from '../engine'
 import type { LinkTarget } from './links'
 
@@ -31,6 +32,8 @@ export type UpdateStatus = UpdateState & { current: string }
 export interface CloudStatus {
   /** Compte connecté dans Concors ; null : concours sur cet appareil seulement. */
   email: string | null
+  /** Prénom et nom ; vide si le compte n'en a pas. */
+  name: string
   /** signin : reconnexion nécessaire ; full : plus de place ; outdated : concours d'une version plus récente. */
   state: 'off' | 'syncing' | 'synced' | 'offline' | 'signin' | 'full' | 'outdated' | 'error'
   /** Déjà connecté sur le site avec cette adresse, mais pas encore dans Concors. */
@@ -60,8 +63,8 @@ export interface PetanqueApi {
   getUpdateStatus(): Promise<UpdateStatus>
   checkForUpdates(): Promise<void>
   installUpdate(): Promise<void>
-  /** Ouvre le formulaire « Signaler un problème » (Google Forms, sans compte), version et appareil remplis. */
-  reportBug(): Promise<void>
+  /** Ouvre le formulaire « Un problème ? Une idée ? » du site, déjà rempli de ce qui aide à comprendre. */
+  reportBug(context: BugReportContext): Promise<void>
   /** Ouvre un lien du pied de menu dans le navigateur. */
   openLink(target: LinkTarget): Promise<void>
   onUpdateChanged(listener: (status: UpdateStatus) => void): () => void

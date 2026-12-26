@@ -49,6 +49,13 @@ export function entriesLabel(state: ContestState): string {
   return entersPlayers(state) ? counted(count, 'scrum_players_one', 'scrum_players_many') : teamsLabel(count)
 }
 
+/** Un concours en une ligne, sans aucun nom : pour décrire un problème. */
+export function contestSummary(state: ContestState): string {
+  const { configuration, rounds, status } = state
+  const step = status === 'START' && rounds.length > 0 ? turnLabel(state, rounds.length) : statusLabel(status)
+  return [formationLabel(configuration), t(LABELS.course[configuration.course][0]), entriesLabel(state), step].join(', ')
+}
+
 /** Équipes que le tirage de la mêlée formera : « 4 doublettes et 2 triplettes ». */
 export function scrumTeamsLabel(state: ContestState): string {
   const sizes = scrumTeamSizes(state.teams.length, state.configuration.formation)

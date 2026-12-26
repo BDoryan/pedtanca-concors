@@ -130,8 +130,12 @@ function config(): Partial<PostHogConfig> {
       maskAttributeFn: (name, value) => maskAttribute(name, value, hide),
       maskCapturedNetworkRequestFn: (request) => ({ ...request, name: hide(request.name) })
     },
-    // Sur le web, l'adresse ne contient rien de personnel : les événements partent tels quels.
-    before_send: (event) => (event && window.pm.platform !== 'web' ? scrub(event, hide) : event)
+    before_send: (event) => {
+      // Refus : le dernier morceau, encore en mémoire quand l'enregistrement s'arrête, est jeté.
+      if (!event || !wanted) return null
+      // Sur le web, l'adresse ne contient rien de personnel : les événements partent tels quels.
+      return window.pm.platform === 'web' ? event : scrub(event, hide)
+    }
   }
 }
 

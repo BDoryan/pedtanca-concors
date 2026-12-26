@@ -68,9 +68,9 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
   ])
   await report.waitForLoadState()
   const reportUrl = new URL(report.url())
-  expect(reportUrl.hostname).toBe('docs.google.com')
-  expect(reportUrl.searchParams.get('entry.1500313409')).toMatch(/^\d+\.\d+\.\d+$/)
-  expect(reportUrl.searchParams.get('entry.1783423165')).toBe('Navigateur web (Google Chrome, Firefox, Edge, ...)')
+  expect(reportUrl.origin + reportUrl.pathname).toBe('https://www.pedtanca.fr/signaler/')
+  expect(reportUrl.searchParams.get('version')).toMatch(/^\d+\.\d+\.\d+$/)
+  expect(reportUrl.searchParams.get('appareil')).toMatch(/navigateur/)
   await report.close()
 
   // Création d'un concours et de 4 équipes.

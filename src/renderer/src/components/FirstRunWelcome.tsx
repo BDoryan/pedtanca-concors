@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { faGithub } from '@fortawesome/free-brands-svg-icons'
-import { faArrowRight, faCookieBite, faGraduationCap, faHandHoldingHeart, faHouseLock, faUnlock } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRight, faCloudArrowUp, faCookieBite, faGraduationCap, faHandHoldingHeart, faHouseLock, faUnlock } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { t } from '@shared/i18n'
 import { setConsent, type Consent } from '../lib/analytics'
@@ -73,7 +73,7 @@ function ConsentBanner() {
 }
 
 /** La présentation ne revient pas si seule la question des statistiques reste en attente. */
-export function FirstRunWelcome({ askConsent }: { askConsent: boolean }) {
+export function FirstRunWelcome({ askConsent, onSignIn }: { askConsent: boolean; onSignIn?: () => void }) {
   const [open, setOpen] = useState(() => !alreadySeen())
   const start = useRef<HTMLButtonElement>(null)
 
@@ -120,6 +120,28 @@ export function FirstRunWelcome({ askConsent }: { askConsent: boolean }) {
             </li>
           ))}
         </ul>
+
+        {onSignIn && (
+          <div className="first-run-account">
+            <span className="first-run-icon">
+              <Icon icon={faCloudArrowUp} />
+            </span>
+            <span>
+              <strong>{t('first_run_account_title')}</strong>
+              <span className="first-run-text">{t('first_run_account_text')}</span>
+            </span>
+            <button
+              type="button"
+              className="btn outline-secondary"
+              onClick={() => {
+                close()
+                onSignIn()
+              }}
+            >
+              {t('cloud_sign_in')}
+            </button>
+          </div>
+        )}
 
         <footer className="first-run-actions">
           <button type="button" className="btn outline-secondary" onClick={() => void window.pm.openLink('repository')}>

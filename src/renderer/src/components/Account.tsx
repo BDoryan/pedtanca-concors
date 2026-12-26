@@ -1,29 +1,76 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { faCloud, faCloudArrowUp, faRightToBracket, faTriangleExclamation, type IconDefinition } from '@fortawesome/free-solid-svg-icons'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import {
+  faCircleCheck,
+  faCloud,
+  faCloudArrowUp,
+  faRightToBracket,
+  faTriangleExclamation,
+  type IconDefinition
+} from '@fortawesome/free-solid-svg-icons'
 import type { CloudStatus, Result } from '@shared/api'
 import { t } from '@shared/i18n'
 import { useCloud } from '../lib/cloud'
 import { useDialogs } from '../lib/dialogs'
+import { SettingsRow } from './SettingsRow'
 import { Icon } from './ui'
 
-type State = CloudStatus['state']
+const ATTENTION: CloudStatus['state'][] = ['signin', 'full', 'outdated', 'error']
 
-/** Ligne du menu : un mot sur l'état du compte, et l'accès à ses réglages. */
-export function accountSummary(status: CloudStatus | null): { label: string; icon: IconDefinition } {
-  const state = status?.state ?? 'off'
-  if (state === 'off') return { label: t('cloud_sign_in'), icon: faRightToBracket }
+/** État de l'enregistrement en ligne en un ou deux mots, avec son icône. */
+function summary(state: CloudStatus['state']): { label: string; icon: IconDefinition } {
   if (state === 'syncing') return { label: t('cloud_short_syncing'), icon: faCloudArrowUp }
-  if (state === 'synced' || state === 'offline') return { label: t(`cloud_short_${state}`), icon: faCloud }
-  return { label: t(state === 'signin' ? 'cloud_short_signin' : 'cloud_short_problem'), icon: faTriangleExclamation }
+  if (ATTENTION.includes(state)) {
+    return { label: t(state === 'signin' ? 'cloud_short_signin' : 'cloud_short_problem'), icon: faTriangleExclamation }
+  }
+  return { label: t(state === 'offline' ? 'cloud_short_offline' : 'cloud_short_synced'), icon: faCloud }
 }
 
-const NEEDS_ATTENTION: State[] = ['signin', 'full', 'outdated', 'error']
+function Initial({ name }: { name: string }) {
+  return (
+    <span className="account-initial" aria-hidden="true">
+      {name.charAt(0).toUpperCase()}
+    </span>
+  )
+}
 
-function SignIn({ email: known }: { email: string }) {
+/** Bas du menu : qui est connecté et si tout est enregistré, ou de quoi se connecter. */
+export function SidebarAccount({ status, collapsed, onOpen }: { status: CloudStatus | null; collapsed: boolean; onOpen: () => void }) {
+  if (!status) return null
+  if (!status.email) {
+    return (
+      <button type="button" className="sidebar-link" title={collapsed ? t('cloud_sign_in') : undefined} onClick={onOpen}>
+        <Icon icon={faRightToBracket} />
+        <span className="sidebar-label">{t('cloud_sign_in')}</span>
+      </button>
+    )
+  }
+  const name = status.name || status.email
+  const { label, icon } = summary(status.state)
+  const calm = status.state === 'synced' || status.state === 'syncing'
+  const full = `${t('cloud_signed_in_as', { name })}. ${label}`
+  return (
+    <button type="button" className="sidebar-account" title={full} aria-label={full} onClick={onOpen}>
+      <Initial name={name} />
+      <span className="sidebar-account-copy">
+        <span>{calm ? t('cloud_connected') : label}</span>
+        <strong>{name}</strong>
+      </span>
+      <Icon icon={icon} size={16} />
+    </button>
+  )
+}
+
+function SignIn({ email: known, focus }: { email: string; focus: boolean }) {
   const [email, setEmail] = useState(known)
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const first = useRef<HTMLInputElement>(null)
+  const second = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (focus) (known ? second : first).current?.focus()
+  }, [focus, known])
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -42,6 +89,7 @@ function SignIn({ email: known }: { email: string }) {
           {t('cloud_email')}
         </label>
         <input
+          ref={first}
           id="account-email"
           className="form-control"
           type="email"
@@ -57,6 +105,7 @@ function SignIn({ email: known }: { email: string }) {
           {t('cloud_password')}
         </label>
         <input
+          ref={second}
           id="account-password"
           className="form-control"
           type="password"
@@ -70,28 +119,22 @@ function SignIn({ email: known }: { email: string }) {
       <p className="account-error" role="alert">
         {error}
       </p>
-      <div className="settings-actions">
-        <button type="submit" className="btn" disabled={busy}>
-          {t(busy ? 'cloud_signing_in' : 'cloud_sign_in')}
-        </button>
-        <button type="button" className="btn outline-secondary" onClick={() => void window.pm.openLink('signUp')}>
-          {t('cloud_sign_up')}
-        </button>
-        <button type="button" className="account-link" onClick={() => void window.pm.openLink('forgottenPassword')}>
-          {t('cloud_forgotten')}
-        </button>
-      </div>
+      <button type="submit" className="btn block" disabled={busy}>
+        {t(busy ? 'cloud_signing_in' : 'cloud_sign_in')}
+      </button>
+      <button type="button" className="account-link" onClick={() => void window.pm.openLink('forgottenPassword')}>
+        {t('cloud_forgotten')}
+      </button>
     </form>
   )
 }
 
-/** Compte facultatif : connexion, état de la copie en ligne, déconnexion. */
-export function Account() {
+/** Pas connecté : à quoi sert le compte, et de quoi se connecter. */
+function SignedOut({ status, focus }: { status: CloudStatus; focus: boolean }) {
   const dialogs = useDialogs()
-  const status = useCloud()
   const [otherAccount, setOtherAccount] = useState(false)
   const [busy, setBusy] = useState(false)
-  const connected = Boolean(status?.email)
+  const suggested = otherAccount ? null : status.suggested
 
   // Seulement ici, et pas à chaque ouverture : sans compte, Concors n'appelle pas l'API de lui-même.
   // Sur ordinateur, l'application ne partage pas la connexion du navigateur : il n'y a rien à chercher.
@@ -99,79 +142,115 @@ export function Account() {
     if (window.pm.platform === 'web') void window.pm.cloudFindSession()
   }, [])
 
-  if (!status) return null
-
-  const act = async (action: () => Promise<Result<null>>) => {
+  const useSession = async () => {
     setBusy(true)
-    dialogs.check(await action())
+    dialogs.check(await window.pm.cloudUseSession())
     setBusy(false)
-  }
-  const signOut = async () => {
-    if (await dialogs.confirm('primary', t('cloud_sign_out_title'), [t('cloud_sign_out_message')])) {
-      setOtherAccount(true)
-      await act(() => window.pm.cloudSignOut())
-    }
   }
 
   return (
+    <div className="account-signed-out">
+      <div>
+        <p>{t('cloud_intro')}</p>
+        <ul className="account-benefits">
+          {['cloud_benefit_devices', 'cloud_benefit_safe', 'cloud_benefit_optional'].map((key) => (
+            <li key={key}>
+              <Icon icon={faCircleCheck} />
+              {t(key)}
+            </li>
+          ))}
+        </ul>
+        <p>{t('cloud_content')}</p>
+        <button type="button" className="btn outline-secondary" onClick={() => void window.pm.openLink('signUp')}>
+          {t('cloud_sign_up')}
+        </button>
+      </div>
+      {suggested ? (
+        <div className="account-form">
+          <p className="account-suggested">
+            {t('cloud_suggested')} <strong>{suggested}</strong>
+          </p>
+          <button type="button" className="btn block" disabled={busy} onClick={() => void useSession()}>
+            {t('cloud_use_session')}
+          </button>
+          <button type="button" className="account-link" onClick={() => setOtherAccount(true)}>
+            {t('cloud_other_account')}
+          </button>
+        </div>
+      ) : (
+        <SignIn email="" focus={focus} />
+      )}
+    </div>
+  )
+}
+
+function SignedIn({ status, focus }: { status: CloudStatus; focus: boolean }) {
+  const dialogs = useDialogs()
+  const [busy, setBusy] = useState(false)
+  const email = status.email ?? ''
+  const { icon } = summary(status.state)
+
+  const signOut = async () => {
+    if (!(await dialogs.confirm('primary', t('cloud_sign_out_title'), [t('cloud_sign_out_message')]))) return
+    setBusy(true)
+    const result: Result<null> = await window.pm.cloudSignOut()
+    setBusy(false)
+    dialogs.check(result)
+  }
+
+  return (
+    <>
+      <SettingsRow
+        mark={<Initial name={status.name || email} />}
+        title={status.name || email}
+        text={status.name ? email : undefined}
+      >
+        <button type="button" className="btn outline-secondary" disabled={busy} onClick={() => void signOut()}>
+          {t('cloud_sign_out')}
+        </button>
+      </SettingsRow>
+      <SettingsRow
+        live
+        title={
+          <span className={`account-state${ATTENTION.includes(status.state) ? ' attention' : ''}`}>
+            {t('cloud_saving')}
+            <Icon icon={icon} />
+          </span>
+        }
+        text={t(`cloud_state_${status.state}`)}
+      >
+        {status.state !== 'signin' && (
+          <button
+            type="button"
+            className="btn outline-secondary"
+            disabled={status.state === 'syncing'}
+            onClick={() => void window.pm.cloudSync()}
+          >
+            {t('cloud_sync')}
+          </button>
+        )}
+      </SettingsRow>
+      {status.state === 'signin' && <SignIn email={email} focus={focus} />}
+      {status.elsewhere > 0 && (
+        <p>{status.elsewhere === 1 ? t('cloud_elsewhere_one') : t('cloud_elsewhere', { count: status.elsewhere })}</p>
+      )}
+      <SettingsRow title={t('cloud_profile')} text={t('cloud_profile_text')}>
+        <button type="button" className="btn outline-secondary" onClick={() => void window.pm.openLink('account')}>
+          {t('cloud_manage')}
+        </button>
+      </SettingsRow>
+    </>
+  )
+}
+
+/** Compte facultatif : connexion, état de la copie en ligne, déconnexion. */
+export function Account({ focus }: { focus: boolean }) {
+  const status = useCloud()
+  if (!status) return null
+  return (
     <section className="settings-card card" aria-labelledby="settings-account">
       <h2 id="settings-account">{t('cloud_title')}</h2>
-      {!connected && (
-        <>
-          <p>{t('cloud_intro')}</p>
-          <p>{t('cloud_content')}</p>
-          {status.suggested && !otherAccount ? (
-            <>
-              <p className="account-who">
-                {t('cloud_suggested')} <strong>{status.suggested}</strong>
-              </p>
-              <div className="settings-actions">
-                <button type="button" className="btn" disabled={busy} onClick={() => void act(() => window.pm.cloudUseSession())}>
-                  {t('cloud_use_session')}
-                </button>
-                <button type="button" className="btn outline-secondary" onClick={() => setOtherAccount(true)}>
-                  {t('cloud_other_account')}
-                </button>
-              </div>
-            </>
-          ) : (
-            <SignIn email="" />
-          )}
-        </>
-      )}
-      {connected && (
-        <>
-          <p className="account-who">
-            {t('cloud_connected')} <strong>{status.email}</strong>
-          </p>
-          <p className={`account-state${NEEDS_ATTENTION.includes(status.state) ? ' attention' : ''}`} role="status">
-            <Icon icon={accountSummary(status).icon} />
-            {t(`cloud_state_${status.state}`)}
-          </p>
-          {status.elsewhere > 0 && (
-            <p>{status.elsewhere === 1 ? t('cloud_elsewhere_one') : t('cloud_elsewhere', { count: status.elsewhere })}</p>
-          )}
-          {status.state === 'signin' && <SignIn email={status.email ?? ''} />}
-          <div className="settings-actions">
-            {status.state !== 'signin' && (
-              <button
-                type="button"
-                className="btn outline-secondary"
-                disabled={status.state === 'syncing'}
-                onClick={() => void window.pm.cloudSync()}
-              >
-                {t('cloud_sync')}
-              </button>
-            )}
-            <button type="button" className="btn outline-secondary" onClick={() => void window.pm.openLink('account')}>
-              {t('cloud_manage')}
-            </button>
-            <button type="button" className="btn outline-secondary" disabled={busy} onClick={() => void signOut()}>
-              {t('cloud_sign_out')}
-            </button>
-          </div>
-        </>
-      )}
+      {status.email ? <SignedIn status={status} focus={focus} /> : <SignedOut status={status} focus={focus} />}
     </section>
   )
 }

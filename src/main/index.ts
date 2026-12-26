@@ -90,6 +90,7 @@ const configurationSchema = z.object({
 })
 const printKind = z.enum(['confrontations', 'confrontations-players', 'ranking-teams', 'ranking-players'])
 const publicKind = z.enum(['parties', 'parties-players', 'ranking', 'ranking-players'])
+const reportContext = z.object({ screen: z.string().max(40), contest: z.string().max(200).optional() })
 const linkTarget = z.enum(Object.keys(LINKS) as [LinkTarget, ...LinkTarget[]])
 
 // ---------------------------------------------------------------------------
@@ -300,9 +301,9 @@ function registerIpc(): void {
   handle(IPC.openLink, (_event, target) => {
     void shell.openExternal(LINKS[linkTarget.parse(target)])
   })
-  handle(IPC.reportBug, () => {
+  handle(IPC.reportBug, (_event, context) => {
     const device = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'macos' : 'linux'
-    void shell.openExternal(bugReportUrl({ version: app.getVersion(), device }))
+    void shell.openExternal(bugReportUrl({ ...reportContext.parse(context), version: app.getVersion(), device }))
   })
 }
 
