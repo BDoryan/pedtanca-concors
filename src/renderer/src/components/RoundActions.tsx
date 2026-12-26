@@ -1,8 +1,9 @@
 import { faCircleCheck, faFlagCheckered, faShuffle } from '@fortawesome/free-solid-svg-icons'
-import { isRotating, isRoundComplete, newSeed, type ContestState } from '@engine/index'
+import { canDrawNextRound, championOf, hasPools, isRotating, isRoundComplete, newSeed, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
+import { teamLabel, turnLabel } from '../lib/format'
 import { Icon } from './ui'
 import { track } from '../lib/analytics'
 
@@ -29,6 +30,30 @@ export function useRoundActions(state: ContestState) {
   return { drawNextRound, finish }
 }
 
+/** Ce que propose la fin d'un tour : le texte, et le tirage suivant s'il y en a un. */
+function nextStep(state: ContestState, last: number): { message: string; draw: string | null } {
+  if (!hasPools(state.configuration)) {
+    return {
+      message: t(isRotating(state.configuration) ? 'scrum_round_complete_message' : 'round_complete_message'),
+      draw: t('draw_next_round', { round: last + 1 })
+    }
+  }
+  if (!canDrawNextRound(state)) {
+    const [a, b] = [championOf(state, 'A'), championOf(state, 'B')]
+    return {
+      message: [
+        a !== null ? t(state.configuration.consolation ? 'pools_champion_a' : 'pools_champion', { team: teamLabel(state, a) }) : '',
+        state.configuration.consolation && b !== null ? t('pools_champion_b', { team: teamLabel(state, b) }) : ''
+      ]
+        .filter(Boolean)
+        .join(' '),
+      draw: null
+    }
+  }
+  const step = Math.min(last, 4)
+  return { message: t(`pools_after_${step}`), draw: t(`pools_draw_${step}`) }
+}
+
 /**
  * Tour terminé : rien n'est tiré d'avance. L'organisateur lance le tour suivant quand les équipes
  * sont prêtes, ou termine le concours avec autant de parties jouées pour chaque équipe.
@@ -37,22 +62,26 @@ export function NextRoundPanel({ state }: { state: ContestState }) {
   const { drawNextRound, finish } = useRoundActions(state)
   const last = state.rounds.at(-1)
   if (!last || !isRoundComplete(state)) return null
+  const turn = turnLabel(state, last.number)
+  const next = nextStep(state, last.number)
 
   return (
-    <section className="next-round card" aria-label={t('round_complete_title', { turn: t('turn', { round: last.number }) })}>
+    <section className="next-round card" aria-label={t('round_complete_title', { turn })}>
       <div className="next-round-text">
         <h3>
           <Icon icon={faCircleCheck} />
-          {t('round_complete_title', { turn: t('turn', { round: last.number }) })}
+          {t('round_complete_title', { turn })}
         </h3>
-        <p>{t(isRotating(state.configuration) ? 'scrum_round_complete_message' : 'round_complete_message')}</p>
+        <p>{next.message}</p>
       </div>
       <div className="next-round-actions">
-        <button type="button" className="btn" onClick={() => void drawNextRound()}>
-          <Icon icon={faShuffle} />
-          {t('draw_next_round', { round: last.number + 1 })}
-        </button>
-        <button type="button" className="btn outline-secondary" onClick={() => void finish()}>
+        {next.draw && (
+          <button type="button" className="btn" onClick={() => void drawNextRound()}>
+            <Icon icon={faShuffle} />
+            {next.draw}
+          </button>
+        )}
+        <button type="button" className={next.draw ? 'btn outline-secondary' : 'btn'} onClick={() => void finish()}>
           <Icon icon={faFlagCheckered} />
           {t('stop_contest')}
         </button>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { faAnglesLeft, faAnglesRight, faBars, faDownload, faFileImport, faGear, faHouse, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faAnglesLeft, faAnglesRight, faBars, faComments, faDownload, faFileImport, faGear, faHouse, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { replay, type ContestFile } from '@engine/index'
 import { t } from '@shared/i18n'
 import { ContestContainer } from '../components/ContestContainer'
@@ -174,8 +174,7 @@ export function Dashboard() {
           aria-label={t(collapsed ? 'sidebar_open' : 'sidebar_close')}
           onClick={() => setCollapsed(!collapsed)}
         >
-          <Icon icon={collapsed ? faAnglesRight : faAnglesLeft} size={20} />
-          {collapsed && <span>{t('menu')}</span>}
+          <Icon icon={collapsed ? faAnglesRight : faAnglesLeft} size={16} />
         </button>
         <button
           type="button"
@@ -191,9 +190,13 @@ export function Dashboard() {
           </span>
         </button>
         <nav className="sidebar-actions">
+          <button type="button" className="btn block" title={collapsed ? t('create_contest') : undefined} onClick={create}>
+            <Icon icon={faPlus} />
+            <span className="sidebar-label">{t('create_contest')}</span>
+          </button>
           <button
             type="button"
-            className={`sidebar-home${view.kind === 'empty' ? ' active' : ''}`}
+            className={`sidebar-link${view.kind === 'empty' ? ' active' : ''}`}
             aria-current={view.kind === 'empty' ? 'page' : undefined}
             title={collapsed ? t('home') : undefined}
             onClick={() => setView({ kind: 'empty' })}
@@ -201,23 +204,22 @@ export function Dashboard() {
             <Icon icon={faHouse} />
             <span className="sidebar-label">{t('home')}</span>
           </button>
-          <button type="button" className="btn block" title={collapsed ? t('create_contest') : undefined} onClick={create}>
-            <Icon icon={faPlus} />
-            <span className="sidebar-label">{t('create_contest')}</span>
-          </button>
+        </nav>
+        <div className="section-head-dark">
+          <h2 className="section-title">{t('my_contests')}</h2>
           {window.pm.importContest && (
             <button
               type="button"
-              className="btn outline-light block"
-              title={collapsed ? t('import_contest') : undefined}
+              className="sidebar-restore"
+              title={t('import_contest')}
+              aria-label={t('import_contest')}
               onClick={() => void importContest()}
             >
-              <Icon icon={faFileImport} />
-              <span className="sidebar-label">{t('import_contest')}</span>
+              <Icon icon={faFileImport} size={14} />
+              {t('import_contest_short')}
             </button>
           )}
-        </nav>
-        <h2 className="section-title">{t('my_contests')}</h2>
+        </div>
         <div className="contest-list scroll">
           {contests.map((file) => (
             <ContestCard
@@ -230,20 +232,30 @@ export function Dashboard() {
           ))}
           {loaded && contests.length === 0 && <p className="empty-list">{t('no_contests')}</p>}
         </div>
-        {analyticsAvailable && (
-          <nav className="sidebar-actions sidebar-bottom" aria-label={t('settings_title')}>
-            <button
-              type="button"
-              className={`sidebar-home${view.kind === 'settings' ? ' active' : ''}`}
-              aria-current={view.kind === 'settings' ? 'page' : undefined}
-              title={collapsed ? t('settings_title') : undefined}
-              onClick={() => setView({ kind: 'settings' })}
-            >
-              <Icon icon={faGear} />
-              <span className="sidebar-label">{t('settings_title')}</span>
-            </button>
-          </nav>
-        )}
+        <nav className="sidebar-actions sidebar-bottom" aria-label={t('sidebar_help')}>
+          <button
+            type="button"
+            className="sidebar-link"
+            title={collapsed ? t('report_bug') : undefined}
+            onClick={() => {
+              track('feedback_opened')
+              void window.pm.reportBug()
+            }}
+          >
+            <Icon icon={faComments} />
+            <span className="sidebar-label">{t('report_bug')}</span>
+          </button>
+          <button
+            type="button"
+            className={`sidebar-link${view.kind === 'settings' ? ' active' : ''}`}
+            aria-current={view.kind === 'settings' ? 'page' : undefined}
+            title={collapsed ? t('settings_title') : undefined}
+            onClick={() => setView({ kind: 'settings' })}
+          >
+            <Icon icon={faGear} />
+            <span className="sidebar-label">{t('settings_title')}</span>
+          </button>
+        </nav>
         <UpdatePanel />
       </aside>
 

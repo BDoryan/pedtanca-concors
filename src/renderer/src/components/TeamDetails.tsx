@@ -3,7 +3,9 @@ import {
   currentPartyOf,
   entersPlayers,
   findTeam,
+  hasPools,
   hasWithdrawn,
+  poolOf,
   pointsDifference,
   teamRanking,
   teamResults,
@@ -14,8 +16,9 @@ import {
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
-import { entryLabel, formatDifference, playersOf, teamLabel } from '../lib/format'
+import { entryLabel, formatDifference, partyPlace, playersOf, teamLabel, turnLabel } from '../lib/format'
 import { PartyCard, PartyTime, TerrainBadge, useCorrection } from './PartyCard'
+import { poolIdleText } from './Pools'
 import { Icon, Num } from './ui'
 
 function Figure({ value, label }: { value: string | number; label: string }) {
@@ -43,8 +46,12 @@ function ResultRow({ state, entry, result }: { state: ContestState; entry: Team;
       <span className="result-where">
         <span className="result-round">
           {party
-            ? t('party_of_round', { round: result.round, number: result.number ?? 0 })
-            : t('turn', { round: result.round })}
+            ? hasPools(state.configuration)
+              ? party.bracket
+                ? partyPlace(state, party)
+                : turnLabel(state, result.round)
+              : t('party_of_round', { round: result.round, number: result.number ?? 0 })
+            : turnLabel(state, result.round)}
         </span>
         {party && (
           <span className="result-meta">
@@ -114,6 +121,8 @@ export function TeamDetails({ state, team, partyNumber, onClose }: TeamDetailsPr
   const results = teamResults(state, team.id)
   const withdrawn = hasWithdrawn(team)
   const running = state.status === 'START'
+  const pools = hasPools(state.configuration)
+  const pool = poolOf(state, team.id)
   const single = entersPlayers(state)
   const name = entryLabel(state, team)
   const currentTeam = party && [party.teamA, party.teamB].find((id) => findTeam(state, id)?.players.includes(team.players[0] ?? ''))
@@ -135,7 +144,7 @@ export function TeamDetails({ state, team, partyNumber, onClose }: TeamDetailsPr
     const opponent = party ? (party.teamA === team.id ? party.teamB : party.teamA) : null
     const confirmed = await dialogs.confirm('danger', t('withdraw_title', { id: team.id }), [
       ...(opponent === null ? [] : [t('withdraw_opponent', { id: opponent })]),
-      t('withdraw_message', { id: team.id })
+      t(pools ? 'pools_withdraw_message' : 'withdraw_message', { id: team.id })
     ])
     if (confirmed) await send()
   }
@@ -155,7 +164,12 @@ export function TeamDetails({ state, team, partyNumber, onClose }: TeamDetailsPr
               {name}
               {withdrawn && <span className="badge neutral">{t('team_withdrawn')}</span>}
             </h2>
-            {!single && <p>{team.players.join(', ')}</p>}
+            {!single && (
+              <p>
+                {team.players.join(', ')}
+                {pool !== null && ` · ${t('pool', { number: pool })}`}
+              </p>
+            )}
             {single && currentTeam !== undefined && (
               <p>{t('scrum_current_team', { team: teamLabel(state, currentTeam), players: partnersOf(state, team, currentTeam) })}</p>
             )}
@@ -194,7 +208,7 @@ export function TeamDetails({ state, team, partyNumber, onClose }: TeamDetailsPr
               </p>
             </>
           ) : (
-            <p className="team-idle">{t(single ? (withdrawn ? 'scrum_withdrawn_hint' : 'scrum_no_party') : withdrawn ? 'team_withdrawn_hint' : 'team_no_party')}</p>
+            <p className="team-idle">{pools && !withdrawn ? poolIdleText(state, team.id) : t(single ? (withdrawn ? 'scrum_withdrawn_hint' : 'scrum_no_party') : withdrawn ? 'team_withdrawn_hint' : 'team_no_party')}</p>
           )}
         </section>
       )}

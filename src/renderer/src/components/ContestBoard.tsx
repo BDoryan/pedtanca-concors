@@ -7,9 +7,10 @@ import {
   faPen,
   faUpDownLeftRight
 } from '@fortawesome/free-solid-svg-icons'
-import { isRoundComplete, type ContestState } from '@engine/index'
+import { isRoundComplete, sectionsOf, type ContestState } from '@engine/index'
 import { t } from '@shared/i18n'
-import { playersOf, teamLabel } from '../lib/format'
+import { playersOf, sectionLabel, teamLabel, turnLabel } from '../lib/format'
+import { PoolsOverview } from './Pools'
 import { clampZoom, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from '../lib/zoom'
 import { Icon } from './ui'
 import { PartyCard } from './PartyCard'
@@ -160,14 +161,28 @@ export function ContestBoard({ state, showPlayers, setShowPlayers, zoom, setZoom
     <div className="board" ref={viewport}>
       <PanZoomViewport zoom={zoom} setZoom={setZoom}>
         <div className="board-canvas" style={{ zoom }}>
+          {state.pools.length > 0 && <PoolsOverview state={state} showPlayers={showPlayers} />}
           {state.rounds.map((round) => {
+            const sections = sectionsOf(round)
             const done = round.parties.filter((party) => party.winner !== null).length
             return (
               <section key={round.number} className="round-row">
                 <header className="round-header">
-                  <h2 className="round-title">{t('turn', { round: round.number })}</h2>
+                  <h2 className="round-title">{turnLabel(state, round.number)}</h2>
                   <span className="round-progress">{t('round_progress', { done, total: round.parties.length })}</span>
                 </header>
+                {sections.length > 1 &&
+                  sections.map((section) => (
+                    <div key={`${section.stage}-${section.bracket}`} className="round-section">
+                      <h3>{sectionLabel(state, round.number, section)}</h3>
+                      <div className="round-parties">
+                        {section.parties.map((party) => (
+                          <PartyCard key={party.id} state={state} party={party} number={round.parties.indexOf(party) + 1} showPlayers={showPlayers} />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                {sections.length <= 1 && (
                 <div className="round-parties">
                   {round.parties.map((party, index) => (
                     <PartyCard key={party.id} state={state} party={party} number={index + 1} showPlayers={showPlayers} />
@@ -189,6 +204,7 @@ export function ContestBoard({ state, showPlayers, setShowPlayers, zoom, setZoom
                     </article>
                   )}
                 </div>
+                )}
               </section>
             )
           })}

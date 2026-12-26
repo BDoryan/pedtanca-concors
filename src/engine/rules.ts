@@ -1,4 +1,6 @@
-import { isScrum, MINIMUM_SCRUM_PLAYERS } from './scrum'
+import type { ContestConfiguration } from './configuration'
+import { hasPools, MINIMUM_POOL_TEAMS } from './pools'
+import { isScrum, scrumPlayersFor } from './scrum'
 import type { ContestState } from './types'
 
 /**
@@ -12,17 +14,31 @@ export interface RuleResponse {
 
 export const MINIMUM_TEAMS = 4
 
-/** Contrôles avant démarrage du parcours « nombre de parties non défini ». */
+/** Inscriptions nécessaires pour démarrer : des équipes, ou des joueurs à la mêlée. */
+export function minimumEntries(configuration: ContestConfiguration): number {
+  const teams = hasPools(configuration) ? MINIMUM_POOL_TEAMS : MINIMUM_TEAMS
+  return isScrum(configuration) ? scrumPlayersFor(teams, configuration.formation) : teams
+}
+
+/** Contrôles avant démarrage. */
 export function checkStart(state: ContestState): RuleResponse[] {
   const responses: RuleResponse[] = []
   if (isScrum(state.configuration)) {
     // Mêlée : le tirage forme toujours un nombre pair d'équipes, personne n'est exempté.
-    if (state.teams.length < MINIMUM_SCRUM_PLAYERS) {
-      responses.push({ type: 'REGULATION', key: 'scrum_minimum_players', params: { minimum: String(MINIMUM_SCRUM_PLAYERS) } })
+    const minimum = minimumEntries(state.configuration)
+    if (state.teams.length < minimum) {
+      responses.push({ type: 'REGULATION', key: 'scrum_minimum_players', params: { minimum: String(minimum) } })
     }
     return responses
   }
   const teams = state.teams.length
+  if (hasPools(state.configuration)) {
+    // Un nombre impair ne gêne pas : il y a simplement des poules de trois.
+    if (teams < MINIMUM_POOL_TEAMS) {
+      responses.push({ type: 'REGULATION', key: 'pools_minimum_teams', params: { minimum: String(MINIMUM_POOL_TEAMS) } })
+    }
+    return responses
+  }
   if (teams < MINIMUM_TEAMS) {
     responses.push({ type: 'REGULATION', key: 'framing_rules_four_teams_minumum' })
   }

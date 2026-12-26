@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { isWaitingForTerrain, newSeed, partyMinutes, WINNER_POINTS, type ContestState, type Party } from '@engine/index'
+import { isWaitingForTerrain, isWinnerLocked, newSeed, partyMinutes, WINNER_POINTS, type ContestState, type Party } from '@engine/index'
 import { faCircleInfo, faHourglassHalf, faLocationDot, faPen, faStopwatch, faTrophy } from '@fortawesome/free-solid-svg-icons'
 import { t } from '@shared/i18n'
 import { upsertContest } from '../lib/contests'
 import { DialogFrame, useDialogs } from '../lib/dialogs'
-import { formatMinutes, playersOf, sideOf, teamLabel, teamNumber } from '../lib/format'
+import { formatMinutes, partyPlace, playersOf, sideOf, teamLabel, teamNumber } from '../lib/format'
 import { Icon } from './ui'
 
 interface ScoreDialogProps {
@@ -22,6 +22,8 @@ interface ScoreSideProps {
   teamId: number
   winner: boolean
   points: number | null
+  /** L'équipe gagnante ne peut plus changer : le tour suivant est tiré à partir d'elle. */
+  locked: boolean
   onSelect: () => void
 }
 
@@ -29,12 +31,13 @@ interface ScoreSideProps {
  * Une équipe dans la saisie du score : gagnante (13) ou perdante (score en cours de choix).
  * Un clic la désigne gagnante, comme sur la carte de la partie.
  */
-function ScoreSide({ state, teamId, winner, points, onSelect }: ScoreSideProps) {
+function ScoreSide({ state, teamId, winner, points, locked, onSelect }: ScoreSideProps) {
   return (
     <button
       type="button"
       className={`score-side ${winner ? 'winner' : 'loser'}`}
       aria-pressed={winner}
+      disabled={locked}
       onClick={onSelect}
     >
       <span className="score-side-label">
@@ -61,6 +64,7 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
   const [preview, setPreview] = useState<number | null>(null)
   // Points déjà enregistrés pour l'équipe perdante, à corriger.
   const recorded = correction && winner === party.winner ? (winner === party.teamA ? party.pointsB : party.pointsA) : null
+  const locked = correction && isWinnerLocked(state, party)
   const loser = party.teamA === winner ? party.teamB : party.teamA
   const scores = Array.from({ length: WINNER_POINTS }, (_, score) => score)
   const side = (teamId: number) => (
@@ -69,6 +73,7 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
       teamId={teamId}
       winner={teamId === winner}
       points={teamId === winner ? WINNER_POINTS : (preview ?? recorded)}
+      locked={locked}
       onSelect={() => setWinner(teamId)}
     />
   )
@@ -82,7 +87,7 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
       onDismiss={close}
       wide
     >
-      <p className="score-question first">{t('score_winner_question')}</p>
+      <p className="score-question first">{t(locked ? 'score_winner_locked' : 'score_winner_question')}</p>
       <div className="score-summary" role="group" aria-label={t('score_winner_question')}>
         {side(party.teamA)}
         <span className="score-versus">{t('versus')}</span>
@@ -114,7 +119,7 @@ function ScoreDialog({ state, party, winner: initialWinner, correction = false, 
       </div>
       <p className="score-note">
         <Icon icon={faCircleInfo} />
-        {t(correction ? 'score_correct_note' : 'score_undo_note')}
+        {t(locked ? 'score_locked_note' : correction ? 'score_correct_note' : 'score_undo_note')}
       </p>
     </DialogFrame>
   )
@@ -236,7 +241,8 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
     )
   }
 
-  const label = `${t('party_number', { number })} : ${teamLabel(state, party.teamA)} ${t('versus')} ${teamLabel(state, party.teamB)}`
+  const place = party.pool ? partyPlace(state, party) : ''
+  const label = `${t('party_number', { number })}${place && `, ${place}`} : ${teamLabel(state, party.teamA)} ${t('versus')} ${teamLabel(state, party.teamB)}`
   const separator = <span className="party-versus">{t('versus')}</span>
 
   if (inline) {
@@ -244,6 +250,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
       <article className="party-row card" aria-label={label}>
         <span className="party-row-number">
           {t('party_number', { number })}
+          {place && <span className="party-place">{place}</span>}
           <TerrainBadge party={party} />
           <PartyTime party={party} />
         </span>
@@ -259,6 +266,7 @@ export function PartyCard({ state, party, number, showPlayers, inline = false }:
       <header className="party-head">
         <span className="party-head-main">
           {t('party_number', { number })}
+          {place && <span className="party-place">{place}</span>}
           <TerrainBadge party={party} />
         </span>
         <PartyTime party={party} />

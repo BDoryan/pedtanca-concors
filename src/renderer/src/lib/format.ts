@@ -1,6 +1,9 @@
 import {
   entersPlayers,
   entriesOf,
+  hasPools,
+  knockoutSize,
+  sectionsOf,
   findTeam,
   isRotating,
   isScrum,
@@ -62,6 +65,35 @@ export function teamNumber(state: ContestState, teamId: number): number {
 
 export function teamLabel(state: ContestState, teamId: number): string {
   return t('team', { id: teamNumber(state, teamId) })
+}
+
+type Section = ReturnType<typeof sectionsOf>[number]
+
+const STAGE_KEYS = { OPENING: 'pools_opening', WINNERS: 'pools_winners', LOSERS: 'pools_losers', BARRAGE: 'pools_barrage' } as const
+const KNOCKOUT_KEYS: Record<number, string> = { 0: 'knockout_framing', 2: 'knockout_2', 4: 'knockout_4', 8: 'knockout_8', 16: 'knockout_16', 32: 'knockout_32' }
+
+/** Étape d'un groupe de parties : « Barrages », « Quarts de finale », « Concours B · Finale » ; vide sans poules. */
+export function sectionLabel(state: ContestState, round: number, section: Pick<Section, 'stage' | 'bracket'>): string {
+  if (section.stage) return t(STAGE_KEYS[section.stage])
+  if (!section.bracket) return ''
+  const size = knockoutSize(state, section.bracket, round)
+  const key = KNOCKOUT_KEYS[size]
+  const step = key ? t(key) : t('knockout_many', { count: size })
+  return state.configuration.consolation ? t('knockout_bracket', { bracket: section.bracket, step }) : step
+}
+
+/** Nom d'un tour : « Tour numéro 2 », « Poules, tour 2 », « Demi-finales ». */
+export function turnLabel(state: ContestState, number: number): string {
+  if (!hasPools(state.configuration)) return t('turn', { round: number })
+  if (number <= 3) return t(number === 3 ? 'pools_barrage' : 'pools_turn', { round: number })
+  const round = state.rounds.find((entry) => entry.number === number)
+  const [only, ...others] = round ? sectionsOf(round) : []
+  return only && others.length === 0 ? sectionLabel(state, number, only) : t('knockout_turn', { round: number - 3 })
+}
+
+/** Où se joue une partie : « Poule 2 », « Concours B · Finale » ; vide sans poules. */
+export function partyPlace(state: ContestState, party: Party): string {
+  return party.pool ? t('pool', { number: party.pool }) : sectionLabel(state, party.round, party)
 }
 
 /** Nom d'un inscrit : « Équipe n°3 », ou le nom du joueur. */

@@ -27,6 +27,8 @@ export interface ContestConfiguration {
   course: Course
   composition: Composition
   formation: Formation
+  /** Poules : les équipes éliminées jouent un concours B. */
+  consolation?: boolean
 }
 
 /** Nombre de joueurs par équipe. */
@@ -54,11 +56,11 @@ export const COMPOSITION_FORMATIONS: Record<Composition, readonly Formation[]> =
 }
 
 /**
- * Ce que le logiciel sait faire aujourd'hui : un seul déroulement, en équipes formées ou à la mêlée,
- * tournante ou non.
+ * Ce que le logiciel sait faire aujourd'hui : un nombre de parties au choix ou des poules
+ * avec phase finale, en équipes formées ou à la mêlée, tournante ou non.
  * L'assistant ne montre que ces choix.
  */
-export const AVAILABLE_COURSES: readonly Course[] = ['FRAMING_NO_LIMIT']
+export const AVAILABLE_COURSES: readonly Course[] = ['FRAMING_NO_LIMIT', 'POOLS_DAM']
 export const AVAILABLE_COMPOSITIONS: readonly Composition[] = ['SELECTION', 'SCRUM', 'ROTATING_SCRUM']
 
 export const DEFAULT_CONFIGURATION: ContestConfiguration = {

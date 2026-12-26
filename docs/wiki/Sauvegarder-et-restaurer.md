@@ -16,7 +16,7 @@ Vous pouvez effectuer cette opération à tout moment, y compris au milieu d'un 
 ## Version web — Restaurer une sauvegarde
 
 1. Ouvrez [PedTanca](https://www.pedtanca.fr/app/) sur l'appareil souhaité.
-2. Cliquez sur **Restaurer une sauvegarde** dans le menu latéral.
+2. Dans le menu, cliquez sur **Restaurer**, à côté de **Vos concours**.
 3. Sélectionnez votre fichier JSON de sauvegarde.
 4. Le concours restauré s'ouvre automatiquement avec ses équipes, son avancement et son historique.
 

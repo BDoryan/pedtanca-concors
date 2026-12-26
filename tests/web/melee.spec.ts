@@ -16,6 +16,7 @@ test('mêlée : inscriptions une par une, tirage des équipes au démarrage, feu
   await page.getByLabel('Nom du concours').fill('Mêlée du vendredi')
   const next = page.getByRole('button', { name: 'Suivant' })
   await next.click()
+  await next.click()
   await page.locator('.big-choice', { hasText: 'Mêlée' }).click()
   await shot(page, '1-assistant')
   await next.click()
@@ -82,6 +83,7 @@ test('mêlée tournante : option de la mêlée, nouvelles équipes à chaque tou
   await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
   await page.getByLabel('Nom du concours').fill('Mêlée tournante')
   const next = page.getByRole('button', { name: 'Suivant' })
+  await next.click()
   await next.click()
   // L'option n'apparaît qu'une fois la mêlée choisie.
   const option = page.getByRole('switch', { name: /Changer les équipes à chaque tour/ })

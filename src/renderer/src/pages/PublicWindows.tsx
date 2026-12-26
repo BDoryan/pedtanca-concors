@@ -4,7 +4,7 @@ import { t } from '@shared/i18n'
 import { Num } from '../components/ui'
 import { RankingTable } from '../components/RankingTable'
 import { useContest } from '../lib/contests'
-import { playersOf, teamLabel, teamNumber } from '../lib/format'
+import { partyPlace, playersOf, teamLabel, teamNumber, turnLabel } from '../lib/format'
 
 const SCROLL_SPEED = 40 // pixels par seconde
 const PAUSE_MS = 3000
@@ -61,7 +61,7 @@ function PublicHeader({ state, subtitle }: { state: ContestState | undefined; su
         <h1>{state?.name}</h1>
         <div className="public-subtitle">
           {subtitle}
-          {round !== undefined && state?.status === 'START' && ` · ${t('turn', { round })}`}
+          {round !== undefined && state?.status === 'START' && ` · ${turnLabel(state, round)}`}
         </div>
       </div>
       <Clock />
@@ -71,6 +71,7 @@ function PublicHeader({ state, subtitle }: { state: ContestState | undefined; su
 
 function Confrontation({ state, party }: { state: ContestState; party: Party }) {
   const { teamA, teamB } = party
+  const place = partyPlace(state, party)
   const side = (id: number) => (
     <div className="side">
       <Num value={teamNumber(state, id)} size={68} />
@@ -84,6 +85,7 @@ function Confrontation({ state, party }: { state: ContestState; party: Party }) 
     <div className={`confrontation${isWaitingForTerrain(party) ? ' waiting' : ''}`}>
       {party.terrain !== null && <div className="confrontation-terrain">{t('terrain', { number: party.terrain })}</div>}
       {isWaitingForTerrain(party) && <div className="confrontation-terrain waiting">{t('terrain_waiting')}</div>}
+      {place && <div className="confrontation-place">{place}</div>}
       {side(teamA)}
       <div className="versus">{t('versus')}</div>
       {side(teamB)}

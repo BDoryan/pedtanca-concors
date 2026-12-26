@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
-import { faArrowRotateRight, faCircleCheck, faComments, faDesktop, faDownload, faRotate } from '@fortawesome/free-solid-svg-icons'
-import { faGithub } from '@fortawesome/free-brands-svg-icons'
+import { faArrowRotateRight, faCircleCheck, faDesktop, faDownload } from '@fortawesome/free-solid-svg-icons'
 import type { UpdateStatus } from '@shared/api'
 import { t } from '@shared/i18n'
 import { LINKS } from '@shared/links'
-import { track } from '../lib/analytics'
 import { IMAGES } from '../lib/icons'
 import { Icon } from './ui'
 
-function useUpdateStatus(): UpdateStatus | null {
+/** Version installée et état de la mise à jour, partagés par le menu et les paramètres. */
+export function useUpdateStatus(): UpdateStatus | null {
   const [status, setStatus] = useState<UpdateStatus | null>(null)
   useEffect(() => {
     let active = true
@@ -75,7 +74,7 @@ function UpdateNotice({ status }: { status: UpdateStatus }) {
   }
 }
 
-const RESULT: Partial<Record<UpdateStatus['state'], string>> = {
+export const UPDATE_RESULT: Partial<Record<UpdateStatus['state'], string>> = {
   checking: 'update_checking',
   'up-to-date': 'update_up_to_date',
   error: 'update_error'
@@ -88,13 +87,11 @@ function useInstallAvailable(): boolean {
   return available
 }
 
-/** Pied de la barre latérale : version installée et mise à jour automatique. */
+/** Pied de la barre latérale : une mise à jour s'il y en a une, puis la suite PedTanca et la version. */
 export function UpdatePanel() {
   const status = useUpdateStatus()
   const installAvailable = useInstallAvailable()
   if (!status) return null
-  const result = RESULT[status.state]
-  const canCheck = ['idle', 'up-to-date', 'error'].includes(status.state)
 
   return (
     <section className="update-panel" aria-label={t('update_section')}>
@@ -105,29 +102,6 @@ export function UpdatePanel() {
         </button>
       )}
       <UpdateNotice status={status} />
-      <button
-        type="button"
-        className="btn outline-light sm block"
-        onClick={() => {
-          track('feedback_opened')
-          void window.pm.reportBug()
-        }}
-      >
-        <Icon icon={faComments} />
-        {t('report_bug')}
-      </button>
-      <div className="app-version">
-        <span>
-          {t('update_version', { version: status.current })}
-          {result && ` · ${t(result)}`}
-        </span>
-        {status.state !== 'disabled' && canCheck && (
-          <button type="button" className="link" title={t('update_check')} aria-label={t('update_check')} onClick={() => void window.pm.checkForUpdates()}>
-            <Icon icon={faRotate} />
-            {t('update_check_short')}
-          </button>
-        )}
-      </div>
       <div className="app-credits">
         <a
           className="app-suite"
@@ -144,15 +118,7 @@ export function UpdatePanel() {
           <span>{t('app_powered_by')}</span>
           <img src={IMAGES.pedtancaLogoDark} alt={t('app_suite_name')} />
         </a>
-        <button
-          type="button"
-          className="app-github"
-          aria-label={t('app_github')}
-          title={t('app_github')}
-          onClick={() => void window.pm.openLink('repository')}
-        >
-          <Icon icon={faGithub} size={16} />
-        </button>
+        <span className="app-version">{t('update_version', { version: status.current })}</span>
       </div>
     </section>
   )

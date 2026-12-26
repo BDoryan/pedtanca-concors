@@ -3,7 +3,7 @@ La version actuellement utilisée est affichée en bas du menu latéral.
 ## Rechercher une nouvelle version
 
 1. Connectez votre appareil à internet.
-2. Cliquez sur la flèche circulaire à côté de la version affichée (Rechercher une mise à jour), si elle est disponible.
+2. Ouvrez **Paramètres**, en bas du menu, puis cliquez sur **Vérifier les mises à jour**.
 3. L'application indique si elle est à jour ou si une nouvelle version est disponible.
 
 PedTanca effectue également des vérifications automatiques.

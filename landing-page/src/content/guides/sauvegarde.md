@@ -20,7 +20,7 @@ Copiez ce fichier sur un support conservé par le club. Vous pouvez effectuer ce
 ## Vérifier la reprise
 
 1. Sur le second appareil, ouvrez [la version web](../../app/).
-2. Choisissez **Restaurer une sauvegarde** et sélectionnez le fichier.
+2. Dans le menu, cliquez sur **Restaurer** à côté de **Vos concours** et sélectionnez le fichier.
 3. Vérifiez le nom du concours, le nombre d’équipes et le dernier score enregistré avant de poursuivre.
 
 Si le concours existe déjà, la restauration crée une copie indépendante. L’original reste disponible. Convenez avec les bénévoles de l’ordinateur à utiliser pour la suite afin d’éviter deux séries de résultats divergentes.

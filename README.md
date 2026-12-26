@@ -32,7 +32,8 @@ Il fonctionne **entièrement sans internet** : les concours restent sur votre ap
 
 ## Ce que fait PedTanca
 
-- **Création en 4 étapes** : nom et discipline, déroulement, composition, formation (tête-à-tête, doublette, triplette).
+- **Création guidée** : nom, déroulement, composition, formation (tête-à-tête, doublette, triplette), vérification.
+- **Poules et phase finale** : poules de 3 ou 4 avec barrage, cadrage, tableau jusqu'à la finale, concours B en option.
 - **Inscription des équipes** au clavier, avec recherche par joueur ou par numéro d'équipe.
   Une simulation inscrit des équipes fictives pour essayer.
 - **Tirage des parties** : à chaque tour, les équipes de même niveau se rencontrent, sans rejouer
@@ -113,7 +114,7 @@ Après une première ouverture avec internet, l'application fonctionne **hors li
 > Dans la version web, les concours sont enregistrés dans le navigateur de l'appareil. Pensez à
 > « Télécharger une sauvegarde » (icône sur chaque concours) : vider les données du navigateur les efface,
 > et Safari les efface après 7 jours sans utilisation si l'application n'est pas sur l'écran d'accueil.
-> « Restaurer une sauvegarde » les retrouve, sur le même appareil ou sur un autre.
+> « Restaurer », à côté de « Vos concours », les retrouve, sur le même appareil ou sur un autre.
 
 L'affichage est prévu pour les écrans d'au moins 1024 pixels de large : ordinateur, ou tablette tenue à l'horizontale.
 
@@ -135,7 +136,8 @@ L'affichage est prévu pour les écrans d'au moins 1024 pixels de large : ordina
 
 ## Déroulement d'un concours
 
-PedTanca gère aujourd'hui le **parcours avec nombre de parties non défini**, en **équipes formées** ou à la **mêlée**
+PedTanca gère les **poules avec barrage suivies d'une phase finale** ([règles](docs/wiki/Organiser-des-poules.md)) et le
+**parcours avec nombre de parties non défini**, décrit ci-dessous, en **équipes formées** ou à la **mêlée**
 (équipes tirées au sort au démarrage, ou à chaque tour), avec un score fixe en 13 points.
 
 1. **Inscriptions** : au moins 4 équipes, ou 8 joueurs pour une mêlée. L'ordre de départ est tiré au sort au lancement du concours.
@@ -258,7 +260,7 @@ Le paquet `.deb` règle ces droits à l'installation.
 <summary><b>Statistiques anonymes (PostHog)</b></summary>
 
 Après la présentation, un bandeau propose d'accepter ou de refuser les statistiques. Vous pouvez continuer
-sans répondre. Vous pouvez aussi modifier votre choix en bas du menu. Seul un accord explicite déclenche
+sans répondre. Vous pouvez aussi modifier votre choix dans « Paramètres ». Seul un accord explicite déclenche
 l'envoi des événements suivants à PostHog en Europe.
 
 `app_opened`, `contest_created`, `contest_started`, `round_drawn`, `contest_finished`, `simulation_used`,

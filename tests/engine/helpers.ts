@@ -43,6 +43,8 @@ export function playCurrentRound(file: ContestFile, loserScore = 7, seed = 1): C
   if (!round) throw new Error('aucun tour')
   let current = file
   for (const party of round.parties) {
+    // Déjà gagnée d'office (équipe partie).
+    if (party.winner !== null) continue
     current = dispatch(
       current,
       { type: 'setResult', partyId: party.id, winner: party.teamA, loserScore, seed },

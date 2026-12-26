@@ -3,7 +3,7 @@ import { isRoundComplete, partiesInProgress, replay, teamRanking, type ContestFi
 import { t } from '@shared/i18n'
 import { Icon } from '../components/ui'
 import { track } from '../lib/analytics'
-import { entriesLabel, entryLabel, formationLabel } from '../lib/format'
+import { entriesLabel, entryLabel, formationLabel, turnLabel } from '../lib/format'
 
 const RECENT_CONTESTS = 8
 
@@ -41,7 +41,7 @@ export function describe({ state }: Pick<Entry, 'state'>): { tag: string; tone: 
   }
   const round = state.rounds.at(-1)
   if (state.status === 'START' && round) {
-    const turn = t('turn', { round: round.number })
+    const turn = turnLabel(state, round.number)
     return {
       tag: t('welcome_tag_live'),
       tone: 'live',
@@ -64,7 +64,7 @@ function LiveContest({ entry, onOpen }: { entry: Entry; onOpen: (id: string) => 
   const total = round?.parties.length ?? 0
   const done = total - partiesInProgress(state).length
   const complete = isRoundComplete(state)
-  const turn = round ? t('turn', { round: round.number }) : ''
+  const turn = round ? turnLabel(state, round.number) : ''
   const progress = complete ? t('welcome_live_round_done', { turn }) : t('welcome_live_round', { turn, done, total })
 
   return (

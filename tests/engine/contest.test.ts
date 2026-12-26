@@ -43,9 +43,10 @@ describe('création', () => {
     ).toBe('contest_name_not_defined')
   })
 
-  it("n'accepte que le parcours sans limite, en équipes formées ou à la mêlée", () => {
+  it("accepte le parcours sans limite et les poules avec barrage", () => {
     expect(validateConfiguration(DEFAULT_CONFIGURATION)).toBeNull()
-    expect(validateConfiguration({ ...DEFAULT_CONFIGURATION, course: 'POOLS_DAM' })).toBe(
+    expect(validateConfiguration({ ...DEFAULT_CONFIGURATION, course: 'POOLS_DAM' })).toBeNull()
+    expect(validateConfiguration({ ...DEFAULT_CONFIGURATION, course: 'POOLS_POINTS' })).toBe(
       'contest_configuration_not_available'
     )
     expect(validateConfiguration({ ...DEFAULT_CONFIGURATION, composition: 'ROTATING_SCRUM', formation: 'DOUBLETS' })).toBeNull()

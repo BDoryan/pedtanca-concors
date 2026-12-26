@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { faCheck, faChevronLeft, faChevronRight, faPen, faShuffle, faUser, faUserGroup, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons'
+import { faCheck, faChevronLeft, faChevronRight, faPen, faRotate, faShuffle, faSitemap, faUser, faUserGroup, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons'
 import {
   AVAILABLE_COURSES,
   COMPOSITION_FORMATIONS,
@@ -7,6 +7,7 @@ import {
   DEFAULT_CONFIGURATION,
   DISCIPLINES,
   FORMATION_SIZE,
+  hasPools,
   isCompositionAvailable,
   LABELS,
   type ContestConfiguration,
@@ -135,7 +136,8 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
       return
     }
     if (!formation) return
-    const final = { ...configuration, formation }
+    const { consolation, ...base } = configuration
+    const final: ContestConfiguration = { ...base, formation, ...(hasPools(configuration) && consolation ? { consolation } : {}) }
     setBusy(true)
     const file = dialogs.check(await window.pm.createContest(name.trim(), final), t('add_contest_failed_title'))
     setBusy(false)
@@ -194,15 +196,35 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
         )}
 
         {step === 'course' && (
-          <BigChoices
-            name="course"
-            label={t('wizard_question_course')}
-            value={configuration.course}
-            options={AVAILABLE_COURSES}
-            title={(course) => t(LABELS.course[course][0])}
-            caption={(course) => t(LABELS.course[course][1])}
-            onChange={(course) => update({ course })}
-          />
+          <>
+            <BigChoices
+              name="course"
+              label={t('wizard_question_course')}
+              value={configuration.course}
+              options={AVAILABLE_COURSES}
+              title={(course) => t(LABELS.course[course][0])}
+              caption={(course) => t(LABELS.course[course][1])}
+              visual={(course) => <Icon icon={course === 'POOLS_DAM' ? faSitemap : faRotate} />}
+              onChange={(course) =>
+                // La mêlée tournante n'existe pas avec des poules : les équipes doivent durer.
+                update({ course, ...(COURSE_COMPOSITIONS[course].includes(configuration.composition) ? {} : { composition: 'SCRUM' }) })
+              }
+            />
+            {hasPools(configuration) && (
+              <label className="form-switch wizard-option">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={configuration.consolation ?? false}
+                  onChange={(event) => update({ consolation: event.target.checked })}
+                />
+                <span>
+                  <strong>{t('pools_consolation_option')}</strong>
+                  <span className="wizard-option-caption">{t(configuration.consolation ? 'pools_consolation_on' : 'pools_consolation_off')}</span>
+                </span>
+              </label>
+            )}
+          </>
         )}
 
         {step === 'composition' && (
@@ -220,7 +242,7 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
                 if (formation && !COMPOSITION_FORMATIONS[composition].includes(formation)) setFormation(null)
               }}
             />
-            {configuration.composition !== 'SELECTION' && (
+            {COURSE_COMPOSITIONS[configuration.course].includes('ROTATING_SCRUM') && configuration.composition !== 'SELECTION' && (
               <label className="form-switch wizard-option">
                 <input
                   type="checkbox"
@@ -290,7 +312,13 @@ export function ContestForm({ onCreated }: { onCreated: (file: ContestFile) => v
             </div>
             <div>
               <dt>{t('wizard_summary_course')}</dt>
-              <dd>{t('wizard_summary_course_text')}</dd>
+              <dd>
+                {t(hasPools(configuration) ? (configuration.consolation ? 'pools_summary_consolation' : 'pools_summary') : 'wizard_summary_course_text')}
+              </dd>
+              <button type="button" className="btn outline-secondary sm" onClick={() => goTo('course')}>
+                <Icon icon={faPen} />
+                {t('wizard_change')}
+              </button>
             </div>
           </dl>
         )}
