@@ -13,6 +13,14 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.9.1] — 27 décembre 2026
+
+### Corrigé
+
+- Marca s’ouvre sur marca.pedtanca.fr. Pour retrouver les concours enregistrés sur concors.pedtanca.fr, ouvrez d’abord
+  cette ancienne adresse sur le même appareil et dans le même navigateur. Le transfert s’effectue avant l’ouverture de Marca.
+- Les QR codes déjà distribués continuent de fonctionner. Les nouvelles affiches utilisent l’adresse de Marca.
+
 ## [3.9.0] — 27 décembre 2026
 
 ### Modifié

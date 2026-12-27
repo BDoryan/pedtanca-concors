@@ -26,7 +26,7 @@ import { t } from './i18n'
  * Suivi d'un concours sur téléphone : ce que Marca rend public quand l'organisateur l'active.
  * Tout est préparé ici, sur l'appareil de l'organisateur : quand il cache les noms, ils ne partent pas.
  */
-export const FOLLOW_PAGE = 'https://concors.pedtanca.fr/suivre/'
+export const FOLLOW_PAGE = 'https://marca.pedtanca.fr/suivre/'
 export const followLink = (code: string): string => `${FOLLOW_PAGE}?c=${code}`
 
 /**

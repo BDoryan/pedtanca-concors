@@ -5,15 +5,17 @@ import { parseContestFile } from '@shared/contestFile'
 import { BrowserContestStore } from './storage'
 
 /**
- * Marca en ligne a changé d'adresse : www.pedtanca.fr/app/ mène à concors.pedtanca.fr.
+ * Les anciennes adresses transfèrent les concours du navigateur par étapes jusqu'à marca.pedtanca.fr.
  *
  * Le navigateur range les concours par adresse : une simple redirection les ferait disparaître. L'ancienne
  * adresse ouvre donc d'abord la nouvelle dans un cadre invisible, lui remet les concours et les réglages,
  * attend sa confirmation, puis y mène. Sans internet ou en cas d'échec, le logiciel s'ouvre comme avant.
  * Les concours restent aussi à l'ancienne adresse : rien n'y est effacé.
  */
-const OLD_ORIGIN = 'https://www.pedtanca.fr'
-const NEW_ORIGIN = 'https://concors.pedtanca.fr'
+const ORIGINS = new Map([
+  ['https://www.pedtanca.fr', 'https://concors.pedtanca.fr'],
+  ['https://concors.pedtanca.fr', 'https://marca.pedtanca.fr']
+])
 const RECEPTION = '#/reception'
 const MOVED_KEY = 'pedtanca:moved'
 /** Choix déjà faits, à ne pas redemander. */
@@ -59,9 +61,10 @@ function nextMessage(origin: string, source: () => unknown, timeout: number): Pr
 /** Ancienne adresse. Vrai si la page est en train de mener à la nouvelle. */
 export async function moveToNewAddress(): Promise<boolean> {
   // Les écrans publics et les aperçus déjà ouverts restent où sont leurs concours.
-  if (window.location.origin !== OLD_ORIGIN || /^#\/(public|print)\//.test(window.location.hash)) return false
+  const destination = ORIGINS.get(window.location.origin)
+  if (!destination || /^#\/(public|print)\//.test(window.location.hash)) return false
   const leave = () => {
-    window.location.replace(`${NEW_ORIGIN}/app/${window.location.search}`)
+    window.location.replace(`${destination}/app/${window.location.search}`)
     return true
   }
 
@@ -76,8 +79,8 @@ export async function moveToNewAddress(): Promise<boolean> {
 
     if (root) root.textContent = t('moving')
     frame.hidden = true
-    frame.src = `${NEW_ORIGIN}/app/${RECEPTION}`
-    const answer = (timeout: number) => nextMessage(NEW_ORIGIN, () => frame.contentWindow, timeout)
+    frame.src = `${destination}/app/${RECEPTION}`
+    const answer = (timeout: number) => nextMessage(destination, () => frame.contentWindow, timeout)
     const ready = answer(15_000)
     document.body.append(frame)
     if ((await ready).type !== 'ready') throw new Error('Réponse inattendue')
@@ -88,7 +91,7 @@ export async function moveToNewAddress(): Promise<boolean> {
       if (value !== null) preferences[key] = value
     }
     const received = answer(60_000)
-    frame.contentWindow?.postMessage({ type: 'contests', contests: pending, preferences } satisfies Message, NEW_ORIGIN)
+    frame.contentWindow?.postMessage({ type: 'contests', contests: pending, preferences } satisfies Message, destination)
     const result = await received
     if (result.type !== 'received') throw new Error('Transfert refusé')
     const dates = Object.fromEntries(contests.map((contest) => [contest.id, contest.updatedAt]))
@@ -139,10 +142,12 @@ async function keepOffline(): Promise<boolean> {
 /** Nouvelle adresse, ouverte par l'ancienne dans un cadre invisible. Vrai si c'est le cas : rien à afficher. */
 export function receiveFromOldAddress(): boolean {
   if (window.location.hash !== RECEPTION || window.parent === window) return false
-  const answer = (message: Message) => window.parent.postMessage(message, OLD_ORIGIN)
+  const source = [...ORIGINS].find(([, destination]) => destination === window.location.origin)?.[0]
+  if (!source) return true
+  const answer = (message: Message) => window.parent.postMessage(message, source)
   void (async () => {
     try {
-      const message = nextMessage(OLD_ORIGIN, () => window.parent, 60_000)
+      const message = nextMessage(source, () => window.parent, 60_000)
       answer({ type: 'ready' })
       const data = await message
       if (data.type !== 'contests') throw new Error('Message inattendu')

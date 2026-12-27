@@ -1,16 +1,17 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 /** L'ancienne adresse (www.pedtanca.fr/app/) remet ses concours à la nouvelle, puis y mène. */
-const OLD = 'https://www.pedtanca.fr/app/'
-const NEW = 'https://concors.pedtanca.fr/app/'
+const FIRST = 'https://www.pedtanca.fr/app/'
+const PREVIOUS = 'https://concors.pedtanca.fr/app/'
+const NEW = 'https://marca.pedtanca.fr/app/'
 
-/** Les deux adresses servent la version compilée, comme en ligne. `down` : la nouvelle ne répond pas. */
-async function serve(context: BrowserContext, state: { down: boolean }): Promise<void> {
+/** Les trois adresses servent la version compilée, avec une panne simulée si nécessaire. */
+async function serve(context: BrowserContext, state: { blocked?: string }): Promise<void> {
   // Refusé tout de suite, au lieu d'attendre un service worker bloqué.
   await context.addInitScript('navigator.serviceWorker.register = () => Promise.reject(new Error("bloqué"))')
-  await context.route(/^https:\/\/(www|concors)\.pedtanca\.fr\//, async (route) => {
+  await context.route(/^https:\/\/(www|concors|marca)\.pedtanca\.fr\//, async (route) => {
     const url = new URL(route.request().url())
-    if (state.down && url.hostname.startsWith('concors')) return route.abort('connectionrefused')
+    if (url.hostname === state.blocked) return route.abort('connectionrefused')
     const response = await route.fetch({ url: `http://127.0.0.1:4173${url.pathname}` })
     return route.fulfill({ response })
   })
@@ -33,40 +34,42 @@ test.use({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
 
 test.afterEach(({ context }) => context.unrouteAll({ behavior: 'ignoreErrors' }))
 
-test('ancienne adresse : les concours et les réglages suivent, rien n’est écrasé', async ({ page, context }) => {
-  test.slow()
-  const state = { down: true }
-  await serve(context, state)
+for (const old of [FIRST, PREVIOUS]) {
+  test(`ancienne adresse ${new URL(old).hostname} : les concours et les réglages suivent, rien n’est écrasé`, async ({ page, context }) => {
+    test.slow()
+    const state: { blocked?: string } = { blocked: new URL(old === FIRST ? PREVIOUS : NEW).hostname }
+    await serve(context, state)
 
-  // Nouvelle adresse injoignable : le logiciel s'ouvre sur place, comme avant.
-  await page.goto(OLD)
-  const welcome = page.getByRole('dialog', { name: 'Bienvenue !' })
-  await expect(welcome).toBeVisible({ timeout: 30_000 })
-  await expect(page).toHaveURL(OLD)
-  await welcome.getByRole('button', { name: 'Commencer' }).click()
-  await page.getByRole('region', { name: 'Aidez-nous à améliorer Marca' }).getByRole('button', { name: 'Refuser' }).click()
-  await create(page, 'Concours de novembre')
+    // Nouvelle adresse injoignable : le logiciel s'ouvre sur place, comme avant.
+    await page.goto(old)
+    const welcome = page.getByRole('dialog', { name: 'Bienvenue !' })
+    await expect(welcome).toBeVisible({ timeout: 30_000 })
+    await expect(page).toHaveURL(old)
+    await welcome.getByRole('button', { name: 'Commencer' }).click()
+    await page.getByRole('region', { name: 'Aidez-nous à améliorer Marca' }).getByRole('button', { name: 'Refuser' }).click()
+    await create(page, 'Concours de novembre')
 
-  // Elle répond : on y arrive avec le concours et les choix déjà faits.
-  state.down = false
-  await page.goto(OLD)
-  await expect(page).toHaveURL(NEW, { timeout: 40_000 })
-  await expect(page.locator('.contest-pane')).toHaveText(/Concours de novembre/)
-  await expect(welcome).toHaveCount(0)
-  await expect(page.getByRole('region', { name: 'Aidez-nous à améliorer Marca' })).toHaveCount(0)
+    // Elle répond : on y arrive avec le concours et les choix déjà faits.
+    state.blocked = undefined
+    await page.goto(old)
+    await expect(page).toHaveURL(NEW, { timeout: 40_000 })
+    await expect(page.locator('.contest-pane')).toHaveText(/Concours de novembre/)
+    await expect(welcome).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Aidez-nous à améliorer Marca' })).toHaveCount(0)
 
-  // Supprimé à la nouvelle adresse, il ne revient pas en repassant par l'ancienne.
-  await create(page, 'Concours de décembre')
-  await page.getByRole('button', { name: 'Supprimer « Concours de novembre »' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
-  await expect(page.locator('.contest-pane')).toHaveCount(1)
-  await page.goto(OLD)
-  await expect(page).toHaveURL(NEW, { timeout: 40_000 })
-  await expect(page.locator('.contest-pane')).toHaveText(/Concours de décembre/)
-})
+    // Supprimé à la nouvelle adresse, il ne revient pas en repassant par l'ancienne.
+    await create(page, 'Concours de décembre')
+    await page.getByRole('button', { name: 'Supprimer « Concours de novembre »' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
+    await expect(page.locator('.contest-pane')).toHaveCount(1)
+    await page.goto(old)
+    await expect(page).toHaveURL(NEW, { timeout: 40_000 })
+    await expect(page.locator('.contest-pane')).toHaveText(/Concours de décembre/)
+  })
+}
 
 test('un autre site ne peut ni remettre ni lire de concours', async ({ page, context }) => {
-  await serve(context, { down: false })
+  await serve(context, {})
   await context.route('https://ailleurs.example/', (route) =>
     route.fulfill({
       contentType: 'text/html',

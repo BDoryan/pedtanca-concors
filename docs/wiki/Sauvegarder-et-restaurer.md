@@ -1,6 +1,6 @@
 Vos concours sont enregistrés automatiquement sur votre appareil. Une copie de sauvegarde vous permet de les conserver après une suppression accidentelle ou de les déplacer vers un autre appareil.
 
-Si vous utilisiez autrefois le logiciel sur www.pedtanca.fr/app/, ouvrez cette ancienne adresse une fois avec internet : vos concours sont remis à [concors.pedtanca.fr](https://concors.pedtanca.fr/), qui s'ouvre ensuite.
+Si vous utilisiez [Concors en ligne](https://concors.pedtanca.fr/) ou l’ancienne adresse [www.pedtanca.fr/app/](https://www.pedtanca.fr/app/), rouvrez l’adresse correspondante avec internet, sur le même appareil et dans le même navigateur. Le logiciel y retrouve vos concours, les copie et ouvre [marca.pedtanca.fr](https://marca.pedtanca.fr/).
 
 ## Avec un compte — Copie en ligne automatique
 
@@ -31,7 +31,7 @@ Vous pouvez effectuer cette opération à tout moment, y compris au milieu d'un 
 
 ## Version web — Restaurer une sauvegarde
 
-1. Ouvrez [Marca](https://concors.pedtanca.fr/) sur l'appareil souhaité.
+1. Ouvrez [Marca](https://marca.pedtanca.fr/) sur l'appareil souhaité.
 2. Dans le menu, cliquez sur **Restaurer**, à côté de **Vos concours**.
 3. Sélectionnez votre fichier JSON de sauvegarde.
 4. Le concours restauré s'ouvre automatiquement avec ses équipes, son avancement et son historique.
