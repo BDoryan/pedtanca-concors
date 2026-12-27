@@ -51,9 +51,14 @@ export function entriesLabel(state: ContestState): string {
 
 /** Un concours en une ligne, sans aucun nom : pour décrire un problème. */
 export function contestSummary(state: ContestState): string {
-  const { configuration, rounds, status } = state
-  const step = status === 'START' && rounds.length > 0 ? turnLabel(state, rounds.length) : statusLabel(status)
-  return [formationLabel(configuration), t(LABELS.course[configuration.course][0]), entriesLabel(state), step].join(', ')
+  const { configuration } = state
+  return [formationLabel(configuration), t(LABELS.course[configuration.course][0]), entriesLabel(state), stepLabel(state)].join(', ')
+}
+
+/** Où en est un concours : son tour, ou son état s'il n'a pas commencé ou s'il est terminé. */
+export function stepLabel(state: ContestState): string {
+  const { rounds, status } = state
+  return status === 'START' && rounds.length > 0 ? turnLabel(state, rounds.length) : statusLabel(status)
 }
 
 /** Équipes que le tirage de la mêlée formera : « 4 doublettes et 2 triplettes ». */

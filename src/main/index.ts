@@ -294,6 +294,9 @@ function registerIpc(): void {
   handle(IPC.cloudSync, () => cloud.sync())
   handle(IPC.cloudFindSession, () => cloud.findSession())
   handle(IPC.cloudUseSession, () => cloud.useSession())
+  handle(IPC.cloudKeep, (_event, id, copy, version) =>
+    cloud.keep(contestId.parse(id), contestId.parse(copy), z.enum(['here', 'other']).parse(version))
+  )
 
   handle(IPC.updateStatus, () => updater.status)
   handle(IPC.checkForUpdates, () => updater.check(true))

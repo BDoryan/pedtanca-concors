@@ -8,12 +8,12 @@ Le compte est facultatif. Il est commun au site et à Concors.
 
 1. En bas du menu, cliquez sur **Se connecter**. Pas encore de compte ? Cliquez sur **Créer un compte**.
 2. Saisissez votre adresse e-mail et votre mot de passe.
-3. Vos concours sont copiés dans votre compte, puis à chaque changement. Le menu affiche **Enregistré en ligne**.
+3. Vos concours sont copiés dans votre compte, puis à chaque changement. Dans le menu, chaque concours indique s'il est **Enregistré en ligne**.
 
 Connectez-vous avec le même compte sur un autre appareil : vos concours y arrivent.
 
-- **Sans internet**, continuez normalement. Les changements partent au retour de la connexion.
-- **Le même concours a changé sur deux appareils ?** Les deux versions sont gardées. L'une porte la mention « (autre appareil) ». Pendant un concours, saisissez les scores sur un seul appareil.
+- **Sans internet**, continuez normalement. Un bandeau vous prévient que l'enregistrement en ligne est arrêté. Les changements partent au retour de la connexion.
+- **Le même concours a changé sur deux appareils ?** Si l'une contient déjà tout ce qu'il y a dans l'autre, Concors garde la plus avancée. Sinon, il vous montre où en est chaque version et vous demande laquelle garder. Vous pouvez aussi garder les deux : l'une porte alors la mention « (autre appareil) ». Pendant un concours, saisissez les scores sur un seul appareil.
 - **Supprimer un concours** le supprime aussi du compte et des autres appareils connectés.
 - **Se déconnecter** laisse les concours sur l'appareil et dans le compte.
 

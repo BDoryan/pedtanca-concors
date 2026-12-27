@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { faAnglesLeft, faAnglesRight, faBars, faComments, faDownload, faFileImport, faGear, faHouse, faPlus, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { replay, type ContestFile } from '@engine/index'
+import type { CloudStatus } from '@shared/api'
 import { t } from '@shared/i18n'
 import { SidebarAccount } from '../components/Account'
+import { chooseVersion, CloudNotice, ContestSync } from '../components/CloudSync'
 import { ContestContainer } from '../components/ContestContainer'
 import { ContestForm } from '../components/ContestForm'
 import { FirstRunWelcome } from '../components/FirstRunWelcome'
@@ -21,7 +23,7 @@ import { describe, Welcome } from './Welcome'
 type View = { kind: 'empty' } | { kind: 'form'; key: number } | { kind: 'contest'; id: string } | { kind: 'settings'; key: number; signIn: boolean }
 
 /** Carte d'un concours dans la barre latérale : son nom, son état en un mot, sa formation, sa sauvegarde et sa corbeille. */
-function ContestCard({ file, active, online, onOpen, onDeleted }: { file: ContestFile; active: boolean; online: boolean; onOpen: () => void; onDeleted: () => void }) {
+function ContestCard({ file, active, cloud, onOpen, onDeleted }: { file: ContestFile; active: boolean; cloud: CloudStatus | null; onOpen: () => void; onDeleted: () => void }) {
   const dialogs = useDialogs()
   const state = replay(file)
   const info = describe({ state })
@@ -29,7 +31,7 @@ function ContestCard({ file, active, online, onOpen, onDeleted }: { file: Contes
   const remove = async () => {
     const confirmed = await dialogs.confirm('danger', t('delete_are_you_sure_title'), [
       t('contest_delete_are_you_sure_message'),
-      ...(online ? [t('cloud_delete_message')] : [])
+      ...(cloud?.email ? [t('cloud_delete_message')] : [])
     ])
     if (!confirmed) return
     const result = await window.pm.deleteContest(file.id)
@@ -46,6 +48,7 @@ function ContestCard({ file, active, online, onOpen, onDeleted }: { file: Contes
           <span className={`pane-tag ${info.tone}`}>{info.tag}</span>
           <span className="meta">{entriesLabel(state)}</span>
         </span>
+        <ContestSync file={file} cloud={cloud} />
       </button>
       <div className="pane-actions">
         {window.pm.exportContest && (
@@ -109,15 +112,27 @@ export function Dashboard() {
   const startupDone = useRef(false)
 
   const cloud = useCloud()
-  // Un concours modifié sur deux appareils : on prévient une fois que les deux versions sont là.
+  // Un concours modifié sur deux appareils : on demande laquelle garder, une fois les deux versions à l'abri.
   const announced = useRef(0)
   useEffect(() => {
     const copies = cloud?.copies ?? []
-    for (const name of copies.slice(announced.current)) {
-      void dialogs.message('primary', t('cloud_copy_title'), [t('cloud_copy_message', { name })])
-    }
+    const fresh = copies.slice(announced.current)
     announced.current = copies.length
+    void (async () => {
+      for (const copy of fresh) await chooseVersion(dialogs, copy)
+    })()
   }, [cloud, dialogs])
+
+  // Coupure ou retour d'internet : l'état affiché change tout de suite. Sans compte, rien ne part.
+  useEffect(() => {
+    const check = () => void window.pm.cloudSync()
+    window.addEventListener('online', check)
+    window.addEventListener('offline', check)
+    return () => {
+      window.removeEventListener('online', check)
+      window.removeEventListener('offline', check)
+    }
+  }, [])
 
   // L'accord peut être donné pendant la première ouverture, après le montage du tableau de bord.
   const consent = useConsent()
@@ -247,7 +262,7 @@ export function Dashboard() {
               key={file.id}
               file={file}
               active={view.kind === 'contest' && view.id === file.id}
-              online={Boolean(cloud?.email)}
+              cloud={cloud}
               onOpen={() => setView({ kind: 'contest', id: file.id })}
               onDeleted={create}
             />
@@ -287,12 +302,16 @@ export function Dashboard() {
       </aside>
 
       <main className="dashboard-content">
-        {view.kind === 'empty' && (
-          <Welcome contests={contests} onCreate={create} onOpen={(id) => setView({ kind: 'contest', id })} />
-        )}
-        {view.kind === 'form' && <ContestForm key={view.key} onCreated={(file) => setView({ kind: 'contest', id: file.id })} />}
-        {view.kind === 'contest' && <OpenContest id={view.id} />}
-        {view.kind === 'settings' && <Settings key={view.key} signIn={view.signIn} />}
+        {/* Les Paramètres disent déjà où en est le compte. */}
+        {view.kind !== 'settings' && <CloudNotice cloud={cloud} onSignIn={() => openSettings(true)} />}
+        <div className="dashboard-view">
+          {view.kind === 'empty' && (
+            <Welcome contests={contests} onCreate={create} onOpen={(id) => setView({ kind: 'contest', id })} />
+          )}
+          {view.kind === 'form' && <ContestForm key={view.key} onCreated={(file) => setView({ kind: 'contest', id: file.id })} />}
+          {view.kind === 'contest' && <OpenContest id={view.id} />}
+          {view.kind === 'settings' && <Settings key={view.key} signIn={view.signIn} />}
+        </div>
       </main>
       <FirstRunWelcome
         askConsent={analyticsAvailable && consent === null && view.kind !== 'settings'}

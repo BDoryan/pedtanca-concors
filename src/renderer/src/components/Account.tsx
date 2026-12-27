@@ -11,6 +11,7 @@ import type { CloudStatus, Result } from '@shared/api'
 import { t } from '@shared/i18n'
 import { useCloud } from '../lib/cloud'
 import { useDialogs } from '../lib/dialogs'
+import { cloudMessage } from './CloudSync'
 import { SettingsRow } from './SettingsRow'
 import { Icon } from './ui'
 
@@ -217,7 +218,7 @@ function SignedIn({ status, focus }: { status: CloudStatus; focus: boolean }) {
             <Icon icon={icon} />
           </span>
         }
-        text={t(`cloud_state_${status.state}`)}
+        text={cloudMessage(status.state)}
       >
         {status.state !== 'signin' && (
           <button

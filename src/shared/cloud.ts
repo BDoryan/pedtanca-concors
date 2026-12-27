@@ -191,7 +191,7 @@ export class Cloud {
   private state: CloudStatus['state'] = 'synced'
   private suggested: string | null = null
   private elsewhere = 0
-  private copies: string[] = []
+  private copies: CloudStatus['copies'] = []
   private running: Promise<void> | null = null
   private again = false
   private timer: ReturnType<typeof setTimeout> | undefined
@@ -199,13 +199,18 @@ export class Cloud {
   constructor(private readonly options: CloudOptions) {}
 
   get status(): CloudStatus {
-    const { account } = this.memory()
+    const { account, links } = this.memory()
     return {
       email: account?.email ?? null,
       name: account?.name ?? '',
       state: account ? this.state : 'off',
       suggested: account ? null : this.suggested,
       elsewhere: account ? this.elsewhere : 0,
+      saved: Object.fromEntries(
+        Object.entries(account ? links : {})
+          .filter(([, link]) => !link.deleted)
+          .map(([id, link]) => [id, link.user === account?.id ? link.updatedAt : null])
+      ),
       copies: this.copies
     }
   }
@@ -283,6 +288,22 @@ export class Cloud {
       } else delete links[id]
     })
     this.schedule()
+  }
+
+  /** Choix entre les deux versions d'un concours changé sur deux appareils. L'autre est supprimée partout. */
+  async keep(id: string, copyId: string, version: 'here' | 'other'): Promise<Result<null>> {
+    const { contests } = this.options
+    const files = new Map((await contests.list()).map((file) => [file.id, file]))
+    const [here, other] = [files.get(id), files.get(copyId)]
+    if (!here || !other) return DONE
+    if (version === 'other') {
+      // Le concours garde son numéro et son nom : les autres appareils le retrouvent à sa place.
+      const file = { ...other, id, name: here.name, createdAt: here.createdAt, updatedAt: new Date().toISOString() }
+      if (!(await contests.replace(file, here.updatedAt))) return failure('cloud_version_changed')
+    }
+    if (!(await contests.remove(copyId, other.updatedAt))) return failure('cloud_version_changed')
+    this.forget(copyId)
+    return DONE
   }
 
   /**
@@ -415,7 +436,7 @@ export class Cloud {
       await contests.replace(copy, null)
       // Si l'envoi qui suit échoue, il sera repris sans refaire de copie.
       this.link(user, { ...local, updatedAt: '' }, revision)
-      this.copies = [...this.copies, copy.name]
+      this.copies = [...this.copies, { id, copy: copy.id }]
       this.repeat()
     }
     await this.upload(user, local, revision)

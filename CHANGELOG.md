@@ -13,6 +13,16 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.8.0] — non publiée
+
+### Ajouté
+
+- Avec un compte, chaque concours du menu dit s'il est « Enregistré en ligne », en cours d'envoi, ou pas encore en ligne.
+- Un bandeau prévient quand l'enregistrement en ligne est arrêté : pas d'internet, compte qui ne répond pas ou reconnexion
+  nécessaire. Vos concours restent toujours sur l'appareil.
+- Un concours modifié sur deux appareils : Concors montre où en est chaque version, signale la plus avancée et vous laisse
+  choisir. Vous pouvez aussi garder les deux.
+
 ## [3.7.1] — 27 décembre 2026
 
 ### Modifié

@@ -150,7 +150,9 @@ describe('Copie en ligne des concours', () => {
     await b.cloud.sync()
     // L'écran de la personne n'a pas changé ; l'autre version est à côté.
     expect(b.teams(id)).toEqual(['Anna', 'Chloé'])
-    expect(b.cloud.status.copies).toEqual(['Concours du club (autre appareil)'])
+    const [copy] = b.cloud.status.copies
+    expect(b.cloud.status.copies).toEqual([{ id, copy: expect.any(String) }])
+    expect(b.contests.get(copy!.copy)?.name).toBe('Concours du club (autre appareil)')
     await a.cloud.sync()
     for (const { names, contests } of [a, b]) {
       expect(names()).toEqual(['Concours du club', 'Concours du club (autre appareil)'])
@@ -158,6 +160,65 @@ describe('Copie en ligne des concours', () => {
     }
     expect(a.cloud.status.copies).toEqual([])
     expect([...a.contests.values()].map((c) => c.id).sort()).toEqual([...b.contests.values()].map((c) => c.id).sort())
+  })
+
+  /** Le même concours, changé sur deux appareils : « b » vient de découvrir la double version. */
+  async function diverged() {
+    const { a, b, id } = await pair()
+    a.act(id, add('Bruno'))
+    await a.cloud.sync()
+    b.act(id, add('Chloé'))
+    await b.cloud.sync()
+    return { a, b, id, copy: b.cloud.status.copies[0]!.copy }
+  }
+
+  it.each([
+    ['here', ['Anna', 'Chloé']],
+    ['other', ['Anna', 'Bruno']]
+  ] as const)('deux versions, garder « %s » : une seule reste, sur tous les appareils', async (version, teams) => {
+    const { a, b, id, copy } = await diverged()
+    await a.cloud.sync()
+    expect(a.names()).toHaveLength(2)
+    expect(await b.cloud.keep(id, copy, version)).toEqual({ ok: true, value: null })
+    await b.cloud.sync()
+    await a.cloud.sync()
+    for (const side of [a, b]) {
+      expect(side.names()).toEqual(['Concours du club'])
+      expect(side.teams(id)).toEqual(teams)
+    }
+    expect(api.stored()).toHaveLength(1)
+  })
+
+  it('choisir sans internet : le choix part au retour ; rien à choisir si une version a déjà disparu', async () => {
+    const { b, id, copy } = await diverged()
+    api.down = () => true
+    await b.cloud.keep(id, copy, 'other')
+    await b.cloud.sync()
+    expect(b.teams(id)).toEqual(['Anna', 'Bruno'])
+    api.down = () => false
+    await b.cloud.sync()
+    expect(api.stored()).toHaveLength(1)
+    expect(await b.cloud.keep(id, copy, 'here')).toEqual({ ok: true, value: null })
+    expect(b.teams(id)).toEqual(['Anna', 'Bruno'])
+  })
+
+  it('dit pour chaque concours s’il est enregistré en ligne', async () => {
+    const { a, id } = await pair()
+    const saved = (contest: string) => a.cloud.status.saved[contest] === a.contests.get(contest)?.updatedAt
+    expect(saved(id)).toBe(true)
+    api.down = () => true
+    a.act(id, add('Bruno'))
+    const second = a.create('Créé sans internet')
+    await a.cloud.sync()
+    expect([saved(id), saved(second)]).toEqual([false, false])
+    api.down = () => false
+    await a.cloud.sync()
+    expect([saved(id), saved(second)]).toEqual([true, true])
+    // Lié à un autre compte : il reste sur l'appareil.
+    await a.cloud.signOut()
+    expect(a.cloud.status.saved).toEqual({})
+    await a.signIn('autre@exemple.fr')
+    expect(a.cloud.status.saved[id]).toBeNull()
   })
 
   it('réponse perdue après un envoi réussi : pas de fausse double version', async () => {
