@@ -116,12 +116,12 @@ function SignIn({ email: known, focus }: { email: string; focus: boolean }) {
           onChange={(event) => setPassword(event.currentTarget.value)}
         />
       </div>
-      <p className="account-error" role="alert">
-        {error}
-      </p>
       <button type="submit" className="btn block" disabled={busy}>
         {t(busy ? 'cloud_signing_in' : 'cloud_sign_in')}
       </button>
+      <p className="account-error" role="alert">
+        {error}
+      </p>
       <button type="button" className="account-link" onClick={() => void window.pm.openLink('forgottenPassword')}>
         {t('cloud_forgotten')}
       </button>
@@ -149,38 +149,38 @@ function SignedOut({ status, focus }: { status: CloudStatus; focus: boolean }) {
   }
 
   return (
-    <div className="account-signed-out">
-      <div>
-        <p>{t('cloud_intro')}</p>
-        <ul className="account-benefits">
-          {['cloud_benefit_devices', 'cloud_benefit_safe', 'cloud_benefit_optional'].map((key) => (
-            <li key={key}>
-              <Icon icon={faCircleCheck} />
-              {t(key)}
-            </li>
-          ))}
-        </ul>
-        <p>{t('cloud_content')}</p>
-        <button type="button" className="btn outline-secondary" onClick={() => void window.pm.openLink('signUp')}>
-          {t('cloud_sign_up')}
-        </button>
-      </div>
+    <>
+      <p>
+        {t('cloud_intro')} {t('cloud_content')}
+      </p>
+      <ul className="account-benefits">
+        {['cloud_benefit_devices', 'cloud_benefit_safe', 'cloud_benefit_optional'].map((key) => (
+          <li key={key}>
+            <Icon icon={faCircleCheck} />
+            {t(key)}
+          </li>
+        ))}
+      </ul>
       {suggested ? (
-        <div className="account-form">
-          <p className="account-suggested">
-            {t('cloud_suggested')} <strong>{suggested}</strong>
-          </p>
-          <button type="button" className="btn block" disabled={busy} onClick={() => void useSession()}>
+        <SettingsRow mark={<Initial name={suggested} />} title={suggested} text={t('cloud_suggested')}>
+          <button type="button" className="btn" disabled={busy} onClick={() => void useSession()}>
             {t('cloud_use_session')}
           </button>
-          <button type="button" className="account-link" onClick={() => setOtherAccount(true)}>
+          <button type="button" className="btn outline-secondary" onClick={() => setOtherAccount(true)}>
             {t('cloud_other_account')}
           </button>
-        </div>
+        </SettingsRow>
       ) : (
-        <SignIn email="" focus={focus} />
+        <>
+          <SignIn email="" focus={focus} />
+          <SettingsRow title={t('cloud_no_account')} text={t('cloud_no_account_text')}>
+            <button type="button" className="btn outline-secondary" onClick={() => void window.pm.openLink('signUp')}>
+              {t('cloud_sign_up')}
+            </button>
+          </SettingsRow>
+        </>
       )}
-    </div>
+    </>
   )
 }
 

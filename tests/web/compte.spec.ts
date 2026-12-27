@@ -160,6 +160,10 @@ test('déjà connecté sur le site : proposé, jamais imposé', async ({ context
   await page.locator('.sidebar').getByRole('button', { name: 'Se connecter' }).click()
   await expect(account(page)).toContainText('club@exemple.fr')
   expect(api.stored()).toEqual([])
+  // Un compte est déjà là : inutile de proposer d'en créer un. La page occupe toute la largeur.
+  await expect(account(page).getByRole('button', { name: 'Créer un compte' })).toHaveCount(0)
+  const [card, content] = [(await account(page).boundingBox())!, (await page.locator('.dashboard-content').boundingBox())!]
+  expect(content.x + content.width - (card.x + card.width)).toBeLessThanOrEqual(card.x - content.x + 20)
   await shot(page, '6-deja-connecte')
   await account(page).getByRole('button', { name: 'Utiliser ce compte' }).click()
   await expect(account(page).getByRole('status')).toContainText('Vos concours sont enregistrés en ligne.')
