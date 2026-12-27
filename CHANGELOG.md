@@ -13,6 +13,13 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.7.1] — non publiée
+
+### Modifié
+
+- Paramètres : la page occupe toute la largeur, sans vide à droite. La connexion tient sur une ligne, et « Créer un compte » n'est
+  plus proposé quand vous êtes déjà connecté sur le site.
+
 ## [3.7.0] — 27 décembre 2026
 
 ### Ajouté

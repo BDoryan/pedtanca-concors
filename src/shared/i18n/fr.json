@@ -553,5 +553,7 @@
   "cloud_benefit_safe": "Ne perdez rien si celui-ci tombe en panne",
   "cloud_benefit_optional": "Gratuit et facultatif",
   "first_run_account_title": "Vos concours sur tous vos appareils",
-  "first_run_account_text": "Avec un compte PedTanca, gratuit et facultatif."
+  "first_run_account_text": "Avec un compte PedTanca, gratuit et facultatif.",
+  "cloud_no_account": "Pas encore de compte ?",
+  "cloud_no_account_text": "Il se crée en une minute sur le site PedTanca."
 }
