@@ -5,14 +5,20 @@ import {
   faCheck,
   faChevronLeft,
   faChevronRight,
+  faLocationDot,
   faMagnifyingGlass,
+  faRotate,
+  faTrophy,
+  faUserCheck,
   faWifi
 } from '@fortawesome/free-solid-svg-icons'
 import {
+  currentPartyOf,
   entersPlayers,
   isEditable,
   pointsDifference,
   replay,
+  teamResults,
   teamsOfEntry,
   type ContestState,
   type Party,
@@ -22,11 +28,12 @@ import { followable, showsPlayers, situationOf } from '@shared/following'
 import { entryLabel, formatDifference, partyPlace, playersOf, stepLabel, teamLabel, turnLabel } from '@shared/format'
 import { t } from '@shared/i18n'
 import logo from '@renderer/assets/brand/concors/logo-compact-blanc.svg'
+import pedtanca from '@renderer/assets/brand/logo-horizontal-blanc.svg'
 import { Icon } from '@renderer/components/ui'
 import { defaultGroup, rankingRows } from '@renderer/lib/groups'
 import { readContest, subscribe, type PublicView } from './api'
 import { MAX_TEAMS, readChoice, saveChoice } from './choice'
-import { askSubscription, currentSubscription, notificationSupport } from './notifications'
+import { askSubscription, currentSubscription, notificationSupport, type Support } from './notifications'
 
 const REFRESH = 20_000
 
@@ -35,11 +42,14 @@ interface Live {
   view: PublicView | null
   problem: Problem | null
   offline: boolean
+  /** Heure de la dernière lecture réussie. */
+  checkedAt: Date | null
 }
 
 /** Relit le concours régulièrement, seulement quand la page est visible. */
-function useLiveContest(code: string): Live {
-  const [live, setLive] = useState<Live>({ view: null, problem: null, offline: false })
+function useLiveContest(code: string): Live & { refresh: () => Promise<void> } {
+  const [live, setLive] = useState<Live>({ view: null, problem: null, offline: false, checkedAt: null })
+  const reload = useRef<() => Promise<void>>(async () => undefined)
   const known = useRef<string | null>(null)
   useEffect(() => {
     if (!code) return
@@ -53,13 +63,14 @@ function useLiveContest(code: string): Live {
       if (!active) return
       if (answer.kind === 'view') known.current = answer.view.version
       setLive((current) => {
-        if (answer.kind === 'view') return { view: answer.view, problem: null, offline: false }
-        if (answer.kind === 'same') return { ...current, offline: false }
+        if (answer.kind === 'view') return { view: answer.view, problem: null, offline: false, checkedAt: new Date() }
+        if (answer.kind === 'same') return { ...current, offline: false, checkedAt: new Date() }
         if (answer.kind === 'offline') return { ...current, offline: true }
         known.current = null
-        return { view: null, problem: answer.kind, offline: false }
+        return { ...current, view: null, problem: answer.kind, offline: false }
       })
     }
+    reload.current = refresh
     const now = () => void refresh()
     now()
     const timer = setInterval(now, REFRESH)
@@ -75,7 +86,32 @@ function useLiveContest(code: string): Live {
       navigator.serviceWorker?.removeEventListener('message', now)
     }
   }, [code])
-  return live
+  const refresh = useCallback(() => reload.current(), [])
+  return { ...live, refresh }
+}
+
+/** La page se relit toute seule ; ce bouton le fait tout de suite, et le confirme. */
+function RefreshButton({ onRefresh }: { onRefresh: () => Promise<void> }) {
+  const [step, setStep] = useState<'idle' | 'busy' | 'done'>('idle')
+  useEffect(() => {
+    if (step !== 'done') return
+    const timer = setTimeout(() => setStep('idle'), 2_000)
+    return () => clearTimeout(timer)
+  }, [step])
+  return (
+    <button
+      type="button"
+      className="viewer-refresh"
+      disabled={step === 'busy'}
+      onClick={async () => {
+        setStep('busy')
+        await onRefresh()
+        setStep('done')
+      }}
+    >
+      <Icon icon={step === 'done' ? faCheck : faRotate} size={16} /> {t(step === 'done' ? 'viewer_refreshed' : 'viewer_refresh')}
+    </button>
+  )
 }
 
 function Message({ title, text }: { title: string; text?: string }) {
@@ -90,7 +126,13 @@ function Message({ title, text }: { title: string; text?: string }) {
 function Header({ children }: { children?: ReactNode }) {
   return (
     <header className="viewer-header">
-      <img src={logo} alt={t('app_name')} />
+      <div className="viewer-brand">
+        <img src={logo} alt={t('app_name')} />
+        <a href="https://www.pedtanca.fr/" target="_blank" rel="noreferrer">
+          <span>{t('app_powered_by')}</span>
+          <img src={pedtanca} alt="PedTanca" />
+        </a>
+      </div>
       {children}
     </header>
   )
@@ -98,6 +140,8 @@ function Header({ children }: { children?: ReactNode }) {
 
 /** « Équipe » ou « joueur » : à la mêlée tournante, on suit une personne. */
 const wording = (state: ContestState): 'teams' | 'players' => (entersPlayers(state) ? 'players' : 'teams')
+
+const winsLabel = (count: number): string => t(count > 1 ? 'viewer_wins_many' : 'viewer_wins_one', { count })
 
 /** Liste des équipes à suivre, avec une recherche par numéro ou par nom. */
 function Chooser({ state, names, chosen, onDone }: { state: ContestState; names: boolean; chosen: number[]; onDone: (teams: number[]) => void }) {
@@ -183,11 +227,30 @@ function MyTeams({ state, names, teams, onChoose }: { state: ContestState; names
       <ul className="viewer-mine">
         {teams.map((entry) => {
           const { title, detail } = situationOf(state, entry, names)
+          const results = teamResults(state, entry.id).filter(({ kind }) => kind !== 'missed')
+          const wins = results.filter(({ won }) => won).length
+          const justWon = !currentPartyOf(state, entry.id) && state.status !== 'FINISH' && results[0]?.won === true
           return (
-            <li key={entry.id} className="viewer-card">
+            <li key={entry.id} className={`viewer-card${justWon ? ' won' : ''}`}>
               <span className="viewer-team">{entryLabel(state, entry)}</span>
-              <strong className="viewer-situation">{title}</strong>
+              <strong className="viewer-situation">
+                {justWon && <Icon icon={faTrophy} size={22} />} {title}
+              </strong>
               {detail && <span>{detail}</span>}
+              {results.length > 0 && (
+                <div className="viewer-record">
+                  <strong>{winsLabel(wins)}</strong>
+                  <ul>
+                    {[...results].reverse().map((result) => (
+                      <li key={result.round} className={result.won ? 'won' : ''}>
+                        {result.won && <Icon icon={faTrophy} size={13} />}
+                        <span>{t(result.won ? 'result_won' : 'result_lost')}</span>
+                        <strong>{t('result_points', { points: result.points, opponent: result.opponentPoints })}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </li>
           )
         })}
@@ -196,15 +259,16 @@ function MyTeams({ state, names, teams, onChoose }: { state: ContestState; names
   )
 }
 
-interface NotificationsProps {
-  code: string
-  pushKey: string | null
-  teams: number[]
-  active: boolean
-  onActive: (active: boolean) => void
+interface Notifications {
+  support: Support
+  busy: boolean
+  failed: boolean
+  enable: () => Promise<void>
+  disable: () => Promise<void>
 }
 
-function Notifications({ code, pushKey, teams, active, onActive }: NotificationsProps) {
+/** onActive : true une fois ce téléphone abonné, false s'il ne l'est plus. */
+function useNotifications(code: string, pushKey: string | null, teams: number[], active: boolean, onActive: (active: boolean) => void): Notifications {
   const [support, setSupport] = useState(notificationSupport)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -226,26 +290,8 @@ function Notifications({ code, pushKey, teams, active, onActive }: Notifications
     }
   }, [active, code, wanted, onActive])
 
-  if (!pushKey || teams.length === 0) return null
-  if (support === 'none') return null
-  if (support === 'iphone') {
-    return (
-      <section className="viewer-card">
-        <h2>
-          <Icon icon={faBell} size={18} /> {t('viewer_notify_iphone_title')}
-        </h2>
-        <ol>
-          <li>
-            {t('viewer_notify_iphone_share')} <Icon icon={faArrowUpFromBracket} size={16} />
-          </li>
-          <li>{t('viewer_notify_iphone_add')}</li>
-          <li>{t('viewer_notify_iphone_open')}</li>
-        </ol>
-      </section>
-    )
-  }
-
   const enable = async () => {
+    if (!pushKey) return
     setBusy(true)
     setFailed(false)
     try {
@@ -272,14 +318,108 @@ function Notifications({ code, pushKey, teams, active, onActive }: Notifications
     setBusy(false)
   }
 
+  return { support, busy, failed, enable, disable }
+}
+
+/** Première ouverture : à quoi sert la page, en trois lignes. */
+function Welcome({ state, onStart, onSkip }: { state: ContestState; onStart: () => void; onSkip: () => void }) {
+  const kind = wording(state)
+  const waiting = followable(state).length === 0
+  const lines = [
+    [faUserCheck, waiting ? 'viewer_scrum_wait' : `viewer_welcome_choose_${kind}`],
+    [faLocationDot, 'viewer_welcome_see'],
+    [faRotate, 'viewer_welcome_live']
+  ] as const
+  return (
+    <main className="viewer-step">
+      <h2>{t('viewer_welcome_title')}</h2>
+      <ul className="viewer-steps">
+        {lines.map(([icon, key]) => (
+          <li key={key}>
+            <span className="viewer-step-icon" aria-hidden="true">
+              <Icon icon={icon} size={20} />
+            </span>
+            {t(key)}
+          </li>
+        ))}
+      </ul>
+      <div className="viewer-actions">
+        <button type="button" className="viewer-button" onClick={waiting ? onSkip : onStart}>
+          {t(waiting ? 'viewer_welcome_open' : `viewer_choose_${kind}`)}
+        </button>
+        {!waiting && (
+          <button type="button" className="viewer-button light" onClick={onSkip}>
+            {t('viewer_welcome_skip')}
+          </button>
+        )}
+      </div>
+    </main>
+  )
+}
+
+/** Juste après le choix de l'équipe. Le navigateur ne montre sa propre question qu'après un toucher sur « Oui ». */
+function AskNotifications({ notifications, onYes, onLater }: { notifications: Notifications; onYes: () => void; onLater: () => void }) {
+  const { busy, failed } = notifications
+  return (
+    <main className="viewer-step">
+      <span className="viewer-step-icon large" aria-hidden="true">
+        <Icon icon={faBell} size={28} />
+      </span>
+      <h2>{t('viewer_ask_title')}</h2>
+      <p>{t('viewer_ask_text')}</p>
+      <p className="viewer-error" role="alert">
+        {failed && t('viewer_notify_failed')}
+      </p>
+      <div className="viewer-actions">
+        <button type="button" className="viewer-button" disabled={busy} onClick={onYes}>
+          {t(busy ? 'viewer_notify_waiting' : 'viewer_ask_yes')}
+        </button>
+        <button type="button" className="viewer-button light" disabled={busy} onClick={onLater}>
+          {t('viewer_ask_later')}
+        </button>
+      </div>
+    </main>
+  )
+}
+
+/** Sur iPhone, après « Oui » seulement. Ouverte depuis l'écran d'accueil, la page repose la question et l'iPhone demande l'accord. */
+function IphoneSteps({ onDone }: { onDone: () => void }) {
+  return (
+    <main className="viewer-step">
+      <h2>{t('viewer_iphone_title')}</h2>
+      <p>{t('viewer_iphone_text')}</p>
+      <ol className="viewer-numbers">
+        <li>
+          <span>
+            {t('viewer_iphone_share')} <Icon icon={faArrowUpFromBracket} size={18} />
+          </span>
+        </li>
+        <li>
+          <span>{t('viewer_iphone_add')}</span>
+        </li>
+        <li>
+          <span>{t('viewer_iphone_open')}</span>
+        </li>
+      </ol>
+      <div className="viewer-actions">
+        <button type="button" className="viewer-button" onClick={onDone}>
+          {t('viewer_iphone_done')}
+        </button>
+      </div>
+    </main>
+  )
+}
+
+function NotificationsCard({ notifications, active, onYes }: { notifications: Notifications; active: boolean; onYes: () => void }) {
+  const { support, busy, failed, disable } = notifications
   return (
     <section className="viewer-card">
       <h2>
         <Icon icon={active ? faCheck : faBell} size={18} /> {t(active ? 'viewer_notify_active' : 'viewer_notify_title')}
       </h2>
       <p>{t(support === 'denied' ? 'viewer_notify_denied' : active ? 'viewer_notify_active_text' : 'viewer_notify_text')}</p>
-      {support === 'ready' && (
-        <button type="button" className={`viewer-button${active ? ' light' : ''}`} disabled={busy} onClick={() => void (active ? disable() : enable())}>
+      {(support === 'ready' || support === 'iphone') && (
+        <button type="button" className={`viewer-button${active ? ' light' : ''}`} disabled={busy} onClick={() => (active ? void disable() : onYes())}>
           {t(busy ? 'viewer_notify_waiting' : active ? 'viewer_notify_off' : 'viewer_notify_on')}
         </button>
       )}
@@ -294,9 +434,10 @@ function PartyRow({ state, party, number, names, mine }: { state: ContestState; 
   const place = partyPlace(state, party)
   const terrain = party.terrain !== null ? t('terrain', { number: party.terrain }) : party.winner === null && state.terrains > 0 ? t('terrain_waiting') : ''
   const side = (team: number, points: number | null) => (
-    <div className={`viewer-side${party.winner === team ? ' winner' : ''}`}>
+    <div className={`viewer-side${party.winner === null ? '' : party.winner === team ? ' winner' : ' loser'}`}>
       <span>
         <span className="viewer-side-name">
+          {party.winner === team && <Icon icon={faTrophy} size={17} />}
           {teamLabel(state, team)}
           {mine.has(team) && <span className="viewer-tag">{t('viewer_followed')}</span>}
         </span>
@@ -309,7 +450,7 @@ function PartyRow({ state, party, number, names, mine }: { state: ContestState; 
     <li className="viewer-party">
       <p className="viewer-party-head">
         <strong>{terrain || t('party_number', { number })}</strong>
-        {place && <span>{place}</span>}
+        <span>{[place, party.winner !== null ? t('viewer_party_done') : party.terrain !== null || state.terrains === 0 ? t('viewer_party_playing') : ''].filter(Boolean).join(' · ')}</span>
       </p>
       {side(party.teamA, party.pointsA)}
       {side(party.teamB, party.pointsB)}
@@ -359,7 +500,7 @@ function Ranking({ state, names, followed }: { state: ContestState; names: boole
   return (
     <ol className="viewer-ranking">
       {rankingRows(state, group).map((row) => (
-        <li key={row.key}>
+        <li key={row.key} className={followed.has(row.name) ? 'mine' : ''}>
           <span className="viewer-position">{row.position}</span>
           <span className="viewer-rank-name">
             <span className="viewer-side-name">
@@ -370,7 +511,7 @@ function Ranking({ state, names, followed }: { state: ContestState; names: boole
             {row.withdrawn && <span className="viewer-players">{t('team_withdrawn')}</span>}
           </span>
           <span className="viewer-stats">
-            <strong>{t(row.stats.wins > 1 ? 'viewer_wins_many' : 'viewer_wins_one', { count: row.stats.wins })}</strong>
+            <strong>{winsLabel(row.stats.wins)}</strong>
             <span>{formatDifference(pointsDifference(row.stats))}</span>
           </span>
         </li>
@@ -381,9 +522,11 @@ function Ranking({ state, names, followed }: { state: ContestState; names: boole
 
 /** Page de suivi d'un concours, pour les joueurs : lecture seule, sans compte. */
 export function Viewer({ code }: { code: string }) {
-  const { view, problem, offline } = useLiveContest(code)
+  const { view, problem, offline, checkedAt, refresh } = useLiveContest(code)
   const [choice, setChoice] = useState(() => readChoice(code))
   const [choosing, setChoosing] = useState(false)
+  /** Marche à suivre sur iPhone. */
+  const [guide, setGuide] = useState(false)
   const [tab, setTab] = useState<'parties' | 'ranking'>('parties')
   const file = view?.file ?? null
   const state = useMemo(() => (file ? replay(file) : null), [file])
@@ -396,8 +539,11 @@ export function Viewer({ code }: { code: string }) {
   }, [state])
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [choosing])
-  const setActive = useCallback((notifications: boolean) => setChoice((current) => ({ ...current, notifications })), [])
+  }, [choosing, guide, choice.welcomed, choice.asked])
+  // Une réponse a été donnée : la question ne revient pas.
+  const setActive = useCallback((notifications: boolean) => setChoice((current) => ({ ...current, notifications, asked: true })), [])
+  const pushKey = view?.pushKey ?? null
+  const notifications = useNotifications(code, pushKey, choice.teams, choice.notifications && view !== null, setActive)
 
   if (!code || problem || !view || !file || !state) {
     const kind = !code ? 'no_code' : (problem ?? (view ? 'preparing' : null))
@@ -420,7 +566,7 @@ export function Viewer({ code }: { code: string }) {
         names={view.names}
         chosen={choice.teams}
         onDone={(teams) => {
-          setChoice((current) => ({ ...current, teams }))
+          setChoice((current) => ({ ...current, teams, welcomed: true }))
           setChoosing(false)
         }}
       />
@@ -429,15 +575,54 @@ export function Viewer({ code }: { code: string }) {
 
   const entries = followable(state).filter((entry) => choice.teams.includes(entry.id))
   const mine = new Set(entries.flatMap((entry) => teamsOfEntry(state, entry.id).map((team) => team.id)))
-  const time = new Date(file.updatedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  const time = (checkedAt ?? new Date(file.updatedAt)).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  const header = (
+    <Header>
+      <h1>{state.name}</h1>
+      <div className="viewer-status">
+        <p>
+          <strong>{stepLabel(state)}</strong>
+          <span>{t('viewer_updated', { time })}</span>
+        </p>
+        {!offline && <RefreshButton onRefresh={refresh} />}
+      </div>
+    </Header>
+  )
+  if (!choice.welcomed) {
+    return (
+      <>
+        {header}
+        <Welcome state={state} onStart={() => setChoosing(true)} onSkip={() => setChoice((current) => ({ ...current, welcomed: true }))} />
+      </>
+    )
+  }
+  const canNotify = pushKey !== null && entries.length > 0 && notifications.support !== 'none'
+  const answered = () => setChoice((current) => ({ ...current, asked: true }))
+  const accept = () => (notifications.support === 'iphone' ? setGuide(true) : void notifications.enable())
+  if (guide) {
+    return (
+      <>
+        {header}
+        <IphoneSteps
+          onDone={() => {
+            setGuide(false)
+            answered()
+          }}
+        />
+      </>
+    )
+  }
+  if (canNotify && notifications.support !== 'denied' && !choice.asked && !choice.notifications && state.status !== 'FINISH') {
+    return (
+      <>
+        {header}
+        <AskNotifications notifications={notifications} onYes={accept} onLater={answered} />
+      </>
+    )
+  }
   return (
     <>
-      <Header>
-        <h1>{state.name}</h1>
-        <p>
-          {stepLabel(state)} · {t('viewer_updated', { time })}
-        </p>
-      </Header>
+      {header}
       {offline && (
         <p className="viewer-offline" role="status">
           <Icon icon={faWifi} size={16} /> {t('viewer_offline')}
@@ -445,7 +630,7 @@ export function Viewer({ code }: { code: string }) {
       )}
       <main className="viewer">
         <MyTeams state={state} names={view.names} teams={entries} onChoose={() => setChoosing(true)} />
-        <Notifications code={code} pushKey={view.pushKey} teams={choice.teams} active={choice.notifications} onActive={setActive} />
+        {canNotify && <NotificationsCard notifications={notifications} active={choice.notifications} onYes={accept} />}
         <div className="viewer-tabs" role="group">
           {(['parties', 'ranking'] as const).map((name) => (
             <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}>

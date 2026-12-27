@@ -13,6 +13,20 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.9.0] — non publiée
+
+### Modifié
+
+- Suivi sur téléphone : à la première ouverture, la page explique en trois lignes à quoi elle sert, puis fait choisir son équipe.
+- Elle demande ensuite « Voulez-vous être prévenu ? ». On peut répondre « Pas maintenant » et changer d'avis plus tard.
+- Sur iPhone, la page ne montre plus comment l'ajouter à l'écran d'accueil, sauf si l'on répond « Oui » : Apple n'autorise
+  les notifications que de cette façon.
+- Les gagnants se voient d'un coup d'œil : fond doré, trophée et score en grand, comme sur le tableau. La carte de votre équipe
+  rappelle ses victoires et tous ses résultats.
+- Un bouton « Actualiser » relit le concours tout de suite. La page continue de le faire toute seule toutes les 20 secondes.
+- « Propulsé par PedTanca » apparaît en haut de la page.
+- La fenêtre « Suivi sur téléphone » est plus aérée, et le choix entre les numéros et les noms des joueurs se voit mieux.
+
 ## [3.8.0] — 27 décembre 2026
 
 ### Ajouté

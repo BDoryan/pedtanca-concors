@@ -17,7 +17,8 @@ interface FollowDialogProps {
 function NamesChoice({ value, disabled, onChange }: { value: boolean; disabled: boolean; onChange: (names: boolean) => void }) {
   return (
     <div className="follow-names">
-      <div className="group-switch" role="group" aria-label={t('follow_names_label')}>
+      <h3 id="follow-names">{t('follow_names_label')}</h3>
+      <div className="group-switch" role="group" aria-labelledby="follow-names">
         {[false, true].map((names) => (
           <button key={String(names)} type="button" aria-pressed={names === value} disabled={disabled} onClick={() => onChange(names)}>
             {t(names ? 'follow_names_on' : 'follow_names_off')}
@@ -84,7 +85,6 @@ export function FollowDialog({ state, close, onSignIn }: FollowDialogProps) {
         type="primary"
         icon={faMobileScreenButton}
         title={t('follow_title')}
-        messages={[t('follow_intro'), ...(elsewhere ? [t('follow_other_account')] : [])]}
         buttons={buttons}
         onButton={(index) => {
           if (index === buttons.length - 1) close()
@@ -92,7 +92,10 @@ export function FollowDialog({ state, close, onSignIn }: FollowDialogProps) {
         }}
         onDismiss={close}
       >
-        {!elsewhere && <NamesChoice value={names} disabled={busy} onChange={setNames} />}
+        <div className="follow-start">
+          <p>{t('follow_intro')}</p>
+          {elsewhere ? <p>{t('follow_other_account')}</p> : <NamesChoice value={names} disabled={busy} onChange={setNames} />}
+        </div>
       </DialogFrame>
     )
   }
@@ -115,7 +118,7 @@ export function FollowDialog({ state, close, onSignIn }: FollowDialogProps) {
         <QrCode value={link} label={t('follow_qr_label')} />
         <div className="follow-share-body">
           <ol className="follow-steps">
-            {['follow_step_scan', 'follow_step_team', 'follow_step_notify'].map((key) => (
+            {['follow_step_scan', 'follow_step_team', 'follow_step_live'].map((key) => (
               <li key={key}>{t(key)}</li>
             ))}
           </ol>

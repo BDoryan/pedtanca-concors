@@ -8,6 +8,9 @@ import { Viewer } from './Viewer'
 
 config.autoAddCss = false
 
+// Les joueurs n'ont rien à installer : le navigateur ne doit pas le leur proposer.
+window.addEventListener('beforeinstallprompt', (event) => event.preventDefault())
+
 const code = new URLSearchParams(location.search).get('c')?.trim().toUpperCase() ?? ''
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

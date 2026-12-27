@@ -1181,8 +1181,9 @@ h3 {
 .follow-share {
   display: grid;
   grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
-  gap: 24px;
+  gap: 32px;
   align-items: center;
+  padding: 6px 4px 10px;
 }
 .follow-share .qr-code {
   border: 1px solid var(--border-color);
@@ -1190,7 +1191,7 @@ h3 {
 }
 .follow-share-body {
   display: grid;
-  gap: 18px;
+  gap: 24px;
 }
 .follow-steps {
   display: grid;
@@ -1203,9 +1204,20 @@ h3 {
   flex-wrap: wrap;
   gap: 10px;
 }
-.follow-names p {
-  margin: 8px 0 0;
+.follow-start {
+  display: grid;
+  gap: 24px;
+  padding: 6px 4px 10px;
+}
+.follow-names h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.dialog .dialog-body .follow-names p {
+  margin: 12px 0 0;
   color: var(--secondary-color);
+  font-size: 16px;
 }
 
 .settings {

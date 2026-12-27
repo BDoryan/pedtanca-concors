@@ -20,8 +20,8 @@ Continuez ensuite votre concours normalement. La page se met à jour quelques se
 
 1. Scannez le QR code avec l'appareil photo du téléphone.
 2. Cliquez sur **Choisir une équipe**. Vous pouvez en suivre plusieurs. À la mêlée tournante, on suit un joueur.
-3. Cliquez sur **Activer les notifications** pour être prévenu de chaque partie, terrain et résultat, même quand la page est fermée.
+3. À la question **Voulez-vous être prévenu ?**, cliquez sur **Oui, me prévenir** pour recevoir une notification à chaque partie et à chaque résultat, même quand la page est fermée. Vous pouvez aussi répondre **Pas maintenant** et changer d'avis plus tard.
 
-**Sur iPhone**, il faut d'abord ajouter la page à l'écran d'accueil : dans Safari, touchez **Partager**, puis **Sur l'écran d'accueil**. Ouvrez-la ensuite depuis l'écran d'accueil et activez les notifications.
+**Sur iPhone**, Apple n'autorise les notifications que depuis l'écran d'accueil (iOS 16.4 ou plus récent). Après **Oui, me prévenir**, la page montre comment faire. Sans notifications, gardez la page ouverte : elle se met à jour toute seule.
 
 À la mêlée, les équipes à suivre apparaissent après le tirage.

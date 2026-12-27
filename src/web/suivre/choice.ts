@@ -2,6 +2,10 @@
 export interface Choice {
   teams: number[]
   notifications: boolean
+  /** L'explication du début a été lue. */
+  welcomed: boolean
+  /** « Voulez-vous être prévenu ? » a reçu une réponse : on ne repose pas la question. */
+  asked: boolean
 }
 export const MAX_TEAMS = 20
 
@@ -12,12 +16,16 @@ const key = (code: string) => `concors:suivi:${code}`
 
 export function readChoice(code: string): Choice {
   try {
-    const saved = JSON.parse(localStorage.getItem(key(code)) ?? 'null') as { teams?: unknown; notifications?: unknown } | null
-    if (saved) return { teams: parse(String(saved.teams)), notifications: saved.notifications === true }
+    const saved = JSON.parse(localStorage.getItem(key(code)) ?? 'null') as Record<keyof Choice, unknown> | null
+    if (saved) {
+      const teams = parse(String(saved.teams))
+      return { teams, notifications: saved.notifications === true, welcomed: saved.welcomed === true || teams.length > 0, asked: saved.asked === true }
+    }
   } catch {
     // Mémoire indisponible ou illisible : reste l'adresse.
   }
-  return { teams: parse(new URLSearchParams(location.search).get('e')), notifications: false }
+  const teams = parse(new URLSearchParams(location.search).get('e'))
+  return { teams, notifications: false, welcomed: teams.length > 0, asked: false }
 }
 
 export function saveChoice(code: string, choice: Choice): void {
