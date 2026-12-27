@@ -1,59 +1,11 @@
 import { join } from 'node:path'
-import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { FakeCloudApi } from '../cloud-api'
+import { account, addPlayer, create, open, serve, signIn } from './outils'
 
 const SHOTS = process.env.PM_SCREENSHOTS
 const shot = async (page: Page, name: string) => {
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `compte-${name}.png`) })
-}
-
-/** Répond à la place de https://api.pedtanca.fr, contrôle d'origine (CORS) compris. */
-async function serve(context: BrowserContext, api: FakeCloudApi): Promise<void> {
-  await context.route('https://api.pedtanca.fr/**', async (route) => {
-    const request = route.request()
-    const headers = FakeCloudApi.headers(request.headers().origin)
-    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
-    const url = new URL(request.url())
-    const body = FakeCloudApi.body(request.postDataBuffer(), request.headers()['content-encoding'])
-    const { status, data } = api.handle(request.method(), url.pathname + url.search, body)
-    if (status === 0) return route.abort('internetdisconnected')
-    return route.fulfill({ status, headers, json: data })
-  })
-}
-
-async function open(context: BrowserContext): Promise<Page> {
-  await context.addInitScript(() => {
-    localStorage.setItem('pedtanca:analytics', 'denied')
-    localStorage.setItem('pedtanca:welcome-seen', '1')
-  })
-  const page = await context.newPage()
-  await page.goto('./app/')
-  return page
-}
-
-async function create(page: Page, name: string): Promise<void> {
-  await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
-  await page.getByLabel('Nom du concours').fill(name)
-  const next = page.getByRole('button', { name: 'Suivant' })
-  for (let i = 0; i < 3; i++) await next.click()
-  await page.locator('.big-choice', { hasText: 'Tête-à-tête' }).click()
-  await next.click()
-  await next.click()
-  await page.getByRole('button', { name: 'Créer le concours' }).click()
-  await expect(page.getByLabel('Joueur n°1')).toBeVisible()
-}
-
-async function addPlayer(page: Page, name: string): Promise<void> {
-  await page.getByLabel('Joueur n°1').fill(name)
-  await page.getByLabel('Joueur n°1').press('Enter')
-  await page.getByRole('dialog').getByRole('button', { name: "D'accord" }).click()
-}
-
-const account = (page: Page) => page.getByRole('region', { name: 'Mon compte' })
-async function signIn(page: Page, password = 'une-boule-pres-du-but'): Promise<void> {
-  await account(page).getByLabel('Adresse e-mail').fill('club@exemple.fr')
-  await account(page).getByLabel('Mot de passe', { exact: true }).fill(password)
-  await account(page).getByRole('button', { name: 'Se connecter' }).click()
 }
 
 test.use({ viewport: { width: 1440, height: 900 } })
@@ -98,27 +50,41 @@ test('compte facultatif : copie en ligne, second appareil, coupure, double versi
     await b.locator('.sidebar').getByRole('button', { name: 'Se connecter' }).click()
     await signIn(b)
     await expect(b.locator('.contest-pane')).toHaveText(/Concours du club/)
+    await expect(b.locator('.contest-pane')).toContainText('Enregistré en ligne')
 
     // Sans internet, la saisie continue ; elle part au retour.
     api.down = () => true
     await a.locator('.contest-pane-open').click()
     await addPlayer(a, 'Bruno Petit')
     await expect(sidebar.getByRole('button', { name: 'Hors connexion' })).toBeVisible()
+    const alert = a.locator('.cloud-notice')
+    await expect(alert).toContainText("L'enregistrement en ligne est arrêté. Votre compte ne répond pas.")
+    await expect(a.locator('.contest-pane')).toContainText('Pas encore en ligne')
     await shot(a, '3-hors-connexion')
+    // Le bandeau reste en place pendant un nouvel essai.
+    await alert.getByRole('button', { name: 'Réessayer' }).click()
+    await expect(alert.getByRole('button', { name: 'Réessayer' })).toBeEnabled()
+    await club.setOffline(true)
+    await expect(alert).toContainText("Pas d'internet.")
+    await club.setOffline(false)
+    await expect(alert).toContainText('Votre compte ne répond pas.')
 
-    // Pendant ce temps, l'autre appareil a changé le même concours : les deux versions sont gardées.
+    // Pendant ce temps, l'autre appareil a changé le même concours : les deux versions sont gardées, puis on choisit.
     await b.locator('.contest-pane-open').click()
     api.down = () => false
     await addPlayer(b, 'Chloé Blanc')
     await expect.poll(() => api.stored()[0]!.actions.length).toBe(2)
     await a.evaluate('void window.dispatchEvent(new Event("online"))')
     const notice = a.getByRole('dialog', { name: 'Un concours a changé sur deux appareils' })
-    await expect(notice).toContainText('Concours du club (autre appareil)')
+    await expect(alert).toHaveCount(0)
+    await expect(notice).toContainText('« Concours du club » a été modifié ici et sur un autre appareil.')
+    // Autant d'avancement des deux côtés : aucune n'est conseillée.
+    await expect(notice).not.toContainText('la plus avancée')
     await shot(a, '4-deux-versions')
-    await notice.getByRole('button', { name: "D'accord" }).click()
+    await notice.getByRole('button', { name: 'Garder les deux' }).click()
     await expect(a.locator('.contest-pane')).toHaveCount(2)
     await expect(a.locator('.dashboard-content')).toContainText('Bruno Petit')
-    await expect(sidebar.getByRole('button', { name: 'Enregistré en ligne' })).toBeVisible()
+    await expect(sidebar.getByRole('button', { name: /^Connecté en tant que .* Enregistré en ligne$/ })).toBeVisible()
 
     // Suppression : elle prévient, puis vaut pour le compte.
     await a.getByRole('button', { name: 'Supprimer « Concours du club (autre appareil) »' }).click()
@@ -167,5 +133,90 @@ test('déjà connecté sur le site : proposé, jamais imposé', async ({ context
   await shot(page, '6-deja-connecte')
   await account(page).getByRole('button', { name: 'Utiliser ce compte' }).click()
   await expect(account(page).getByRole('status')).toContainText('Vos concours sont enregistrés en ligne.')
+  expect(api.stored()).toHaveLength(1)
+})
+
+test('deux versions : la plus avancée est signalée, et une seule reste ; connexion expirée', async ({ browser }) => {
+  const api = new FakeCloudApi()
+  const [club, home] = [await browser.newContext(), await browser.newContext()]
+  try {
+    let offline = false
+    await serve(club, api, () => offline)
+    await serve(home, api)
+    const [a, b] = [await open(club), await open(home)]
+    for (const page of [a, b]) {
+      api.session = null
+      await page.locator('.sidebar').getByRole('button', { name: 'Se connecter' }).click()
+      await signIn(page)
+      await expect(account(page).getByRole('status')).toContainText('Vos concours sont enregistrés en ligne.')
+    }
+    await create(a, 'Concours du club')
+    await addPlayer(a, 'Anna Roux')
+    await expect(a.locator('.contest-pane')).toContainText('Enregistré en ligne')
+    await b.evaluate('window.pm.cloudSync()')
+    await b.locator('.contest-pane-open').click()
+
+    // Chacun de son côté ; l'autre appareil va plus loin.
+    offline = true
+    await addPlayer(a, 'Bruno Petit')
+    await addPlayer(b, 'Chloé Blanc')
+    await addPlayer(b, 'Denis Faure')
+    await expect.poll(() => api.stored()[0]!.actions.length).toBe(3)
+    offline = false
+    await a.evaluate('window.pm.cloudSync()')
+    const notice = a.getByRole('dialog', { name: 'Un concours a changé sur deux appareils' })
+    await expect(notice.getByRole('button', { name: /^L'autre appareil : la plus avancée / })).toBeVisible()
+    await shot(a, '7-choisir')
+    await a.setViewportSize({ width: 390, height: 844 })
+    await shot(a, '8-choisir-telephone')
+    await a.setViewportSize({ width: 1440, height: 900 })
+
+    // Prendre la moins avancée demande une vraie confirmation. Ici on renonce : les deux restent.
+    await notice.getByRole('button', { name: /^Cet appareil/ }).click()
+    await expect(a.getByRole('dialog')).toContainText("c'est la moins avancée des deux")
+    await a.getByRole('dialog').getByRole('button', { name: 'Non' }).click()
+    await expect(a.locator('.contest-pane')).toHaveCount(2)
+    const { id, copy } = await a.evaluate<{ id: string; copy: string }>('window.pm.getCloudStatus().then((status) => status.copies[0])')
+    await a.evaluate(`window.pm.cloudKeep('${id}', '${copy}', 'other')`)
+    await expect(a.locator('.contest-pane')).toHaveCount(1)
+    await expect(a.locator('.dashboard-content')).toContainText('Denis Faure')
+    await expect.poll(() => api.stored().length).toBe(1)
+
+    // Connexion expirée : le bandeau mène au formulaire, déjà rempli de l'adresse.
+    api.session = null
+    await a.evaluate('window.pm.cloudSync()')
+    await expect(a.locator('.cloud-notice')).toContainText('Votre connexion a expiré.')
+    await shot(a, '9-reconnexion')
+    await a.locator('.cloud-notice').getByRole('button', { name: 'Se reconnecter' }).click()
+    await expect(account(a).getByLabel('Mot de passe', { exact: true })).toBeFocused()
+    // Le bandeau rouge reste jusqu'à ce que tout remarche.
+    await expect(a.locator('.cloud-notice')).toBeVisible()
+    await signIn(a)
+    await expect(a.locator('.cloud-notice')).toHaveCount(0)
+  } finally {
+    await club.close()
+    await home.close()
+  }
+})
+
+test('changer de compte : les concours restent liés au premier, sauf si on les ajoute au nouveau', async ({ context }) => {
+  const api = new FakeCloudApi()
+  await serve(context, api)
+  const page = await open(context)
+  await create(page, 'Concours du club')
+  await page.locator('.sidebar').getByRole('button', { name: 'Se connecter' }).click()
+  await signIn(page)
+  await expect(page.locator('.contest-pane')).toContainText('Enregistré en ligne')
+  await account(page).getByRole('button', { name: 'Se déconnecter' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
+
+  await signIn(page, undefined, 'autre@exemple.fr')
+  await expect(page.locator('.contest-pane')).toContainText('Lié à un autre compte')
+  await expect(account(page)).toContainText('1 concours lié à un autre compte')
+  expect(api.stored()).toEqual([])
+  await shot(page, '10-autre-compte')
+  await account(page).getByRole('button', { name: 'Ajouter à ce compte' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
+  await expect(page.locator('.contest-pane')).toContainText('Enregistré en ligne')
   expect(api.stored()).toHaveLength(1)
 })

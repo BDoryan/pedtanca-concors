@@ -26,7 +26,7 @@ function route(hash: string): ReactNode {
   }
   if (section === 'print' && id) {
     const printKind = kind as PrintKind
-    if (['confrontations', 'confrontations-players', 'ranking-teams', 'ranking-players'].includes(printKind)) {
+    if (['confrontations', 'confrontations-players', 'ranking-teams', 'ranking-players', 'follow'].includes(printKind)) {
       return <PrintPreview contestId={id} kind={printKind} />
     }
   }

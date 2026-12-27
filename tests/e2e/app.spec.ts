@@ -653,13 +653,24 @@ test('compte facultatif sur ordinateur : connexion gardée, copie en ligne et re
     expect(result.ok).toBe(true)
     await expect.poll(() => api.contests.size).toBe(1)
     await expect(account(page).getByRole('status')).toContainText('Vos concours sont enregistrés en ligne.')
+
+    // Suivi sur téléphone, puis l'affiche dans sa propre fenêtre.
+    await page.locator('.contest-pane-open').click()
+    await page.getByRole('button', { name: 'Suivi sur téléphone' }).click()
+    await page.getByRole('button', { name: 'Activer le suivi' }).click()
+    await expect(page.getByRole('img', { name: 'QR code du suivi sur téléphone' })).toBeVisible()
+    await expect.poll(() => [...api.follows.values()]).toMatchObject([{ noms: false, revision: 1 }])
+    const [sheet] = await Promise.all([app.waitForEvent('window'), page.getByRole('button', { name: "Imprimer l'affiche" }).click()])
+    await expect(sheet.locator('.sheet-follow .qr-code')).toBeVisible()
+    await shot(sheet, 'suivi-affiche-ordinateur')
     await app.close()
 
     // Au lancement suivant : toujours connecté. Un concours perdu sur l'ordinateur revient du compte.
     rmSync(join(userData, 'contests'), { recursive: true })
     ;({ app, page } = await launch(userData, env))
     await expect(page.locator('.contest-pane')).toHaveText(/Concours du club/)
-    await expect(page.locator('.sidebar').getByRole('button', { name: 'Enregistré en ligne' })).toBeVisible()
+    await expect(page.locator('.contest-pane')).toContainText('Enregistré en ligne')
+    await expect(page.locator('.sidebar').getByRole('button', { name: /^Connecté en tant que .* Enregistré en ligne$/ })).toBeVisible()
     await page.getByRole('button', { name: 'Paramètres' }).click()
     await account(page).getByRole('button', { name: 'Se déconnecter' }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()

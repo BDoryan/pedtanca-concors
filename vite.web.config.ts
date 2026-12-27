@@ -1,4 +1,4 @@
-import { copyFileSync, readFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -57,6 +57,28 @@ function rootPage(): Plugin {
   }
 }
 
+/**
+ * Page de suivi : compilée avec Concors pour partager ses fichiers, puis placée à côté, dans /suivre/.
+ * Sous /app/, elle serait ouverte par le service worker d'un Concors déjà gardé dans le navigateur.
+ */
+function followPage(): Plugin {
+  return {
+    name: 'pedtanca-follow-page',
+    apply: 'build',
+    closeBundle() {
+      const target = resolve(import.meta.dirname, 'out/web/suivre')
+      rmSync(target, { recursive: true, force: true })
+      renameSync(resolve(import.meta.dirname, 'out/web/app/suivre'), target)
+      const page = resolve(target, 'index.html')
+      const html = readFileSync(page, 'utf8')
+        .replaceAll('"../', '"../app/')
+        // Elle a son propre manifeste : pas celui de Concors, ajouté à toutes les pages.
+        .replace('<link rel="manifest" href="./manifest.webmanifest">', '')
+      writeFileSync(page, html)
+    }
+  }
+}
+
 export default defineConfig({
   root: resolve(import.meta.dirname, 'src/web'),
   envDir: import.meta.dirname,
@@ -74,13 +96,21 @@ export default defineConfig({
   server: { fs: { allow: [import.meta.dirname] } },
   build: {
     outDir: resolve(import.meta.dirname, 'out/web/app'),
-    emptyOutDir: true
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        index: resolve(import.meta.dirname, 'src/web/index.html'),
+        // Page publique de suivi d'un concours, ouverte par le QR code (voir followPage)
+        suivre: resolve(import.meta.dirname, 'src/web/suivre/index.html')
+      }
+    }
   },
   plugins: [
     react(),
     versionFile(),
     rootPage(),
     apiAddress(),
+    followPage(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
@@ -105,7 +135,7 @@ export default defineConfig({
         // Tout ce qu'il faut pour fonctionner sans internet, polices comprises.
         globPatterns: ['**/*.{html,js,css,png,svg,ico,woff2,webmanifest}'],
         // version.json reste toujours lu sur le réseau.
-        globIgnores: ['version.json'],
+        globIgnores: ['version.json', 'suivre/**'],
         cleanupOutdatedCaches: true
       }
     })

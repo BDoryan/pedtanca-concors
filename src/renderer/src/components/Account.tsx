@@ -11,6 +11,7 @@ import type { CloudStatus, Result } from '@shared/api'
 import { t } from '@shared/i18n'
 import { useCloud } from '../lib/cloud'
 import { useDialogs } from '../lib/dialogs'
+import { cloudMessage } from './CloudSync'
 import { SettingsRow } from './SettingsRow'
 import { Icon } from './ui'
 
@@ -191,11 +192,22 @@ function SignedIn({ status, focus }: { status: CloudStatus; focus: boolean }) {
   const { icon } = summary(status.state)
 
   const signOut = async () => {
-    if (!(await dialogs.confirm('primary', t('cloud_sign_out_title'), [t('cloud_sign_out_message')]))) return
+    if (!(await dialogs.confirm('primary', t('cloud_sign_out_title'), [
+      t('cloud_sign_out_message'),
+      ...(Object.keys(status.shares).length > 0 ? [t('follow_sign_out')] : [])
+    ]))) return
     setBusy(true)
     const result: Result<null> = await window.pm.cloudSignOut()
     setBusy(false)
     dialogs.check(result)
+  }
+
+  const adopt = async () => {
+    const name = status.name || email
+    if (!(await dialogs.confirm('primary', t('cloud_adopt_title'), [t('cloud_adopt_message', { name })]))) return
+    setBusy(true)
+    dialogs.check(await window.pm.cloudAdopt())
+    setBusy(false)
   }
 
   return (
@@ -217,7 +229,7 @@ function SignedIn({ status, focus }: { status: CloudStatus; focus: boolean }) {
             <Icon icon={icon} />
           </span>
         }
-        text={t(`cloud_state_${status.state}`)}
+        text={cloudMessage(status.state)}
       >
         {status.state !== 'signin' && (
           <button
@@ -232,7 +244,14 @@ function SignedIn({ status, focus }: { status: CloudStatus; focus: boolean }) {
       </SettingsRow>
       {status.state === 'signin' && <SignIn email={email} focus={focus} />}
       {status.elsewhere > 0 && (
-        <p>{status.elsewhere === 1 ? t('cloud_elsewhere_one') : t('cloud_elsewhere', { count: status.elsewhere })}</p>
+        <SettingsRow
+          title={status.elsewhere === 1 ? t('cloud_elsewhere_one') : t('cloud_elsewhere', { count: status.elsewhere })}
+          text={t('cloud_elsewhere_text')}
+        >
+          <button type="button" className="btn outline-secondary" disabled={busy} onClick={() => void adopt()}>
+            {t('cloud_adopt')}
+          </button>
+        </SettingsRow>
       )}
       <SettingsRow title={t('cloud_profile')} text={t('cloud_profile_text')}>
         <button type="button" className="btn outline-secondary" onClick={() => void window.pm.openLink('account')}>

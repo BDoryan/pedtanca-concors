@@ -1,7 +1,7 @@
 {
   "name": "petanquemanager",
   "productName": "Concors",
-  "version": "3.7.1",
+  "version": "3.8.0",
   "private": true,
   "description": "Logiciel de concours de pétanque",
   "author": "Doryan BESSIERE",
@@ -46,6 +46,7 @@
     "electron": "^45.8.0",
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
+    "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",

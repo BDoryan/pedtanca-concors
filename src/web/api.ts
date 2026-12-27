@@ -71,7 +71,6 @@ function createCloud(store: BrowserContestStore): { cloud: Cloud; subscribe: Pet
     const check = () => {
       if (document.visibilityState === 'visible') void cloud.sync(true)
     }
-    window.addEventListener('online', check)
     document.addEventListener('visibilitychange', check)
     window.addEventListener('storage', (event) => {
       if (event.key === CLOUD_KEY) cloud.refresh()
@@ -167,6 +166,9 @@ export function createWebApi(): PetanqueApi {
     cloudSync: () => cloud.sync(),
     cloudFindSession: () => cloud.findSession(),
     cloudUseSession: () => cloud.useSession(),
+    cloudKeep: (id, copy, version) => cloud.keep(id, copy, version),
+    cloudAdopt: () => cloud.adopt(),
+    cloudShare: (id, names) => cloud.share(id, names),
     exportContest: (contestId) =>
       attempt(async () => {
         const file = await store.get(contestId)

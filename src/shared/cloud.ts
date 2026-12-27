@@ -1,6 +1,7 @@
 import type { ContestFile } from '../engine'
 import type { CloudStatus, Result } from './api'
 import { parseContestFile } from './contestFile'
+import { announcements, publicContest } from './following'
 
 /**
  * Copie en ligne des concours, pour qui se connecte à un compte PedTanca (facultatif).
@@ -89,6 +90,8 @@ interface CloudUser {
 export interface CloudMemory {
   account: CloudUser | null
   links: Record<string, CloudLink>
+  /** Concours suivis sur téléphone : gardés ici, pour montrer ou imprimer le QR code même sans internet. */
+  shares: Record<string, Share>
 }
 
 /** Lecture et écriture immédiates : une suppression pendant un envoi n'est ainsi jamais perdue. */
@@ -100,11 +103,13 @@ export interface CloudStorage {
 export function readMemory(storage: CloudStorage): CloudMemory {
   try {
     const memory = JSON.parse(storage.read() ?? 'null') as CloudMemory | null
-    if (memory && typeof memory.links === 'object') return { account: memory.account ?? null, links: memory.links ?? {} }
+    if (memory && typeof memory.links === 'object') {
+      return { account: memory.account ?? null, links: memory.links ?? {}, shares: memory.shares ?? {} }
+    }
   } catch {
     // Illisible : on repart de zéro. Les concours seront comparés, jamais écrasés.
   }
-  return { account: null, links: {} }
+  return { account: null, links: {}, shares: {} }
 }
 
 /** Concours de l'appareil. `expected` : `updatedAt` attendu ; false si le concours a changé entre-temps. */
@@ -160,6 +165,15 @@ interface RemoteEntry {
   supprime: boolean
 }
 
+/** Concours suivi sur téléphone, tel que l'API le décrit. */
+interface Share {
+  concours: string
+  code: string
+  noms: boolean
+  /** Révision du concours déjà publiée ; 0 : rien encore. */
+  revision: number
+}
+
 interface CloudOptions {
   request: CloudRequest
   storage: CloudStorage
@@ -191,7 +205,7 @@ export class Cloud {
   private state: CloudStatus['state'] = 'synced'
   private suggested: string | null = null
   private elsewhere = 0
-  private copies: string[] = []
+  private copies: CloudStatus['copies'] = []
   private running: Promise<void> | null = null
   private again = false
   private timer: ReturnType<typeof setTimeout> | undefined
@@ -199,14 +213,20 @@ export class Cloud {
   constructor(private readonly options: CloudOptions) {}
 
   get status(): CloudStatus {
-    const { account } = this.memory()
+    const { account, links, shares } = this.memory()
     return {
       email: account?.email ?? null,
       name: account?.name ?? '',
       state: account ? this.state : 'off',
       suggested: account ? null : this.suggested,
       elsewhere: account ? this.elsewhere : 0,
-      copies: this.copies
+      saved: Object.fromEntries(
+        Object.entries(account ? links : {})
+          .filter(([, link]) => !link.deleted)
+          .map(([id, link]) => [id, link.user === account?.id ? link.updatedAt : null])
+      ),
+      copies: this.copies,
+      shares: Object.fromEntries(Object.entries(shares).map(([id, share]) => [id, { code: share.code, names: share.noms }]))
     }
   }
 
@@ -268,6 +288,7 @@ export class Cloud {
     if (response.status === 0 || response.status >= 500) return failure('cloud_error_offline')
     this.update((memory) => {
       memory.account = null
+      memory.shares = {}
     })
     this.suggested = null
     this.emit()
@@ -283,6 +304,52 @@ export class Cloud {
       } else delete links[id]
     })
     this.schedule()
+  }
+
+  /** Choix entre les deux versions d'un concours changé sur deux appareils. L'autre est supprimée partout. */
+  async keep(id: string, copyId: string, version: 'here' | 'other'): Promise<Result<null>> {
+    const { contests } = this.options
+    const files = new Map((await contests.list()).map((file) => [file.id, file]))
+    const [here, other] = [files.get(id), files.get(copyId)]
+    if (!here || !other) return DONE
+    if (version === 'other') {
+      // Le concours garde son numéro et son nom : les autres appareils le retrouvent à sa place.
+      const file = { ...other, id, name: here.name, createdAt: here.createdAt, updatedAt: new Date().toISOString() }
+      if (!(await contests.replace(file, here.updatedAt))) return failure('cloud_version_changed')
+    }
+    if (!(await contests.remove(copyId, other.updatedAt))) return failure('cloud_version_changed')
+    this.forget(copyId)
+    return DONE
+  }
+
+  /** Concours liés à un autre compte : à la demande de la personne, celui-ci en reçoit aussi une copie. L'autre garde la sienne. */
+  async adopt(): Promise<Result<null>> {
+    this.update(({ account, links }) => {
+      if (!account) return
+      for (const [id, link] of Object.entries(links)) if (link.user !== account.id && !link.deleted) delete links[id]
+    })
+    await this.sync()
+    return DONE
+  }
+
+  /** Suivi sur téléphone : l'active ou change l'affichage des noms ; `names` null l'arrête. */
+  async share(id: string, names: boolean | null): Promise<Result<null>> {
+    // Le concours doit d'abord être en ligne.
+    if (names !== null) await this.sync()
+    const { account, links } = this.memory()
+    if (!account) return failure('follow_sign_in_first')
+    if (names !== null && links[id]?.user !== account.id) return failure(links[id] ? 'follow_other_account' : 'cloud_error_offline')
+    const path = `/compte/concours/${id}/suivi`
+    const response = await (names === null ? this.options.request('DELETE', path) : this.options.request('PUT', path, { noms: names }))
+    if (response.status === 401) return failure('cloud_state_signin')
+    if (response.status !== 200) return failure(response.status === 404 ? 'follow_unavailable' : 'cloud_error_offline')
+    this.update(({ shares }) => {
+      if (names === null) delete shares[id]
+      else shares[id] = response.data as Share
+    })
+    this.emit()
+    if (names !== null) await this.sync()
+    return DONE
   }
 
   /**
@@ -347,11 +414,41 @@ export class Cloud {
           else throw error
         }
       }
+      await this.publish(account.id)
       return result
     } catch (error) {
       if (error instanceof Stop) return error.state
       console.error(error)
       return 'error'
+    }
+  }
+
+  /** Concours suivis sur téléphone : publie ce qui vient d'être enregistré en ligne. */
+  private async publish(user: string): Promise<void> {
+    const { request, contests } = this.options
+    const list = await request('GET', '/compte/suivis')
+    // API pas encore à jour : pas de suivi, et rien d'autre ne change.
+    if (list.status === 404) return
+    if (list.status !== 200) return void (await this.call(async () => list))
+    const { suivis } = list.data as { suivis: Share[] }
+    this.update((memory) => {
+      if (memory.account?.id === user) memory.shares = Object.fromEntries(suivis.map((share) => [share.concours, share]))
+    })
+    if (suivis.length === 0) return
+    const files = new Map((await contests.list()).map((file) => [file.id, file]))
+    for (const share of suivis) {
+      const [file, link] = [files.get(share.concours), this.memory().links[share.concours]]
+      if (!file || link?.user !== user || link.updatedAt !== file.updatedAt || link.revision <= share.revision) continue
+      const view = publicContest(file, share.code, share.noms)
+      const response = await request('PUT', `/compte/concours/${file.id}/suivi/vue`, {
+        revision: link.revision,
+        noms: share.noms,
+        vue: view,
+        annonces: announcements(view, share.noms)
+      })
+      // Arrêté ou réglé autrement entre-temps, sur un autre appareil : le prochain passage le verra.
+      if (response.status === 404 || response.status === 409) continue
+      await this.call(async () => response)
     }
   }
 
@@ -415,7 +512,7 @@ export class Cloud {
       await contests.replace(copy, null)
       // Si l'envoi qui suit échoue, il sera repris sans refaire de copie.
       this.link(user, { ...local, updatedAt: '' }, revision)
-      this.copies = [...this.copies, copy.name]
+      this.copies = [...this.copies, { id, copy: copy.id }]
       this.repeat()
     }
     await this.upload(user, local, revision)
@@ -478,6 +575,7 @@ export class Cloud {
 
   private connect(account: CloudUser): void {
     this.update((memory) => {
+      if (memory.account?.id !== account.id) memory.shares = {}
       memory.account = account
     })
     this.suggested = null

@@ -88,7 +88,7 @@ const configurationSchema = z.object({
   points: z.number().int().min(POINTS_RANGE.min).max(POINTS_RANGE.max).optional(),
   minutes: z.number().int().min(MINUTES_RANGE.min).max(MINUTES_RANGE.max).optional()
 })
-const printKind = z.enum(['confrontations', 'confrontations-players', 'ranking-teams', 'ranking-players'])
+const printKind = z.enum(['confrontations', 'confrontations-players', 'ranking-teams', 'ranking-players', 'follow'])
 const publicKind = z.enum(['parties', 'parties-players', 'ranking', 'ranking-players'])
 const reportContext = z.object({ screen: z.string().max(40), contest: z.string().max(200).optional() })
 const linkTarget = z.enum(Object.keys(LINKS) as [LinkTarget, ...LinkTarget[]])
@@ -294,6 +294,11 @@ function registerIpc(): void {
   handle(IPC.cloudSync, () => cloud.sync())
   handle(IPC.cloudFindSession, () => cloud.findSession())
   handle(IPC.cloudUseSession, () => cloud.useSession())
+  handle(IPC.cloudAdopt, () => cloud.adopt())
+  handle(IPC.cloudShare, (_event, id, names) => cloud.share(contestId.parse(id), z.boolean().nullable().parse(names)))
+  handle(IPC.cloudKeep, (_event, id, copy, version) =>
+    cloud.keep(contestId.parse(id), contestId.parse(copy), z.enum(['here', 'other']).parse(version))
+  )
 
   handle(IPC.updateStatus, () => updater.status)
   handle(IPC.checkForUpdates, () => updater.check(true))

@@ -13,6 +13,23 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
 
+## [3.8.0] — 27 décembre 2026
+
+### Ajouté
+
+- Suivi sur téléphone : le bouton « QR code » d'un concours affiche un code à scanner, ou une affiche à imprimer. Les joueurs
+  suivent les parties, les terrains, les scores et le classement sur leur téléphone, sans compte ni installation. Ils choisissent
+  leurs équipes et peuvent recevoir une notification pour chaque partie et chaque résultat.
+- Rien n'est visible tant que vous n'activez pas le suivi, et vous décidez si les noms des joueurs sont affichés. Il faut être
+  connecté à un compte PedTanca.
+- Changement de compte : vos concours restent liés au premier compte. « Ajouter à ce compte », dans les Paramètres, les
+  enregistre aussi dans le nouveau.
+- Avec un compte, chaque concours du menu dit s'il est « Enregistré en ligne », en cours d'envoi, ou pas encore en ligne.
+- Un bandeau rouge prévient quand l'enregistrement en ligne est arrêté : pas d'internet, compte qui ne répond pas ou reconnexion
+  nécessaire. Vos concours restent toujours sur l'appareil.
+- Un concours modifié sur deux appareils : Concors montre où en est chaque version, signale la plus avancée et vous laisse
+  choisir. Vous pouvez aussi garder les deux.
+
 ## [3.7.1] — 27 décembre 2026
 
 ### Modifié

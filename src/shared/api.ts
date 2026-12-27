@@ -7,7 +7,7 @@ export type Result<T> =
   | { ok: true; value: T }
   | { ok: false; error: { key: string; params: Record<string, string> } }
 
-export type PrintKind = 'confrontations' | 'confrontations-players' | 'ranking-teams' | 'ranking-players'
+export type PrintKind = 'confrontations' | 'confrontations-players' | 'ranking-teams' | 'ranking-players' | 'follow'
 /** Par équipe (« parties », « ranking ») ou par joueur. */
 export type PublicKind = 'parties' | 'parties-players' | 'ranking' | 'ranking-players'
 
@@ -40,8 +40,12 @@ export interface CloudStatus {
   suggested: string | null
   /** Nombre de concours de l'appareil liés à un autre compte. */
   elsewhere: number
-  /** Noms des secondes versions gardées depuis l'ouverture, quand un concours a changé sur deux appareils. */
-  copies: string[]
+  /** Concours déjà en ligne : `updatedAt` de la version enregistrée. null : lié à un autre compte, il reste ici. */
+  saved: Record<string, string | null>
+  /** Concours changés sur deux appareils depuis l'ouverture : celui d'ici, et l'autre version gardée à côté. */
+  copies: { id: string; copy: string }[]
+  /** Concours que l'on peut suivre sur téléphone : le code de leur lien, et si les noms des joueurs y sont affichés. */
+  shares: Record<string, { code: string; names: boolean }>
 }
 
 /** API exposée au rendu : par le preload dans Electron, par src/web/api.ts dans la version web. */
@@ -76,7 +80,13 @@ export interface PetanqueApi {
   cloudSync(): Promise<void>
   /** Cherche une connexion déjà ouverte sur le site (`suggested`), puis l'utilise si la personne le veut. */
   cloudFindSession(): Promise<void>
+  /** Deux versions d'un concours : garde celle d'ici ou l'autre, et supprime la seconde. */
+  cloudKeep(id: string, copy: string, version: 'here' | 'other'): Promise<Result<null>>
   cloudUseSession(): Promise<Result<null>>
+  /** Enregistre aussi dans le compte connecté les concours liés à un autre compte. */
+  cloudAdopt(): Promise<Result<null>>
+  /** Suivi sur téléphone : avec ou sans les noms des joueurs ; null l'arrête. */
+  cloudShare(id: string, names: boolean | null): Promise<Result<null>>
   /** Version web : sauvegarde d'un concours dans un fichier, et restauration. */
   exportContest?(contestId: string): Promise<Result<null>>
   importContest?(): Promise<Result<ContestFile | null>>
@@ -110,5 +120,8 @@ export const IPC = {
   cloudSignOut: 'cloud:sign-out',
   cloudSync: 'cloud:sync',
   cloudFindSession: 'cloud:find-session',
-  cloudUseSession: 'cloud:use-session'
+  cloudUseSession: 'cloud:use-session',
+  cloudKeep: 'cloud:keep',
+  cloudAdopt: 'cloud:adopt',
+  cloudShare: 'cloud:share'
 } as const

@@ -18,6 +18,7 @@
 ### Afficher et conserver
 
 - [Écrans publics](Afficher-pour-le-public.md)
+- [Suivi sur téléphone](Suivre-sur-telephone.md)
 - [Impression et PDF](Imprimer-et-exporter-en-PDF.md)
 - [Annuler et rétablir](Corriger-une-erreur.md)
 - [Sauvegarder et restaurer](Sauvegarder-et-restaurer.md)
