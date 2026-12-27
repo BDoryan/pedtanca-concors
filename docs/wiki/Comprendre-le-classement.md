@@ -2,7 +2,7 @@ Le classement est recalculé après chaque résultat. Il peut être consulté pe
 
 ## Comment les équipes sont classées
 
-PedTanca applique les critères dans cet ordre.
+Marca applique les critères dans cet ordre.
 
 1. **Points de parcours** — une partie jouée, gagnée ou perdue, rapporte un point de parcours. Une exemption rapporte également un point de parcours.
 2. **Nombre de victoires** — les équipes qui en ont le plus sont classées en premier lorsque leurs points de parcours sont identiques.
@@ -21,7 +21,7 @@ Une exemption vaut une victoire de 13 à 6, soit une différence de +7.
 
 Les trois équipes ont le même nombre de points de parcours. L'équipe n°4 est première grâce à ses deux victoires et à sa meilleure différence de points. L'équipe n°1 vient ensuite.
 
-Dans le classement de PedTanca, la colonne **points** affiche cette différence de points.
+Dans le classement de Marca, la colonne **points** affiche cette différence de points.
 
 ![Classement final dans la vue Participants](images/classement-final.png)
 

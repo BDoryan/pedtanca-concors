@@ -1,12 +1,12 @@
-Une difficulté avec PedTanca ou une idée pour faciliter l'organisation de vos concours ? Vous pouvez contacter le développeur depuis le logiciel.
+Une difficulté avec Marca ou une idée pour faciliter l'organisation de vos concours ? Vous pouvez contacter le développeur depuis le logiciel.
 
 ## Signaler un problème
 
 1. Connectez votre appareil à internet.
-2. En bas du menu latéral de PedTanca, cliquez sur **Un problème ? Une idée ?**
+2. En bas du menu latéral de Marca, cliquez sur **Un problème ? Une idée ?**
 3. Le formulaire du site PedTanca s'ouvre dans votre navigateur. Choisissez **Un problème**.
 4. Décrivez le problème, ce que vous attendiez et les étapes pour le reproduire.
-5. Vérifiez la version, l'appareil et le type de concours, déjà remplis par Concors. Vous pouvez les effacer.
+5. Vérifiez la version, l'appareil et le type de concours, déjà remplis par Marca. Vous pouvez les effacer.
 6. Envoyez le formulaire.
 
 Vous pouvez aussi ouvrir [le formulaire directement](https://www.pedtanca.fr/signaler/).
@@ -21,4 +21,4 @@ Indiquez le texte exact du message d'erreur si possible. Utilisez des numéros d
 
 Dans le même formulaire, choisissez **Une idée ou une suggestion**. Expliquez l'amélioration souhaitée et en quoi elle vous aiderait le jour d'un concours.
 
-Le formulaire peut être rempli sans compte GitHub. Concors y indique d'avance sa version, votre appareil, la taille de l'écran et le type de concours ouvert. Les noms des joueurs et le contenu du concours ne sont pas joints automatiquement.
+Le formulaire peut être rempli sans compte GitHub. Marca y indique d'avance sa version, votre appareil, la taille de l'écran et le type de concours ouvert. Les noms des joueurs et le contenu du concours ne sont pas joints automatiquement.

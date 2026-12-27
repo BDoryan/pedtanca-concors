@@ -25,14 +25,14 @@ Si vous avez enregistré une partie du tour, terminez toutes les rencontres rest
 
 ## Reprendre un concours après une pause
 
-PedTanca enregistre les actions au fur et à mesure. Vous pouvez fermer le logiciel, puis revenir plus tard.
+Marca enregistre les actions au fur et à mesure. Vous pouvez fermer le logiciel, puis revenir plus tard.
 
-1. Ouvrez PedTanca sur le même appareil (et dans le même navigateur pour la version web).
+1. Ouvrez Marca sur le même appareil (et dans le même navigateur pour la version web).
 2. Ouvrez le concours depuis **Mes concours** ou cliquez sur **Continuer le concours** sur l'accueil.
 3. Reprenez la saisie des scores ou tirez le tour suivant selon l'avancement affiché.
 
 Pour une fin de concours ou un tirage lancé par erreur, consultez [Corriger une erreur](Corriger-une-erreur.md).
 
-> Les anciens fichiers de concours PedTanca au format 1 conservent leur fonctionnement historique avec tirage automatique du tour suivant. Les nouveaux concours utilisent le tirage manuel décrit ici.
+> Les anciens fichiers de concours Marca au format 1 conservent leur fonctionnement historique avec tirage automatique du tour suivant. Les nouveaux concours utilisent le tirage manuel décrit ici.
 
 **Prochaine étape** — [Comprendre le classement](Comprendre-le-classement.md).

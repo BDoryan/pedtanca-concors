@@ -56,7 +56,7 @@ test('première ouverture : connexion proposée, puis rappels rares à l’accue
   await expect(dialog).toHaveCount(0)
 
   await open(12)
-  await expect(dialog).toContainText('Concors vous plaît ?')
+  await expect(dialog).toContainText('Marca vous plaît ?')
   await shot(page, '3-partage')
   await page.setViewportSize({ width: 390, height: 844 })
   expect(await page.evaluate('document.documentElement.scrollWidth - innerWidth')).toBeLessThanOrEqual(0)
@@ -66,7 +66,7 @@ test('première ouverture : connexion proposée, puis rappels rares à l’accue
   await dialog.getByRole('button', { name: 'Facebook' }).click()
   const shared = new URL((await popup).url())
   expect(shared.origin + shared.pathname).toBe('https://www.facebook.com/sharer/sharer.php')
-  expect(shared.searchParams.get('u')).toBe('https://www.pedtanca.fr/concors/')
+  expect(shared.searchParams.get('u')).toBe('https://www.pedtanca.fr/marca/')
   // Partagé : on ne le demande plus. Le compte, lui, revient un mois après.
   await open(35)
   await expect(dialog).toContainText('Saviez-vous')
@@ -85,12 +85,12 @@ test('Paramètres : partager, et signaler un problème sur le site dans un nouve
   })
   await page.goto('./app/')
   await page.getByRole('button', { name: 'Paramètres' }).click()
-  await expect(page.locator('.settings h2')).toHaveText(['Mon compte', 'Confidentialité', 'À propos de Concors'])
+  await expect(page.locator('.settings h2')).toHaveText(['Mon compte', 'Confidentialité', 'À propos de Marca'])
   await shot(page, '5-parametres')
   await page.getByRole('button', { name: 'Partager', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Copier le lien' }).click()
   await expect(page.getByRole('dialog')).toContainText('Le lien est copié')
-  expect(await page.evaluate('navigator.clipboard.readText()')).toBe('https://www.pedtanca.fr/concors/')
+  expect(await page.evaluate('navigator.clipboard.readText()')).toBe('https://www.pedtanca.fr/marca/')
   await page.getByRole('dialog').getByRole('button').first().click()
 
   await finishedContest(page)
@@ -103,6 +103,6 @@ test('Paramètres : partager, et signaler un problème sur le site dans un nouve
   expect(report.searchParams.get('concours')).toMatch(/^Tête-à-tête, .+, 4 équipes, /)
   // Aucun nom de concours ni de joueur dans l'adresse.
   expect(decodeURIComponent(report.href)).not.toMatch(/Martin|Anna|Bruno|Chloé|Denis/)
-  // Concors reste ouvert à côté.
+  // Marca reste ouvert à côté.
   await expect(page.locator('.contest-pane')).toHaveCount(1)
 })

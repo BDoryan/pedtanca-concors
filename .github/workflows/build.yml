@@ -1,4 +1,4 @@
-# Construit PedTanca à chaque envoi sur GitHub.
+# Construit Marca à chaque envoi sur GitHub.
 # Les modifications se préparent sur une branche version/X.Y.Z, puis rejoignent main pour être publiées.
 # 1. Vérifications : version et journal des modifications, types, tests unitaires, parcours complets.
 # 2. Installeurs Linux (AppImage, deb), Windows (exe) et macOS (dmg, zip), numérotés comme
@@ -130,7 +130,7 @@ jobs:
       - name: Envoi de l'installeur
         uses: actions/upload-artifact@v4
         with:
-          name: PedTanca-${{ matrix.name }}
+          name: Marca-${{ matrix.name }}
           path: |
             dist/*.AppImage
             dist/*.deb
@@ -155,7 +155,7 @@ jobs:
       - name: Récupération des installeurs
         uses: actions/download-artifact@v4
         with:
-          pattern: PedTanca-*
+          pattern: Marca-*
           path: installeurs
           merge-multiple: true
 
@@ -179,7 +179,7 @@ jobs:
             gh release create "v$version" installeurs/* \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
-              --title "PedTanca $version" \
+              --title "Marca $version" \
               --notes-file notes.md \
               --draft
           fi

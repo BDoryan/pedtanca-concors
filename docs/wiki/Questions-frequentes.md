@@ -1,6 +1,6 @@
-## PedTanca est-il gratuit ?
+## Marca est-il gratuit ?
 
-Oui. PedTanca est un projet étudiant, gratuit et open source, distribué sous [licence GPL-3.0 ou ultérieure](https://github.com/BDoryan/pedtanca-concors/blob/main/LICENSE).
+Oui. Marca est un projet étudiant, gratuit et open source, distribué sous [licence GPL-3.0 ou ultérieure](https://github.com/BDoryan/pedtanca-marca/blob/main/LICENSE).
 
 ## Puis-je organiser un concours sans internet ?
 
@@ -20,7 +20,7 @@ La mêlée est disponible en doublette et en triplette : les joueurs s'inscriven
 
 ## Pourquoi l'équipe affichée comme exemptée a-t-elle une victoire ?
 
-PedTanca comptabilise automatiquement une victoire de 13 à 6 pour l'équipe qui ne peut pas être appariée lors d'un tour avec un nombre impair d'équipes.
+Marca comptabilise automatiquement une victoire de 13 à 6 pour l'équipe qui ne peut pas être appariée lors d'un tour avec un nombre impair d'équipes.
 
 ## Pourquoi je ne peux pas tirer le tour suivant ?
 
@@ -44,11 +44,11 @@ La colonne points représente la différence entre les points marqués et les po
 
 ## L'écran public ou l'aperçu d'impression ne s'ouvre pas
 
-Sur la version web, vérifiez si votre navigateur a bloqué l'ouverture d'un nouvel onglet ou d'une fenêtre. Autorisez les fenêtres de PedTanca, puis réessayez.
+Sur la version web, vérifiez si votre navigateur a bloqué l'ouverture d'un nouvel onglet ou d'une fenêtre. Autorisez les fenêtres de Marca, puis réessayez.
 
 ## Je ne retrouve pas mes concours
 
-Ouvrez PedTanca sur l'appareil, dans la version et le profil utilisateur utilisés lors du concours. Dans un navigateur, vérifiez que vous n'avez pas changé de profil ou supprimé les données du site. Si vous avez une sauvegarde, suivez le guide [Sauvegarder et restaurer](Sauvegarder-et-restaurer.md).
+Ouvrez Marca sur l'appareil, dans la version et le profil utilisateur utilisés lors du concours. Dans un navigateur, vérifiez que vous n'avez pas changé de profil ou supprimé les données du site. Si vous avez une sauvegarde, suivez le guide [Sauvegarder et restaurer](Sauvegarder-et-restaurer.md).
 
 ## Que deviennent mes données ?
 

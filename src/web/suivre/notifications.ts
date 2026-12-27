@@ -1,13 +1,22 @@
-/** Ce que ce téléphone permet : sur iPhone, il faut d'abord ajouter la page à l'écran d'accueil. */
+/**
+ * Ce que ce téléphone permet. iphone : Apple n'autorise les notifications d'un site qu'une fois la page ajoutée
+ * à l'écran d'accueil (iOS 16.4 ou plus récent) ; on l'explique seulement à qui veut être prévenu.
+ */
 export type Support = 'ready' | 'iphone' | 'denied' | 'none'
 
-const isApple = (): boolean => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+function installableApple(): boolean {
+  if (matchMedia('(display-mode: standalone)').matches) return false
+  // Un iPad se présente comme un Mac, sans dire sa version.
+  if (/Macintosh/.test(navigator.userAgent)) return navigator.maxTouchPoints > 1
+  const [, major, minor] = /(?:iPhone|iPad|iPod).* OS (\d+)_(\d+)/.exec(navigator.userAgent) ?? []
+  return Number(major) > 16 || (Number(major) === 16 && Number(minor) >= 4)
+}
 
 export function notificationSupport(): Support {
   if ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window) {
     return Notification.permission === 'denied' ? 'denied' : 'ready'
   }
-  return isApple() && !matchMedia('(display-mode: standalone)').matches ? 'iphone' : 'none'
+  return installableApple() ? 'iphone' : 'none'
 }
 
 const SCOPE = './'

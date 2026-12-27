@@ -4,7 +4,7 @@ Il faut au moins six équipes. Un nombre impair est autorisé.
 
 ## Les poules
 
-PedTanca tire au sort des poules de quatre équipes, complétées par des poules de trois. Dans chaque poule :
+Marca tire au sort des poules de quatre équipes, complétées par des poules de trois. Dans chaque poule :
 
 1. **Premières parties** : les équipes se rencontrent deux par deux. Dans une poule de trois, la dernière équipe attend.
 2. **Tour 2** : les gagnants se rencontrent, et les perdants aussi. Dans une poule de trois, l'équipe qui attendait rencontre le gagnant.

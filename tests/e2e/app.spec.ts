@@ -94,7 +94,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await expect(page.locator('.how-steps li')).toHaveCount(3)
 
     // Mise à jour automatique : désactivée hors application installée, seule la version s'affiche.
-    const updatePanel = page.getByRole('region', { name: 'Mise à jour de Concors' })
+    const updatePanel = page.getByRole('region', { name: 'Mise à jour de Marca' })
     await expect(updatePanel.locator('.app-version')).toHaveText(/^Version \d+\.\d+\.\d+$/)
     // Un menu qui respire : un seul bouton plein, le reste en lignes simples.
     await expect(page.locator('.sidebar .btn')).toHaveText(['Créer un concours'])
@@ -120,12 +120,12 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     // Pied : suite PedTanca. Paramètres : version, mises à jour et dépôt GitHub.
     await suiteLink.click()
     await page.getByRole('button', { name: 'Paramètres' }).click()
-    const about = page.getByRole('region', { name: 'À propos de Concors' })
+    const about = page.getByRole('region', { name: 'À propos de Marca' })
     await about.getByRole('button', { name: 'Voir le projet sur GitHub' }).click()
     await expect.poll(openedUrls).toEqual([
       report.toString(),
       'https://www.pedtanca.fr/',
-      'https://github.com/BDoryan/pedtanca-concors'
+      'https://github.com/BDoryan/pedtanca-marca'
     ])
     // États envoyés comme le ferait le module de mise à jour.
     const sendUpdate = (status: object) =>
@@ -142,7 +142,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
     await shot(page, '00-mise-a-jour-prete')
     await sendUpdate({ state: 'up-to-date', current: '2.0.1' })
     await expect(updatePanel.getByRole('status')).toHaveCount(0)
-    await expect(about.getByRole('status')).toHaveText('Concors est à jour.')
+    await expect(about.getByRole('status')).toHaveText('Marca est à jour.')
     await expect(about.getByRole('button', { name: 'Vérifier les mises à jour' })).toBeEnabled()
     await sendUpdate({ state: 'disabled', current: '2.0.0' })
     await expect(about.getByRole('button', { name: 'Vérifier les mises à jour' })).toHaveCount(0)
@@ -151,7 +151,7 @@ test('parcours complet : création, inscriptions, tours, annuler, écrans public
 
     // Barre latérale : réduite à ses icônes, elle laisse la place au contenu et garde ses boutons.
     const sidebar = page.locator('.sidebar')
-    const brand = sidebar.getByRole('button', { name: 'Concors — Logiciel de concours de pétanque' })
+    const brand = sidebar.getByRole('button', { name: 'Marca — Logiciel de concours de pétanque' })
     const wordmark = brand.locator('.sidebar-wordmark')
     const tagline = brand.locator('.sidebar-tagline')
     const mark = brand.locator('.sidebar-mark')
@@ -643,7 +643,7 @@ test('compte facultatif sur ordinateur : connexion gardée, copie en ligne et re
     await account(page).getByRole('button', { name: 'Se connecter' }).click()
     await expect(account(page).getByRole('status')).toContainText('Vos concours sont enregistrés en ligne.')
     await shot(page, 'compte-ordinateur')
-    expect([...agents]).toEqual([expect.stringMatching(/^Concors\/\d+\.\d+\.\d+ \((Windows|Macintosh|Linux)\)$/)])
+    expect([...agents]).toEqual([expect.stringMatching(/^Marca\/\d+\.\d+\.\d+ \((Windows|Macintosh|Linux)\)$/)])
     expect([...origins]).toEqual(['http://127.0.0.1:4321'])
     expect(readFileSync(join(userData, 'compte.json'), 'utf8')).not.toContain('boule')
 

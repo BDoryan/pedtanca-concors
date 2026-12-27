@@ -2,7 +2,7 @@
 
 ### Premiers pas
 
-- [Installer PedTanca](Installer-PedTanca.md)
+- [Installer Marca](Installer-PedTanca.md)
 - [Faire un essai](Organiser-un-concours-essai.md)
 - [Créer un concours](Creer-un-concours.md)
 

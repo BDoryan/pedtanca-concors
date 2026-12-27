@@ -14,7 +14,7 @@ const SHARES: { button: DialogButton; link?: LinkTarget }[] = [
 /** Sur téléphone et tablette, le partage du système propose toutes les applications installées. */
 const systemShare = (): boolean => typeof navigator.share === 'function' && matchMedia('(pointer: coarse)').matches
 
-/** Parler de Concors autour de soi. `closeLabel` : « Pas maintenant » dans un rappel, « Fermer » dans les Paramètres. */
+/** Parler de Marca autour de soi. `closeLabel` : « Pas maintenant » dans un rappel, « Fermer » dans les Paramètres. */
 export function openShare(dialogs: ReturnType<typeof useDialogs>, closeLabel: string, onShared?: () => void): void {
   const system = systemShare()
   const buttons: DialogButton[] = system ? [{ label: t('share_action'), style: 'info' }] : SHARES.map(({ button }) => button)

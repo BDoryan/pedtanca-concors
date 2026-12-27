@@ -1,12 +1,12 @@
-PedTanca est développé en TypeScript avec React, Electron et Vite. Le code est disponible sur [GitHub](https://github.com/BDoryan/pedtanca-concors).
+Marca est développé en TypeScript avec React, Electron et Vite. Le code est disponible sur [GitHub](https://github.com/BDoryan/pedtanca-marca).
 
 ## Installer l'environnement de développement
 
 Installez Git et Node.js 22.12 ou supérieur, puis exécutez les commandes suivantes.
 
 ```bash
-git clone https://github.com/BDoryan/pedtanca-concors.git
-cd pedtanca-concors
+git clone https://github.com/BDoryan/pedtanca-marca.git
+cd pedtanca-marca
 npm ci
 ```
 
@@ -48,10 +48,10 @@ npm run test:e2e
 
 Les tests de bout en bout nécessitent un environnement pouvant exécuter Chromium et Electron. Pour générer les installeurs, utilisez `npm run dist`. Pour compiler la version web, utilisez `npm run build:web`.
 
-Le [README](https://github.com/BDoryan/pedtanca-concors#pour-les-développeurs) décrit aussi le dépannage du bac à sable Chromium sous Linux et le processus de publication GitHub Actions.
+Le [README](https://github.com/BDoryan/pedtanca-marca#pour-les-développeurs) décrit aussi le dépannage du bac à sable Chromium sous Linux et le processus de publication GitHub Actions.
 
 ## Proposer une modification
 
-Créez une branche ou un fork à partir du dépôt, réalisez votre modification et les vérifications, puis ouvrez une pull request en décrivant le changement. Les contributions sont soumises à la [licence du projet](https://github.com/BDoryan/pedtanca-concors/blob/main/LICENSE).
+Créez une branche ou un fork à partir du dépôt, réalisez votre modification et les vérifications, puis ouvrez une pull request en décrivant le changement. Les contributions sont soumises à la [licence du projet](https://github.com/BDoryan/pedtanca-marca/blob/main/LICENSE).
 
 Pour modifier un tutoriel, le wiki est accessible depuis l'onglet Wiki de GitHub.

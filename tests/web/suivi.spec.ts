@@ -1,11 +1,14 @@
 import { join } from 'node:path'
 import { devices, expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { replay } from '../../src/engine'
 import { FakeCloudApi } from '../cloud-api'
 import { addPlayer, create, open, serve, signIn } from './outils'
 
 const SHOTS = process.env.PM_SCREENSHOTS
 const shot = async (page: Page, name: string, fullPage = false) => {
-  if (SHOTS) await page.screenshot({ path: join(SHOTS, `suivi-${name}.png`), fullPage })
+  if (!SHOTS) return
+  await page.waitForTimeout(400) // fin des transitions de couleur
+  await page.screenshot({ path: join(SHOTS, `suivi-${name}.png`), fullPage })
 }
 
 // Chromium complet : la version réduite, prise par défaut, n'affiche pas les notifications.
@@ -64,16 +67,28 @@ test('QR code : activé par l’organisateur connecté, suivi en direct sur un t
     b.on('request', (request) => requests.push(new URL(request.url()).host))
     await b.goto(`./suivre/?c=${code}`)
     await expect(b.getByRole('heading', { name: 'Concours du club' })).toBeVisible()
+    await expect(b.getByRole('heading', { name: 'Suivez votre partie sur ce téléphone' })).toBeVisible()
+    await shot(b, '4b-accueil')
     await b.getByRole('button', { name: 'Choisir une équipe' }).click()
     await expect(b.locator('.viewer-choices li')).toHaveCount(4)
     await b.getByLabel('Numéro ou nom').fill('2')
     await b.getByRole('button', { name: 'Équipe n°2' }).click()
     await shot(b, '5-choisir')
     await b.getByRole('button', { name: "C'est bon" }).click()
+    // La question est posée tout de suite. « Pas maintenant » mène à la page, où l'on peut changer d'avis.
+    await expect(b.getByRole('heading', { name: 'Voulez-vous être prévenu ?' })).toBeVisible()
+    await shot(b, '5b-prevenir')
+    await b.getByRole('button', { name: 'Pas maintenant' }).click()
     await expect(b.locator('.viewer-mine')).toContainText("Le concours n'a pas encore commencé")
     await expect(b).toHaveURL(/e=2/)
+    expect(api.subscriptions.size).toBe(0)
+    await b.reload()
+    await expect(b.getByRole('button', { name: 'Activer les notifications' })).toBeVisible()
 
-    await b.getByRole('button', { name: 'Activer les notifications' }).click()
+    // Qui avait déjà choisi son équipe avec la version précédente : la question vient une fois, puis « Oui ».
+    await b.evaluate(`localStorage.setItem('concors:suivi:${code}', JSON.stringify({ teams: [2], notifications: false }))`)
+    await b.reload()
+    await b.getByRole('button', { name: 'Oui, me prévenir' }).click()
     await expect(b.getByRole('heading', { name: 'Notifications activées' })).toBeVisible()
     expect([...api.subscriptions.values()]).toEqual([[2]])
 
@@ -114,6 +129,12 @@ test('QR code : activé par l’organisateur connecté, suivi en direct sur un t
     await b.getByRole('button', { name: 'Classement' }).click()
     await expect(b.locator('.viewer-ranking li')).toHaveCount(4)
     await shot(b, '7-classement', true)
+
+    // « Actualiser » relit tout de suite et le confirme.
+    const before = api.calls.length
+    await b.getByRole('button', { name: 'Actualiser' }).click()
+    await expect(b.getByRole('button', { name: 'À jour' })).toBeVisible()
+    expect(api.calls.length).toBeGreaterThan(before)
 
     // Coupure : dit clairement, sans vider la page.
     api.down = (call) => call.includes('/suivre/')
@@ -170,13 +191,46 @@ test('page de suivi : sans code, et sur iPhone', async ({ browser }) => {
         redo: []
       }
     })
-    // Ouverte depuis l'écran d'accueil : l'équipe vient de l'adresse.
+    // Première ouverture, sans choisir d'équipe.
+    await page.goto('./suivre/?c=code22222229')
+    await page.getByRole('button', { name: 'Voir tout le concours' }).click()
+    await expect(page.locator('.viewer-party')).toHaveCount(2)
+    await page.evaluate('localStorage.clear()')
+    // Sur iPhone : la question est posée, la marche à suivre ne vient qu'après « Oui ».
     await page.goto('./suivre/?c=code22222229&e=3')
+    await expect(page.getByRole('heading', { name: 'Voulez-vous être prévenu ?' })).toBeVisible()
+    await expect(page.locator('body')).not.toContainText("écran d'accueil")
+    await page.getByRole('button', { name: 'Pas maintenant' }).click()
     await expect(page.locator('.viewer-mine')).toContainText('Équipe n°3')
-    await expect(page.getByRole('heading', { name: 'Pour être prévenu sur iPhone' })).toBeVisible()
+    await expect(page.locator('body')).not.toContainText("écran d'accueil")
+    await page.getByRole('button', { name: 'Activer les notifications' }).click()
+    await expect(page.getByRole('heading', { name: 'Une dernière étape sur iPhone' })).toBeVisible()
+    await shot(page, '9b-iphone-etapes')
+    await page.getByRole('button', { name: "C'est compris" }).click()
+    await expect(page.locator('.viewer-mine')).toContainText('Équipe n°3')
+    await expect(page.getByRole('link', { name: 'Propulsé par PedTanca' })).toBeVisible()
+    // Un résultat : la victoire se voit sur la carte de l'équipe et sur la partie.
+    const follow = api.follows.get('u-club/x')!
+    const party = replay(follow.vue!).rounds[0]!.parties.find(({ teamA, teamB }) => teamA === 3 || teamB === 3)!
+    follow.vue = { ...follow.vue!, actions: [...follow.vue!.actions, { type: 'setResult', partyId: party.id, winner: 3, loserScore: 7, seed: 1 }] }
+    follow.revision = 2
+    await page.getByRole('button', { name: 'Actualiser' }).click()
+    await expect(page.locator('.viewer-mine .viewer-card.won')).toContainText('1 victoire')
+    await expect(page.locator('.viewer-side.winner')).toContainText('Équipe n°3')
+    await expect(page.locator('.viewer-side.winner .viewer-points')).toHaveText('13')
     const overflow = await page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
     expect(overflow).toBe(0)
     await shot(page, '9-iphone', true)
+
+    // iPhone trop ancien pour les notifications : rien n'est proposé.
+    const old = await browser.newContext({ ...devices['Pixel 7'], userAgent: devices['iPhone 15'].userAgent.replace(/OS \d+_\d+/, 'OS 15_7') })
+    await serve(old, api)
+    await old.addInitScript('delete window.PushManager')
+    const oldPage = await old.newPage()
+    await oldPage.goto('./suivre/?c=code22222229&e=3')
+    await expect(oldPage.locator('.viewer-mine')).toContainText('Équipe n°3')
+    await expect(oldPage.getByRole('heading', { name: /prévenu/ })).toHaveCount(0)
+    await old.close()
   } finally {
     await phone.close()
   }

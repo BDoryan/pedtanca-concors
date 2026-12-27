@@ -531,7 +531,7 @@ export class Cloud {
       const file = parseContestFile(JSON.stringify(concours))
       if (file.id === id) return { file, revision }
     } catch {
-      // Enregistré par une version plus récente de Concors : on n'y touche pas.
+      // Enregistré par une version plus récente de Marca : on n'y touche pas.
     }
     throw new Stop('outdated')
   }

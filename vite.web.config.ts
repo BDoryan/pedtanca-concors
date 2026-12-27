@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 /**
- * Version web installable (PWA) de Concors, publiée sur GitHub Pages.
+ * Version web installable (PWA) de Marca, publiée sur GitHub Pages.
  * Même interface et même moteur que l'application de bureau ; src/web remplace le preload d'Electron.
  * Le logiciel est compilé dans out/web/app et s'ouvre à l'adresse /app/ ; la racine y mène.
  * Adresse : concors.pedtanca.fr. Le dépôt pedtanca-site reprend aussi out/web/app (npm run build:pwa) pour
@@ -58,8 +58,8 @@ function rootPage(): Plugin {
 }
 
 /**
- * Page de suivi : compilée avec Concors pour partager ses fichiers, puis placée à côté, dans /suivre/.
- * Sous /app/, elle serait ouverte par le service worker d'un Concors déjà gardé dans le navigateur.
+ * Page de suivi : compilée avec Marca pour partager ses fichiers, puis placée à côté, dans /suivre/.
+ * Sous /app/, elle serait ouverte par le service worker d'un Marca déjà gardé dans le navigateur.
  */
 function followPage(): Plugin {
   return {
@@ -72,7 +72,7 @@ function followPage(): Plugin {
       const page = resolve(target, 'index.html')
       const html = readFileSync(page, 'utf8')
         .replaceAll('"../', '"../app/')
-        // Elle a son propre manifeste : pas celui de Concors, ajouté à toutes les pages.
+        // Elle a son propre manifeste : pas celui de Marca, ajouté à toutes les pages.
         .replace('<link rel="manifest" href="./manifest.webmanifest">', '')
       writeFileSync(page, html)
     }
@@ -116,8 +116,8 @@ export default defineConfig({
       injectRegister: false,
       manifest: {
         id: './',
-        name: 'Concors',
-        short_name: 'Concors',
+        name: 'Marca',
+        short_name: 'Marca',
         description: 'Logiciel de concours de pétanque pour les inscriptions, le tirage des parties, les scores et le classement.',
         lang: 'fr',
         start_url: './',

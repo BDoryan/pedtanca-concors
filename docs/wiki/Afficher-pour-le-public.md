@@ -23,7 +23,7 @@ Le classement se met à jour à mesure que vous enregistrez les résultats. Si l
 ## Utiliser un deuxième écran ou un vidéoprojecteur
 
 1. Reliez l'écran public à votre ordinateur et configurez vos écrans en mode étendu.
-2. Ouvrez l'écran des rencontres ou du classement dans PedTanca.
+2. Ouvrez l'écran des rencontres ou du classement dans Marca.
 3. Déplacez sa fenêtre vers le deuxième écran et agrandissez-la.
 4. Sur ordinateur, appuyez sur **F11** dans cette fenêtre pour passer en plein écran. Appuyez à nouveau sur F11 pour en sortir (dans un navigateur, la commande dépend de celui-ci).
 5. Conservez la fenêtre de gestion du concours sur votre écran principal.

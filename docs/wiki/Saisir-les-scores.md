@@ -15,7 +15,7 @@ Le résultat est enregistré immédiatement. La rencontre terminée affiche les 
 
 L'équipe n°7 bat l'équipe n°12 sur le score de 13 à 9.
 
-Cliquez sur l'équipe n°7, puis sur **9**. PedTanca enregistre la victoire de l'équipe n°7 et la défaite de l'équipe n°12.
+Cliquez sur l'équipe n°7, puis sur **9**. Marca enregistre la victoire de l'équipe n°7 et la défaite de l'équipe n°12.
 
 Si vous choisissez la mauvaise équipe avant de valider le score, fermez la fenêtre avec **Annuler**. Si le résultat a déjà été enregistré, consultez [Corriger une erreur](Corriger-une-erreur.md).
 

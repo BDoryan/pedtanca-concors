@@ -235,7 +235,7 @@ function FollowSheet({ state }: { state: ContestState }) {
       <h1>{t('follow_sheet_title')}</h1>
       <QrCode value={followLink(share.code)} label={t('follow_qr_label')} />
       <ol className="follow-steps">
-        {['follow_step_scan', 'follow_step_team', 'follow_step_notify'].map((key) => (
+        {['follow_step_scan', 'follow_step_team', 'follow_step_live'].map((key) => (
           <li key={key}>{t(key)}</li>
         ))}
       </ol>

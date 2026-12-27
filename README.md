@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="resources/icon.png" alt="Logo PedTanca" width="140" />
+<img src="resources/icon.png" alt="Logo Marca" width="140" />
 
-# PedTanca
+# Marca
 
 **Organisez vos concours de pétanque simplement : inscriptions, tirage des parties, scores et classement.**
 
-[![Build](https://github.com/BDoryan/pedtanca-concors/actions/workflows/build.yml/badge.svg)](https://github.com/BDoryan/pedtanca-concors/actions/workflows/build.yml)
-[![Dernière version](https://img.shields.io/github/v/release/BDoryan/pedtanca-concors?label=version&color=7C2B25)](https://github.com/BDoryan/pedtanca-concors/releases/latest)
+[![Build](https://github.com/BDoryan/pedtanca-marca/actions/workflows/build.yml/badge.svg)](https://github.com/BDoryan/pedtanca-marca/actions/workflows/build.yml)
+[![Dernière version](https://img.shields.io/github/v/release/BDoryan/pedtanca-marca?label=version&color=7C2B25)](https://github.com/BDoryan/pedtanca-marca/releases/latest)
 [![Version web](https://img.shields.io/badge/version%20web-en%20ligne-452A1E)](https://concors.pedtanca.fr/)
 [![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-1B1D21)](LICENSE)
 
@@ -20,17 +20,16 @@
 ---
 
 > [!NOTE]
-> **PedTanca est la reprise de PetanqueManager**, un logiciel de gestion de concours que j'ai réalisé il y a
-> plusieurs années pour le club de pétanque dont je suis membre. Je ne le maintenais plus : PedTanca le
-> réécrit entièrement, avec des outils actuels, pour qu'il puisse servir à nouveau, à mon club comme aux autres.
+> **Marca est le logiciel de concours de la suite PedTanca.** Il reprend PetanqueManager, que j’avais écrit
+> pour mon club de pétanque. La réécriture s’est d’abord appelée Concors, avant de prendre le nom de Marca.
 
-PedTanca reprend la même organisation des écrans que PetanqueManager pour que les habitués s'y retrouvent tout de
+Marca reprend la même organisation des écrans que PetanqueManager pour que les habitués s'y retrouvent tout de
 suite, avec une interface plus lisible, pensée pour être utilisée au bord des terrains.
 
 C'est un **projet étudiant, gratuit, libre et open source** (licence [GPL-3.0](LICENSE)).
 Il fonctionne **entièrement sans internet** : les concours restent sur votre appareil. Ils ne sont copiés en ligne que si vous connectez un compte, ce qui est facultatif.
 
-## Ce que fait PedTanca
+## Ce que fait Marca
 
 - **Création guidée** : nom, déroulement, composition, formation (tête-à-tête, doublette, triplette), vérification.
 - **Poules et phase finale** : poules de 3 ou 4 avec barrage, cadrage, tableau jusqu'à la finale, concours B en option.
@@ -55,15 +54,15 @@ Il fonctionne **entièrement sans internet** : les concours restent sur votre ap
 
 ### Sur ordinateur
 
-Téléchargez l'installeur de votre système sur la page de la **[dernière version](https://github.com/BDoryan/pedtanca-concors/releases/latest)** :
+Téléchargez l'installeur de votre système sur la page de la **[dernière version](https://github.com/BDoryan/pedtanca-marca/releases/latest)** :
 
 | Système | Fichier à télécharger |
 | --- | --- |
-| **Windows** | `PedTanca-…-win-x64.exe` |
-| **macOS** (Apple Silicon : M1, M2…) | `PedTanca-…-mac-arm64.dmg` |
-| **macOS** (Intel) | `PedTanca-…-mac-x64.dmg` |
-| **Linux** (toutes distributions) | `PedTanca-…-linux-x86_64.AppImage` |
-| **Linux** (Debian, Ubuntu) | `PedTanca-…-linux-amd64.deb` |
+| **Windows** | `Marca-…-win-x64.exe` |
+| **macOS** (Apple Silicon : M1, M2…) | `Marca-…-mac-arm64.dmg` |
+| **macOS** (Intel) | `Marca-…-mac-x64.dmg` |
+| **Linux** (toutes distributions) | `Marca-…-linux-x86_64.AppImage` |
+| **Linux** (Debian, Ubuntu) | `Marca-…-linux-amd64.deb` |
 
 > [!WARNING]
 > **Windows ou macOS vont vous mettre en garde à l'installation : c'est normal.**
@@ -89,7 +88,7 @@ Pour vous rassurer :
 
 - le code source est entièrement public, dans ce dépôt ;
 - les installeurs ne sont pas fabriqués sur mon ordinateur, mais par GitHub Actions à partir de ce code
-  (voir l'onglet [Actions](https://github.com/BDoryan/pedtanca-concors/actions)) ;
+  (voir l'onglet [Actions](https://github.com/BDoryan/pedtanca-marca/actions)) ;
 - l'application n'envoie aucune donnée de vos concours : elle consulte ce dépôt pour savoir si une nouvelle version
   existe, n'envoie des statistiques anonymes que si vous l'avez accepté, et « Un problème ? Une idée ? » n'envoie que
   ce que vous y écrivez ;
@@ -136,7 +135,7 @@ L'affichage est prévu pour les écrans d'au moins 1024 pixels de large : ordina
 
 ## Déroulement d'un concours
 
-PedTanca gère les **poules avec barrage suivies d'une phase finale** ([règles](docs/wiki/Organiser-des-poules.md)) et le
+Marca gère les **poules avec barrage suivies d'une phase finale** ([règles](docs/wiki/Organiser-des-poules.md)) et le
 **parcours avec nombre de parties non défini**, décrit ci-dessous, en **équipes formées** ou à la **mêlée**
 (équipes tirées au sort au démarrage, ou à chaque tour), en 13 points ou avec le score de votre choix, avec ou sans durée limite.
 
@@ -272,7 +271,7 @@ l'envoi des événements suivants à PostHog en Europe.
 `app_opened`, `contest_created`, `contest_started`, `round_drawn`, `contest_finished`, `simulation_used`,
 `public_screen_opened`, `print_opened`, `feedback_opened`, `terrains_set`.
 
-Ces événements indiquent la version de PedTanca, la plateforme (web ou bureau), le système
+Ces événements indiquent la version de Marca, la plateforme (web ou bureau), le système
 d'exploitation et, selon l'action, des compteurs ou des choix de configuration. Les noms des concours, des équipes
 et des joueurs ne sont jamais transmis. L'application utilise un identifiant aléatoire, supprimé en cas de refus,
 sans créer de profil de personne. Ces événements partent directement par `fetch` (`src/renderer/src/lib/analytics.ts`).
@@ -298,7 +297,7 @@ Pour les replays, laissez *Record user sessions* activé dans les réglages du p
 
 ## Licence
 
-PedTanca est un logiciel libre, distribué sous licence [GNU GPL version 3 ou ultérieure](LICENSE) : vous pouvez
+Marca est un logiciel libre, distribué sous licence [GNU GPL version 3 ou ultérieure](LICENSE) : vous pouvez
 l'utiliser, l'étudier, le modifier et le redistribuer, à condition que les versions modifiées restent libres
 sous la même licence.
 

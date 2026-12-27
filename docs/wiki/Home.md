@@ -1,19 +1,19 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/BDoryan/pedtanca-concors/main/resources/icon.png" width="100" alt="Logo PedTanca">
-  <h1>Bienvenue dans le wiki de PedTanca</h1>
+  <img src="https://raw.githubusercontent.com/BDoryan/pedtanca-marca/main/resources/icon.png" width="100" alt="Logo Marca">
+  <h1>Bienvenue dans le wiki de Marca</h1>
 </div>
 
-PedTanca vous accompagne tout au long de votre concours de pétanque, des inscriptions jusqu'au classement final. Le logiciel est gratuit, fonctionne hors connexion et s'adresse aux organisateurs de concours et aux bénévoles des clubs.
+Marca vous accompagne tout au long de votre concours de pétanque, des inscriptions jusqu'au classement final. Le logiciel est gratuit, fonctionne hors connexion et s'adresse aux organisateurs de concours et aux bénévoles des clubs.
 
-[**Ouvrir PedTanca en ligne**](https://concors.pedtanca.fr/) · [**Découvrir PedTanca**](https://www.pedtanca.fr/)
+[**Ouvrir Marca en ligne**](https://concors.pedtanca.fr/) · [**Découvrir PedTanca**](https://www.pedtanca.fr/)
 
-![Tableau des rencontres de PedTanca](images/tableau.png)
+![Tableau des rencontres de Marca](images/tableau.png)
 
-![Accueil de PedTanca](images/accueil.png)
+![Accueil de Marca](images/accueil.png)
 
 ## Je découvre le logiciel
 
-- [Installer PedTanca](Installer-PedTanca.md) sur ordinateur ou tablette.
+- [Installer Marca](Installer-PedTanca.md) sur ordinateur ou tablette.
 - [Organiser un concours d'essai](Organiser-un-concours-essai.md) en quelques minutes avec des équipes fictives.
 - [Créer un concours](Creer-un-concours.md) en tête-à-tête, doublette ou triplette.
 
@@ -34,7 +34,7 @@ PedTanca vous accompagne tout au long de votre concours de pétanque, des inscri
 
 ## Besoin d'aide ?
 
-- [Mettre PedTanca à jour](Mettre-a-jour.md).
+- [Mettre Marca à jour](Mettre-a-jour.md).
 - [Questions fréquentes et dépannage](Questions-frequentes.md).
 - [Signaler un problème ou proposer une idée](Signaler-un-probleme.md).
 - [Développer et contribuer au projet](Contribuer-au-projet.md).

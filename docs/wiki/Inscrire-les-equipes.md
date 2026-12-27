@@ -1,4 +1,4 @@
-Ouvrez votre concours depuis **Mes concours**. Avant le démarrage, PedTanca affiche les inscriptions.
+Ouvrez votre concours depuis **Mes concours**. Avant le démarrage, Marca affiche les inscriptions.
 
 ![Page des équipes](images/inscriptions.png)
 
@@ -6,7 +6,7 @@ Ouvrez votre concours depuis **Mes concours**. Avant le démarrage, PedTanca aff
 
 1. Saisissez les noms des joueurs dans les champs **Joueur n°1**, **Joueur n°2**, etc.
 2. Cliquez sur **Ajouter cette équipe**, ou appuyez sur la touche **Entrée**.
-3. PedTanca affiche une confirmation avec le numéro attribué à l'équipe. Validez-la.
+3. Marca affiche une confirmation avec le numéro attribué à l'équipe. Validez-la.
 4. Recommencez pour l'équipe suivante.
 
 Le nombre de champs dépend de la formation. Une inscription comprend au minimum un nom. Il est possible de laisser des champs vides en doublette ou en triplette. Vérifiez que les équipes correspondent au règlement de votre concours.
@@ -24,7 +24,7 @@ Ces noms viennent uniquement des concours enregistrés sur votre appareil. Si vo
 1. Saisissez le nom d'un joueur dans **Nom du joueur**.
 2. Appuyez sur **Entrée**, ou cliquez sur **Inscrire ce joueur**. Son nom est confirmé sous le champ, et vous pouvez saisir le suivant.
 
-À partir de 8 joueurs, PedTanca indique les équipes que le tirage formera. En doublette, jusqu'à trois triplettes peuvent compléter le tirage ; en triplette, jusqu'à cinq doublettes. Le nombre d'équipes est toujours pair : personne n'est exempté au premier tour.
+À partir de 8 joueurs, Marca indique les équipes que le tirage formera. En doublette, jusqu'à trois triplettes peuvent compléter le tirage ; en triplette, jusqu'à cinq doublettes. Le nombre d'équipes est toujours pair : personne n'est exempté au premier tour.
 
 ## Retrouver une équipe
 

@@ -1,7 +1,7 @@
 # Journal des modifications
 
-Toutes les évolutions de PedTanca, version par version, de la plus récente à la plus ancienne.
-Chaque version publiée correspond à une [Release GitHub](https://github.com/BDoryan/pedtanca-concors/releases),
+Toutes les évolutions de Marca, version par version, de la plus récente à la plus ancienne.
+Chaque version publiée correspond à une [Release GitHub](https://github.com/BDoryan/pedtanca-marca/releases),
 dont les notes reprennent la section ci-dessous.
 
 Les numéros suivent la règle `majeure.mineure.correctif` :
@@ -12,6 +12,23 @@ Les numéros suivent la règle `majeure.mineure.correctif` :
 
 Jusqu'à la 2.0.22, chaque envoi publiait automatiquement une version numérotée d'après la CI :
 les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, reprises dans la suivante.
+
+## [3.9.0] — 27 décembre 2026
+
+### Modifié
+
+- Concors devient Marca. La nouvelle identité se retrouve dans le logiciel, sur le web et dans les installeurs.
+  Vos concours, vos sauvegardes et vos liens de suivi restent accessibles.
+
+- Suivi sur téléphone : à la première ouverture, la page explique en trois lignes à quoi elle sert, puis fait choisir son équipe.
+- Elle demande ensuite « Voulez-vous être prévenu ? ». On peut répondre « Pas maintenant » et changer d'avis plus tard.
+- Sur iPhone, la page ne montre plus comment l'ajouter à l'écran d'accueil, sauf si l'on répond « Oui » : Apple n'autorise
+  les notifications que de cette façon.
+- Les gagnants se voient d'un coup d'œil : fond doré, trophée et score en grand, comme sur le tableau. La carte de votre équipe
+  rappelle ses victoires et tous ses résultats.
+- Un bouton « Actualiser » relit le concours tout de suite. La page continue de le faire toute seule toutes les 20 secondes.
+- « Propulsé par PedTanca » apparaît en haut de la page.
+- La fenêtre « Suivi sur téléphone » est plus aérée, et le choix entre les numéros et les noms des joueurs se voit mieux.
 
 ## [3.8.0] — 27 décembre 2026
 
@@ -139,7 +156,7 @@ les numéros manquants (2.0.6, 2.0.7…) sont des publications interrompues, rep
 
 ### Technique
 
-- Le dépôt GitHub s'appelle maintenant `pedtanca-concors` : les liens et la recherche de mises à jour utilisent cette adresse.
+- Le dépôt GitHub s'appelle maintenant `pedtanca-marca` : les liens et la recherche de mises à jour utilisent cette adresse.
 
 ## [3.3.1] — 26 décembre 2026
 
