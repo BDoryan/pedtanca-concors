@@ -8,8 +8,8 @@ import { VitePWA } from 'vite-plugin-pwa'
  * Version web installable (PWA) de Marca, publiée sur GitHub Pages.
  * Même interface et même moteur que l'application de bureau ; src/web remplace le preload d'Electron.
  * Le logiciel est compilé dans out/web/app et s'ouvre à l'adresse /app/ ; la racine y mène.
- * Adresse : concors.pedtanca.fr. Le dépôt pedtanca-site reprend aussi out/web/app (npm run build:pwa) pour
- * www.pedtanca.fr/app/, l'ancienne adresse, qui remet ses concours à la nouvelle puis y mène (src/web/moving.ts) :
+ * Adresse : marca.pedtanca.fr. Le dépôt pedtanca-site reprend aussi out/web/app (npm run build:pwa) pour
+ * www.pedtanca.fr/app/, qui remet ses concours à concors.pedtanca.fr puis à marca.pedtanca.fr (src/web/moving.ts) :
  * ne changer ni ce dossier ni ce script. Les chemins sont relatifs, pour marcher sous tout préfixe.
  */
 const version: string = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8')).version

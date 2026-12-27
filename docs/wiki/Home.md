@@ -5,7 +5,7 @@
 
 Marca vous accompagne tout au long de votre concours de pétanque, des inscriptions jusqu'au classement final. Le logiciel est gratuit, fonctionne hors connexion et s'adresse aux organisateurs de concours et aux bénévoles des clubs.
 
-[**Ouvrir Marca en ligne**](https://concors.pedtanca.fr/) · [**Découvrir PedTanca**](https://www.pedtanca.fr/)
+[**Ouvrir Marca en ligne**](https://marca.pedtanca.fr/) · [**Découvrir PedTanca**](https://www.pedtanca.fr/)
 
 ![Tableau des rencontres de Marca](images/tableau.png)
 

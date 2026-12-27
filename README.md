@@ -8,10 +8,10 @@
 
 [![Build](https://github.com/BDoryan/pedtanca-marca/actions/workflows/build.yml/badge.svg)](https://github.com/BDoryan/pedtanca-marca/actions/workflows/build.yml)
 [![Dernière version](https://img.shields.io/github/v/release/BDoryan/pedtanca-marca?label=version&color=7C2B25)](https://github.com/BDoryan/pedtanca-marca/releases/latest)
-[![Version web](https://img.shields.io/badge/version%20web-en%20ligne-452A1E)](https://concors.pedtanca.fr/)
+[![Version web](https://img.shields.io/badge/version%20web-en%20ligne-452A1E)](https://marca.pedtanca.fr/)
 [![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-1B1D21)](LICENSE)
 
-[**Découvrir PedTanca**](https://www.pedtanca.fr/) · [**Ouvrir la version web**](https://concors.pedtanca.fr/) · [Captures](#captures) · [Nouveautés](CHANGELOG.md) · [Pour les développeurs](#pour-les-développeurs)
+[**Découvrir PedTanca**](https://www.pedtanca.fr/) · [**Ouvrir la version web**](https://marca.pedtanca.fr/) · [Captures](#captures) · [Nouveautés](CHANGELOG.md) · [Pour les développeurs](#pour-les-développeurs)
 
 <img src="docs/captures/tableau.png" alt="Tableau des rencontres d'un concours en doublette" width="900" />
 
@@ -92,7 +92,7 @@ Pour vous rassurer :
 - l'application n'envoie aucune donnée de vos concours : elle consulte ce dépôt pour savoir si une nouvelle version
   existe, n'envoie des statistiques anonymes que si vous l'avez accepté, et « Un problème ? Une idée ? » n'envoie que
   ce que vous y écrivez ;
-- vous pouvez aussi utiliser la [version web](https://concors.pedtanca.fr/), qui ne demande aucune installation.
+- vous pouvez aussi utiliser la [version web](https://marca.pedtanca.fr/), qui ne demande aucune installation.
 
 </details>
 
@@ -102,7 +102,7 @@ Sur macOS, l'application signale la nouvelle version et ouvre sa page de téléc
 
 ### Sur tablette ou dans le navigateur
 
-Ouvrez **[concors.pedtanca.fr](https://concors.pedtanca.fr/)**, puis :
+Ouvrez **[marca.pedtanca.fr](https://marca.pedtanca.fr/)**, puis :
 
 - **Chrome, Edge, Android** : bouton « Installer l'application » en bas de la barre latérale ;
 - **iPhone, iPad** : dans Safari, *Partager* → *Sur l'écran d'accueil*.
@@ -172,7 +172,7 @@ npm run dist          # installeurs dans dist/
 
 Le site [www.pedtanca.fr](https://www.pedtanca.fr/) a son propre dépôt, [pedtanca-site](https://github.com/BDoryan/pedtanca-site). Il reprend chaque nuit
 la version web de la branche `main` à son ancienne adresse, www.pedtanca.fr/app/ : elle y remet les concours du navigateur à
-[concors.pedtanca.fr](https://concors.pedtanca.fr/), puis y mène (`src/web/moving.ts`).
+[marca.pedtanca.fr](https://marca.pedtanca.fr/), puis y mène (`src/web/moving.ts`). Le même transfert est proposé à l’ouverture de [l’ancienne adresse Concors](https://concors.pedtanca.fr/).
 
 Pour travailler sur le compte avec l'API locale ([pedtanca-api](https://github.com/BDoryan/pedtanca-api), dépôt privé) :
 `VITE_API_URL=http://127.0.0.1:4000 npm run dev:web -- --host 127.0.0.1`, ou `PM_API_URL=http://127.0.0.1:4000 npm run dev`.
