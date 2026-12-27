@@ -1,4 +1,4 @@
-PedTanca conserve un historique des actions de chaque concours. Les boutons **Annuler** et **Rétablir** se trouvent dans sa barre d'outils.
+Marca conserve un historique des actions de chaque concours. Les boutons **Annuler** et **Rétablir** se trouvent dans sa barre d'outils.
 
 ## Annuler une action
 

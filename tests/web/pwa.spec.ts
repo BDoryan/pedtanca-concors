@@ -34,17 +34,17 @@ test('la racine et /app mènent au logiciel, sans perdre la fin de l’adresse',
 
 test('version web : concours hors ligne, écran public, sauvegarde et restauration', async ({ page, context }, testInfo) => {
   await page.goto('./app/')
-  await expect(page).toHaveTitle('Concors — Logiciel gratuit de concours de pétanque')
+  await expect(page).toHaveTitle('Marca — Logiciel gratuit de concours de pétanque')
   const welcome = page.getByRole('dialog', { name: 'Bienvenue !' })
-  await expect(welcome.getByRole('img', { name: 'Concors — Logiciel de concours de pétanque' })).toBeVisible()
+  await expect(welcome.getByRole('img', { name: 'Marca — Logiciel de concours de pétanque' })).toBeVisible()
   await page.setViewportSize({ width: 320, height: 640 })
   await shot(page, 'concors-bienvenue-mobile')
   await welcome.getByRole('button', { name: 'Commencer' }).click()
   await expect(page.getByRole('heading', { name: 'Bonjour !' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Concors', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Marca', exact: true })).toBeVisible()
   const menu = page.getByRole('button', { name: 'Menu' })
   await menu.click()
-  const footer = page.getByRole('region', { name: 'Mise à jour de Concors' })
+  const footer = page.getByRole('region', { name: 'Mise à jour de Marca' })
   const suiteLink = footer.getByRole('link', { name: 'Propulsé par PedTanca' })
   await expect(suiteLink.getByRole('img', { name: 'PedTanca' })).toBeInViewport()
   await expect(suiteLink).toHaveAttribute('target', '_blank')
@@ -56,7 +56,7 @@ test('version web : concours hors ligne, écran public, sauvegarde et restaurati
   await menu.click()
   await page.setViewportSize({ width: 1440, height: 900 })
   const manifest = await page.request.get('./app/manifest.webmanifest')
-  expect(await manifest.json()).toMatchObject({ name: 'Concors', short_name: 'Concors', start_url: './', scope: './', id: './' })
+  expect(await manifest.json()).toMatchObject({ name: 'Marca', short_name: 'Marca', start_url: './', scope: './', id: './' })
   // Le service worker garde l'application sur l'appareil.
   await page.evaluate(() => (navigator as unknown as ServiceWorkerNavigator).serviceWorker.ready.then(() => undefined))
 

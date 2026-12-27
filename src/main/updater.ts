@@ -3,7 +3,7 @@ import electronUpdater from 'electron-updater'
 import type { UpdateState, UpdateStatus } from '../shared/api'
 
 /** Page de la dernière version publiée par la CI (Releases GitHub du dépôt). */
-const RELEASES_PAGE = 'https://github.com/BDoryan/pedtanca-concors/releases/latest'
+const RELEASES_PAGE = 'https://github.com/BDoryan/pedtanca-marca/releases/latest'
 /** Première vérification peu après l'ouverture, puis toutes les 4 heures. */
 const FIRST_CHECK_DELAY = 10_000
 const CHECK_INTERVAL = 4 * 60 * 60 * 1000

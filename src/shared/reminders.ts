@@ -1,7 +1,7 @@
 import { replay, type ContestFile } from '../engine'
 
 /**
- * Petits rappels de l'accueil : « Saviez-vous ? » pour le compte, puis « Concors vous plaît ? » pour le partage.
+ * Petits rappels de l'accueil : « Saviez-vous ? » pour le compte, puis « Marca vous plaît ? » pour le partage.
  * Ils doivent rester rares : jamais un jour de concours, jamais deux dans la même semaine, et trois fois au plus
  * chacun, à un mois d'intervalle. Rien n'est envoyé : ce qui a été montré est retenu sur l'appareil.
  */

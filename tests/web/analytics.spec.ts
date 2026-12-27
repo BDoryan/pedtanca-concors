@@ -19,7 +19,7 @@ test('bandeau sur mobile : refus en un clic et mémorisé', async ({ page }) => 
   })
   await page.goto('./app/')
   await page.getByRole('button', { name: 'Commencer' }).click()
-  const banner = page.getByRole('region', { name: 'Aidez-nous à améliorer Concors' })
+  const banner = page.getByRole('region', { name: 'Aidez-nous à améliorer Marca' })
   const refuse = banner.getByRole('button', { name: 'Refuser' })
   await expect(refuse).toBeInViewport({ ratio: 1 })
   await expect(banner.getByRole('button', { name: 'Accepter' })).toBeInViewport({ ratio: 1 })

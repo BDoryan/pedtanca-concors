@@ -44,7 +44,7 @@ test('ancienne adresse : les concours et les réglages suivent, rien n’est éc
   await expect(welcome).toBeVisible({ timeout: 30_000 })
   await expect(page).toHaveURL(OLD)
   await welcome.getByRole('button', { name: 'Commencer' }).click()
-  await page.getByRole('region', { name: 'Aidez-nous à améliorer Concors' }).getByRole('button', { name: 'Refuser' }).click()
+  await page.getByRole('region', { name: 'Aidez-nous à améliorer Marca' }).getByRole('button', { name: 'Refuser' }).click()
   await create(page, 'Concours de novembre')
 
   // Elle répond : on y arrive avec le concours et les choix déjà faits.
@@ -53,7 +53,7 @@ test('ancienne adresse : les concours et les réglages suivent, rien n’est éc
   await expect(page).toHaveURL(NEW, { timeout: 40_000 })
   await expect(page.locator('.contest-pane')).toHaveText(/Concours de novembre/)
   await expect(welcome).toHaveCount(0)
-  await expect(page.getByRole('region', { name: 'Aidez-nous à améliorer Concors' })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Aidez-nous à améliorer Marca' })).toHaveCount(0)
 
   // Supprimé à la nouvelle adresse, il ne revient pas en repassant par l'ancienne.
   await create(page, 'Concours de décembre')

@@ -1,10 +1,10 @@
 Vos concours sont enregistrés automatiquement sur votre appareil. Une copie de sauvegarde vous permet de les conserver après une suppression accidentelle ou de les déplacer vers un autre appareil.
 
-Si vous utilisiez Concors sur www.pedtanca.fr/app/, ouvrez cette ancienne adresse une fois avec internet : vos concours sont remis à [concors.pedtanca.fr](https://concors.pedtanca.fr/), qui s'ouvre ensuite.
+Si vous utilisiez autrefois le logiciel sur www.pedtanca.fr/app/, ouvrez cette ancienne adresse une fois avec internet : vos concours sont remis à [concors.pedtanca.fr](https://concors.pedtanca.fr/), qui s'ouvre ensuite.
 
 ## Avec un compte — Copie en ligne automatique
 
-Le compte est facultatif. Il est commun au site et à Concors.
+Le compte est facultatif. Il est commun au site et à Marca.
 
 1. En bas du menu, cliquez sur **Se connecter**. Pas encore de compte ? Cliquez sur **Créer un compte**.
 2. Saisissez votre adresse e-mail et votre mot de passe.
@@ -13,7 +13,7 @@ Le compte est facultatif. Il est commun au site et à Concors.
 Connectez-vous avec le même compte sur un autre appareil : vos concours y arrivent.
 
 - **Sans internet**, continuez normalement. Un bandeau rouge vous prévient que l'enregistrement en ligne est arrêté. Les changements partent au retour de la connexion.
-- **Le même concours a changé sur deux appareils ?** Si l'une contient déjà tout ce qu'il y a dans l'autre, Concors garde la plus avancée. Sinon, il vous montre où en est chaque version et vous demande laquelle garder. Vous pouvez aussi garder les deux : l'une porte alors la mention « (autre appareil) ». Pendant un concours, saisissez les scores sur un seul appareil.
+- **Le même concours a changé sur deux appareils ?** Si l'une contient déjà tout ce qu'il y a dans l'autre, Marca garde la plus avancée. Sinon, il vous montre où en est chaque version et vous demande laquelle garder. Vous pouvez aussi garder les deux : l'une porte alors la mention « (autre appareil) ». Pendant un concours, saisissez les scores sur un seul appareil.
 - **Supprimer un concours** le supprime aussi du compte et des autres appareils connectés.
 - **Se déconnecter** laisse les concours sur l'appareil et dans le compte.
 - **Changer de compte** : chaque concours reste lié au compte dans lequel il a été enregistré. Il n'est jamais envoyé tout seul dans un autre. Pour l'y ajouter, cliquez sur **Ajouter à ce compte** dans les Paramètres.
@@ -31,7 +31,7 @@ Vous pouvez effectuer cette opération à tout moment, y compris au milieu d'un 
 
 ## Version web — Restaurer une sauvegarde
 
-1. Ouvrez [PedTanca](https://concors.pedtanca.fr/) sur l'appareil souhaité.
+1. Ouvrez [Marca](https://concors.pedtanca.fr/) sur l'appareil souhaité.
 2. Dans le menu, cliquez sur **Restaurer**, à côté de **Vos concours**.
 3. Sélectionnez votre fichier JSON de sauvegarde.
 4. Le concours restauré s'ouvre automatiquement avec ses équipes, son avancement et son historique.
@@ -51,13 +51,13 @@ La version de bureau conserve les concours dans un dossier utilisateur. Le nom h
 | macOS | `~/Library/Application Support/PetanqueManager/contests` |
 | Linux | `~/.config/PetanqueManager/contests` |
 
-1. Fermez PedTanca.
+1. Fermez Marca.
 2. Ouvrez le dossier correspondant à votre système dans le gestionnaire de fichiers.
 3. Copiez le dossier `contests` vers un support de sauvegarde.
 
-Pour retrouver les données sur un autre ordinateur, installez et ouvrez une première fois PedTanca, fermez-le, puis copiez les fichiers JSON sauvegardés dans son dossier `contests`. Conservez une copie des fichiers déjà présents avant tout remplacement. Relancez PedTanca et vérifiez les concours restaurés.
+Pour retrouver les données sur un autre ordinateur, installez et ouvrez une première fois Marca, fermez-le, puis copiez les fichiers JSON sauvegardés dans son dossier `contests`. Conservez une copie des fichiers déjà présents avant tout remplacement. Relancez Marca et vérifiez les concours restaurés.
 
-L'application de bureau actuelle ne propose pas les deux boutons d'import et d'export de la version web. Les fichiers de la réécriture PedTanca sont au format JSON. Les anciens fichiers `.pm` du logiciel Java ne sont pas compatibles.
+L'application de bureau actuelle ne propose pas les deux boutons d'import et d'export de la version web. Les fichiers de la réécriture Marca sont au format JSON. Les anciens fichiers `.pm` du logiciel Java ne sont pas compatibles.
 
 ## Supprimer un concours
 

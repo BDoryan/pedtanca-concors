@@ -5,7 +5,7 @@ import { parseContestFile } from '@shared/contestFile'
 import { BrowserContestStore } from './storage'
 
 /**
- * Concors en ligne a changé d'adresse : www.pedtanca.fr/app/ mène à concors.pedtanca.fr.
+ * Marca en ligne a changé d'adresse : www.pedtanca.fr/app/ mène à concors.pedtanca.fr.
  *
  * Le navigateur range les concours par adresse : une simple redirection les ferait disparaître. L'ancienne
  * adresse ouvre donc d'abord la nouvelle dans un cadre invisible, lui remet les concours et les réglages,

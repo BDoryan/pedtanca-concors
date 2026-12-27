@@ -1,6 +1,6 @@
-# PedTanca — consignes de travail
+# Marca — consignes de travail
 
-PedTanca est la réécriture TypeScript (Electron + React + Vite) de PetanqueManager, un logiciel de
+Marca est la réécriture TypeScript (Electron + React + Vite) de PetanqueManager, un logiciel de
 concours de pétanque. Il s'adresse à des organisateurs de club, souvent autour de 60 ans et peu habitués
 à l'informatique : textes courts, gros boutons, rien d'ambigu. Toujours répondre en français.
 
@@ -65,8 +65,8 @@ Mettre à jour les tests quand un texte ou un écran change, et regarder les cap
 ## Environnement
 
 - Ne jamais utiliser `sudo` ni demander un accès administrateur ; ne pas affaiblir le bac à sable d'Electron.
-- `gh` n'est pas connecté : suivre la CI avec l'API publique (`curl https://api.github.com/repos/BDoryan/pedtanca-concors/...`).
-- Dépôt : `git@github.com:BDoryan/pedtanca-concors.git` (public). Version web : https://concors.pedtanca.fr/
+- `gh` n'est pas connecté : suivre la CI avec l'API publique (`curl https://api.github.com/repos/BDoryan/pedtanca-marca/...`).
+- Dépôt : `git@github.com:BDoryan/pedtanca-marca.git` (public). Version web : https://concors.pedtanca.fr/
 - Le site www.pedtanca.fr est dans un autre dépôt (`BDoryan/pedtanca-site`), qui reprend chaque nuit la branche `main` d'ici
   avec `npm run build:pwa` et le dossier `out/web/app` : ne changer ni ce script ni ce dossier. www.pedtanca.fr/app/ est l'ancienne
   adresse : elle remet les concours du navigateur à concors.pedtanca.fr, puis y mène (`src/web/moving.ts`).

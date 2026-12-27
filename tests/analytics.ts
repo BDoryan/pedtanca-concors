@@ -61,7 +61,7 @@ export async function checkAnalytics(page: Page, platform: 'web' | 'desktop', hi
   if (platform === 'web') await page.goto('./app/')
 
   const welcome = page.getByRole('dialog', { name: 'Bienvenue !' })
-  const banner = page.getByRole('region', { name: 'Aidez-nous à améliorer Concors' })
+  const banner = page.getByRole('region', { name: 'Aidez-nous à améliorer Marca' })
   const toggle = page.getByRole('checkbox', { name: 'Partager des statistiques anonymes' })
   const deviceId = () => page.evaluate(() => localStorage.getItem('pedtanca:analytics-id'))
   const override = loadEnv('production', process.cwd(), 'VITE_POSTHOG_KEY').VITE_POSTHOG_KEY?.trim()

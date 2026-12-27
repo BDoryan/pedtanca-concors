@@ -1,5 +1,5 @@
 /**
- * Formulaire « Un problème ? Une idée ? » du site : il se remplit sans compte. Concors y indique d'avance de quoi
+ * Formulaire « Un problème ? Une idée ? » du site : il se remplit sans compte. Marca y indique d'avance de quoi
  * comprendre le problème, dans des cases visibles que la personne peut effacer avant l'envoi. Jamais un nom.
  */
 const FORM = 'https://www.pedtanca.fr/signaler/'

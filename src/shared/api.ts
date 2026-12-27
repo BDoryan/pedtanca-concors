@@ -30,13 +30,13 @@ export type UpdateStatus = UpdateState & { current: string }
 
 /** Où en est la copie en ligne des concours (voir cloud.ts). */
 export interface CloudStatus {
-  /** Compte connecté dans Concors ; null : concours sur cet appareil seulement. */
+  /** Compte connecté dans Marca ; null : concours sur cet appareil seulement. */
   email: string | null
   /** Prénom et nom ; vide si le compte n'en a pas. */
   name: string
   /** signin : reconnexion nécessaire ; full : plus de place ; outdated : concours d'une version plus récente. */
   state: 'off' | 'syncing' | 'synced' | 'offline' | 'signin' | 'full' | 'outdated' | 'error'
-  /** Déjà connecté sur le site avec cette adresse, mais pas encore dans Concors. */
+  /** Déjà connecté sur le site avec cette adresse, mais pas encore dans Marca. */
   suggested: string | null
   /** Nombre de concours de l'appareil liés à un autre compte. */
   elsewhere: number

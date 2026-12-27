@@ -1,6 +1,6 @@
 /*
  * Notifications du suivi sur téléphone, et rien d'autre : la page n'est pas gardée hors ligne.
- * Installé seulement quand la personne active les notifications. Séparé du service worker de Concors (/app/sw.js).
+ * Installé seulement quand la personne active les notifications. Séparé du service worker de Marca (/app/sw.js).
  */
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))

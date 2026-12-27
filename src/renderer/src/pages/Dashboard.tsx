@@ -196,7 +196,7 @@ export function Dashboard() {
           {t('menu')}
         </button>
         <button type="button" className="mobile-brand" onClick={() => setView({ kind: 'empty' })}>
-          <img src={IMAGES.concorsCompactDark} alt={t('app_name')} />
+          <img src={IMAGES.marcaCompactDark} alt={t('app_name')} />
         </button>
       </header>
       <div className="sidebar-backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />
@@ -219,9 +219,9 @@ export function Dashboard() {
           aria-label={t('app_logo_label')}
           onClick={() => setView({ kind: 'empty' })}
         >
-          <img className="sidebar-mark" src={IMAGES.concorsIconDark} alt="" />
+          <img className="sidebar-mark" src={IMAGES.marcaIconDark} alt="" />
           <span className="sidebar-brand-copy">
-            <img className="sidebar-wordmark" src={IMAGES.concorsWordmarkDark} alt="" />
+            <img className="sidebar-wordmark" src={IMAGES.marcaWordmarkDark} alt="" />
             <span className="sidebar-tagline">{t('app_tagline')}</span>
           </span>
         </button>

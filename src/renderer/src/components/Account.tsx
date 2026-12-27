@@ -137,7 +137,7 @@ function SignedOut({ status, focus }: { status: CloudStatus; focus: boolean }) {
   const [busy, setBusy] = useState(false)
   const suggested = otherAccount ? null : status.suggested
 
-  // Seulement ici, et pas à chaque ouverture : sans compte, Concors n'appelle pas l'API de lui-même.
+  // Seulement ici, et pas à chaque ouverture : sans compte, Marca n'appelle pas l'API de lui-même.
   // Sur ordinateur, l'application ne partage pas la connexion du navigateur : il n'y a rien à chercher.
   useEffect(() => {
     if (window.pm.platform === 'web') void window.pm.cloudFindSession()

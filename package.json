@@ -1,6 +1,6 @@
 {
   "name": "petanquemanager",
-  "productName": "Concors",
+  "productName": "Marca",
   "version": "3.9.0",
   "private": true,
   "description": "Logiciel de concours de pétanque",
@@ -8,7 +8,7 @@
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/BDoryan/pedtanca-concors.git"
+    "url": "git+https://github.com/BDoryan/pedtanca-marca.git"
   },
   "engines": {
     "node": ">=22.12"
@@ -58,7 +58,7 @@
   },
   "build": {
     "appId": "fr.doryanbessiere.petanquemanager",
-    "productName": "Concors",
+    "productName": "Marca",
     "directories": {
       "output": "dist",
       "buildResources": "resources"
@@ -97,12 +97,12 @@
       "maintainer": "Doryan BESSIERE",
       "synopsis": "Logiciel de concours de pétanque"
     },
-    "artifactName": "PedTanca-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Marca-${version}-${os}-${arch}.${ext}",
     "publish": [
       {
         "provider": "github",
         "owner": "BDoryan",
-        "repo": "pedtanca-concors",
+        "repo": "pedtanca-marca",
         "releaseType": "release"
       }
     ]

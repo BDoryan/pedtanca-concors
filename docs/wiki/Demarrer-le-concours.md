@@ -3,7 +3,7 @@
 Vérifiez les équipes inscrites, leurs numéros et leurs compositions. Il faut au moins quatre équipes, ou six pour des poules.
 
 1. Cliquez sur **Démarrer le concours** en haut de l'écran.
-2. Si le nombre d'équipes est impair, PedTanca vous présente un avertissement. Cliquez sur **Continuer** pour accepter le principe de l'exemption.
+2. Si le nombre d'équipes est impair, Marca vous présente un avertissement. Cliquez sur **Continuer** pour accepter le principe de l'exemption.
 3. Le tableau des rencontres s'ouvre automatiquement et affiche le premier tour.
 
 ![Tableau des rencontres](images/tableau.png)
@@ -13,16 +13,16 @@ La liste des équipes est maintenant fixée (une [équipe en retard](Corriger-un
 ## Comment fonctionne le tirage ?
 
 - À la mêlée, les équipes sont d'abord tirées au sort parmi les joueurs inscrits, puis numérotées.
-- À la mêlée tournante, de nouvelles équipes sont tirées à chaque tour. PedTanca évite de remettre ensemble les mêmes partenaires et, si possible, de retrouver les mêmes adversaires. Le classement ne compte pas dans ce tirage.
+- À la mêlée tournante, de nouvelles équipes sont tirées à chaque tour. Marca évite de remettre ensemble les mêmes partenaires et, si possible, de retrouver les mêmes adversaires. Le classement ne compte pas dans ce tirage.
 - Au lancement, l'ordre initial des équipes est choisi au hasard.
-- À chaque tour suivant, PedTanca classe les équipes selon leurs résultats, puis fait se rencontrer les équipes voisines du classement (1re contre 2e, 3e contre 4e, etc.). Deux équipes ne se rencontrent pas une deuxième fois tant qu'un autre tirage est possible.
+- À chaque tour suivant, Marca classe les équipes selon leurs résultats, puis fait se rencontrer les équipes voisines du classement (1re contre 2e, 3e contre 4e, etc.). Deux équipes ne se rencontrent pas une deuxième fois tant qu'un autre tirage est possible.
 - Deux équipes peuvent se rencontrer à nouveau au cours du concours.
 
 ## Si le nombre d'équipes est impair
 
 Une équipe est exemptée à chaque tour. Elle ne reçoit pas d'adversaire et une victoire de **13 à 6** lui est attribuée automatiquement.
 
-PedTanca choisit cette équipe au hasard parmi celles qui ont bénéficié du plus petit nombre d'exemptions jusqu'à présent. La carte **Exemptée** indique son numéro dans le tableau.
+Marca choisit cette équipe au hasard parmi celles qui ont bénéficié du plus petit nombre d'exemptions jusqu'à présent. La carte **Exemptée** indique son numéro dans le tableau.
 
 Avec 7 équipes, par exemple, le premier tour contient 3 rencontres et 1 exemption.
 

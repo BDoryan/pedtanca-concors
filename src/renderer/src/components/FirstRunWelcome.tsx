@@ -102,7 +102,7 @@ export function FirstRunWelcome({ askConsent, onSignIn }: { askConsent: boolean;
     <div className="first-run">
       <section className="first-run-card" role="dialog" aria-modal="true" aria-labelledby="first-run-title">
         <header className="first-run-head">
-          <img className="first-run-logo" src={IMAGES.concorsLogoLight} alt={t('app_logo_label')} />
+          <img className="first-run-logo" src={IMAGES.marcaLogoLight} alt={t('app_logo_label')} />
           <h1 id="first-run-title">{t('first_run_title')}</h1>
           <p className="first-run-lead">{t('first_run_lead')}</p>
         </header>

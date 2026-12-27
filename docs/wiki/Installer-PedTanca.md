@@ -1,28 +1,28 @@
-Vous pouvez utiliser PedTanca sur votre ordinateur ou directement dans un navigateur. Les deux versions permettent de gérer vos concours hors connexion.
+Vous pouvez utiliser Marca sur votre ordinateur ou directement dans un navigateur. Les deux versions permettent de gérer vos concours hors connexion.
 
 ## Sur un ordinateur
 
-1. Ouvrez la page [Télécharger la dernière version](https://github.com/BDoryan/pedtanca-concors/releases/latest).
+1. Ouvrez la page [Télécharger la dernière version](https://github.com/BDoryan/pedtanca-marca/releases/latest).
 2. Descendez jusqu'à la section **Assets** (fichiers disponibles).
 3. Choisissez le fichier adapté à votre système.
 
 | Système | Fichier |
 | --- | --- |
-| Windows 64 bits | `PedTanca-…-win-x64.exe` |
-| Mac avec puce Apple (M1, M2…) | `PedTanca-…-mac-arm64.dmg` |
-| Mac avec processeur Intel | `PedTanca-…-mac-x64.dmg` |
-| Linux 64 bits | `PedTanca-…-linux-x86_64.AppImage` |
-| Debian ou Ubuntu 64 bits | `PedTanca-…-linux-amd64.deb` |
+| Windows 64 bits | `Marca-…-win-x64.exe` |
+| Mac avec puce Apple (M1, M2…) | `Marca-…-mac-arm64.dmg` |
+| Mac avec processeur Intel | `Marca-…-mac-x64.dmg` |
+| Linux 64 bits | `Marca-…-linux-x86_64.AppImage` |
+| Debian ou Ubuntu 64 bits | `Marca-…-linux-amd64.deb` |
 
 ### Windows
 
-Ouvrez le fichier `.exe`, suivez l'assistant d'installation, puis lancez PedTanca depuis le menu Démarrer.
+Ouvrez le fichier `.exe`, suivez l'assistant d'installation, puis lancez Marca depuis le menu Démarrer.
 
 ### macOS
 
 Ouvrez le fichier `.dmg`, glissez l'application dans le dossier Applications, puis lancez-la depuis ce dossier.
 
-Les installeurs Windows et macOS ne disposent actuellement pas de certificat de signature. Le système peut donc afficher un avertissement. Téléchargez toujours les fichiers depuis le [dépôt officiel](https://github.com/BDoryan/pedtanca-concors/releases/latest). Vous pouvez également utiliser la version navigateur.
+Les installeurs Windows et macOS ne disposent actuellement pas de certificat de signature. Le système peut donc afficher un avertissement. Téléchargez toujours les fichiers depuis le [dépôt officiel](https://github.com/BDoryan/pedtanca-marca/releases/latest). Vous pouvez également utiliser la version navigateur.
 
 ### Linux
 
@@ -31,17 +31,17 @@ Pour un fichier AppImage, ouvrez ses propriétés dans le gestionnaire de fichie
 Pour un fichier DEB, ouvrez-le avec votre gestionnaire de logiciels ou utilisez la commande ci-dessous depuis le dossier de téléchargement, en adaptant le nom au fichier téléchargé.
 
 ```bash
-sudo apt install ./PedTanca-VERSION-linux-amd64.deb
+sudo apt install ./Marca-VERSION-linux-amd64.deb
 ```
 
 ## Dans le navigateur ou sur une tablette
 
-1. Ouvrez [la version web de PedTanca](https://concors.pedtanca.fr/) avec une connexion internet.
+1. Ouvrez [la version web de Marca](https://concors.pedtanca.fr/) avec une connexion internet.
 2. Sur Chrome ou Edge, si le bouton **Installer l'application** apparaît en bas du menu, cliquez dessus et suivez les indications du navigateur.
 3. Sur iPhone ou iPad, ouvrez la page dans Safari, utilisez **Partager**, puis **Sur l'écran d'accueil**.
-4. Vous pourrez ensuite lancer PedTanca depuis son icône. Vous pouvez aussi continuer à l'utiliser dans votre navigateur.
+4. Vous pourrez ensuite lancer Marca depuis son icône. Vous pouvez aussi continuer à l'utiliser dans votre navigateur.
 
-Après un premier chargement complet, vérifiez que PedTanca s'ouvre hors connexion avant de partir sur les terrains.
+Après un premier chargement complet, vérifiez que Marca s'ouvre hors connexion avant de partir sur les terrains.
 
 > [!IMPORTANT]
 > Sur le web, vos concours sont conservés dans les données du navigateur. Téléchargez régulièrement une [sauvegarde](Sauvegarder-et-restaurer.md), notamment avant de changer d'appareil.

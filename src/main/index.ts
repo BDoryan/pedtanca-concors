@@ -44,9 +44,9 @@ const cloudFile = join(userData, 'compte.json')
 const localApi = app.isPackaged ? undefined : process.env.PM_API_URL
 const cloud = new Cloud({
   request: cloudRequest(localApi || API_URL, (url, init) => net.fetch(url, init), {
-    // L'API n'accepte que les adresses connues : celle du site. L'appareil apparaît sous « Concors, Windows » dans « Mon compte ».
+    // L'API n'accepte que les adresses connues : celle du site. L'appareil apparaît sous « Marca, Windows » dans « Mon compte ».
     Origin: localApi ? 'http://127.0.0.1:4321' : 'https://www.pedtanca.fr',
-    'User-Agent': `Concors/${app.getVersion()} (${SYSTEMS[process.platform] ?? 'Linux'})`
+    'User-Agent': `Marca/${app.getVersion()} (${SYSTEMS[process.platform] ?? 'Linux'})`
   }),
   storage: {
     read: () => {

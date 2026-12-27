@@ -27,7 +27,7 @@ import {
 import { followable, showsPlayers, situationOf } from '@shared/following'
 import { entryLabel, formatDifference, partyPlace, playersOf, stepLabel, teamLabel, turnLabel } from '@shared/format'
 import { t } from '@shared/i18n'
-import logo from '@renderer/assets/brand/concors/logo-compact-blanc.svg'
+import logo from '@renderer/assets/brand/marca/logo-compact-blanc.svg'
 import pedtanca from '@renderer/assets/brand/logo-horizontal-blanc.svg'
 import { Icon } from '@renderer/components/ui'
 import { defaultGroup, rankingRows } from '@renderer/lib/groups'
