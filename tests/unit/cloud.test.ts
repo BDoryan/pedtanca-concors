@@ -111,7 +111,7 @@ describe('Copie en ligne des concours', () => {
     expect(a.cloud.status).toMatchObject({ email: 'club@exemple.fr', state: 'synced' })
     api.calls.length = 0
     await a.cloud.sync()
-    expect(api.calls).toEqual(['GET /auth/get-session', 'GET /compte/concours'])
+    expect(api.calls).toEqual(['GET /auth/get-session', 'GET /compte/concours', 'GET /compte/suivis'])
 
     a.act(id, add('Bruno'))
     await a.cloud.sync()
@@ -415,5 +415,73 @@ describe('ContestStore : versions reçues du compte', () => {
     expect(store.get(id)).toEqual(changed)
     expect(await store.remove(id, changed.updatedAt)).toBe(true)
     expect(store.list()).toEqual([])
+  })
+
+  it('autre compte : les concours restent liés au premier, et la personne peut les ajouter au second', async () => {
+    const { a, b, id } = await pair()
+    await a.cloud.signOut()
+    await a.signIn('autre@exemple.fr')
+    expect(api.stored()).toEqual([])
+    await a.cloud.adopt()
+    expect(a.cloud.status).toMatchObject({ elsewhere: 0, saved: { [id]: a.contests.get(id)!.updatedAt } })
+    expect(api.stored()).toHaveLength(1)
+    a.act(id, add('Bruno'))
+    await a.cloud.sync()
+
+    // Le premier compte garde sa copie, sans le changement fait dans l'autre.
+    api.session = 'club@exemple.fr'
+    expect(api.stored()[0]!.actions).toHaveLength(1)
+    await b.cloud.sync()
+    expect(b.teams(id)).toEqual(['Anna'])
+  })
+
+  it('suivi sur téléphone : activé sur demande, publié à chaque changement, arrêté', async () => {
+    const a = device()
+    const id = a.create('Concours du club')
+    a.act(id, add('Anna'))
+    expect(await a.cloud.share(id, false)).toMatchObject({ ok: false, error: { key: 'follow_sign_in_first' } })
+    await a.signIn()
+    const follow = () => [...api.follows.values()][0]
+    expect(follow()).toBeUndefined()
+
+    expect(await a.cloud.share(id, false)).toEqual({ ok: true, value: null })
+    const { code } = a.cloud.status.shares[id]!
+    expect(follow()).toMatchObject({ code, noms: false, revision: 1 })
+    expect(JSON.stringify(follow()!.vue)).not.toContain('Anna')
+
+    a.act(id, add('Bruno'))
+    await a.cloud.sync()
+    expect(replay(follow()!.vue!).teams).toHaveLength(2)
+    const calls = api.calls.length
+    await a.cloud.sync(true)
+    expect(api.calls.slice(calls)).toEqual(['GET /auth/get-session', 'GET /compte/concours', 'GET /compte/suivis'])
+
+    // Même lien avec les noms.
+    await a.cloud.share(id, true)
+    expect(a.cloud.status.shares[id]).toEqual({ code, names: true })
+    expect(JSON.stringify(follow()!.vue)).toContain('Bruno')
+
+    // Un second appareil du même compte publie aussi ses changements.
+    const b = device()
+    await b.signIn()
+    b.act(id, add('Chloé'))
+    await b.cloud.sync()
+    expect(replay(follow()!.vue!).teams).toHaveLength(3)
+
+    await a.cloud.share(id, null)
+    expect(a.cloud.status.shares).toEqual({})
+    expect(follow()).toBeUndefined()
+    await b.cloud.sync()
+    expect(b.cloud.status).toMatchObject({ shares: {}, state: 'synced' })
+  })
+
+  it('API sans le suivi : la synchronisation marche comme avant', async () => {
+    const { a, id } = await pair()
+    const handle = api.handle.bind(api)
+    api.handle = (method, path, body) => (path.includes('suivi') ? { status: 404, data: null } : handle(method, path, body))
+    a.act(id, add('Bruno'))
+    await a.cloud.sync()
+    expect(a.cloud.status.state).toBe('synced')
+    expect(await a.cloud.share(id, false)).toMatchObject({ ok: false, error: { key: 'follow_unavailable' } })
   })
 })

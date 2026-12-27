@@ -3,6 +3,9 @@ import { faFilePdf, faPrint, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { findTeam, isRotating, isScrum, isWaitingForTerrain, partiesInProgress, pointsDifference, registersPlayers, type ContestState } from '@engine/index'
 import type { PrintKind } from '@shared/api'
 import { t } from '@shared/i18n'
+import { followLink } from '@shared/following'
+import { QrCode } from '../components/QrCode'
+import { useCloud } from '../lib/cloud'
 import { useContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { awardedScore, formatDifference, partyPlace, playersOf, teamLabel, turnLabel } from '../lib/format'
@@ -218,7 +221,27 @@ const TITLES: Record<PrintKind, string> = {
   confrontations: 'print_confrontation',
   'confrontations-players': 'print_confrontation',
   'ranking-teams': 'print_ranking_per_teams',
-  'ranking-players': 'print_ranking_per_players'
+  'ranking-players': 'print_ranking_per_players',
+  follow: 'follow_title'
+}
+
+/** Affiche à poser sur la table de marque ou près des terrains : le QR code en très grand. */
+function FollowSheet({ state }: { state: ContestState }) {
+  const share = useCloud()?.shares[state.id]
+  if (!share) return null
+  return (
+    <div className="sheet-follow">
+      <p className="sheet-contest">{state.name}</p>
+      <h1>{t('follow_sheet_title')}</h1>
+      <QrCode value={followLink(share.code)} label={t('follow_qr_label')} />
+      <ol className="follow-steps">
+        {['follow_step_scan', 'follow_step_team', 'follow_step_notify'].map((key) => (
+          <li key={key}>{t(key)}</li>
+        ))}
+      </ol>
+      <p className="sheet-details">{t('follow_sheet_free')}</p>
+    </div>
+  )
 }
 
 /** Aperçu avant impression, avec impression directe ou enregistrement en PDF. */
@@ -260,6 +283,7 @@ export function PrintPreview({ contestId, kind }: { contestId: string; kind: Pri
         {state && kind === 'confrontations-players' && <PlayerConfrontations state={state} />}
         {state && kind === 'ranking-teams' && <Ranking state={state} group="teams" />}
         {state && kind === 'ranking-players' && <Ranking state={state} group="players" />}
+        {state && kind === 'follow' && <FollowSheet state={state} />}
       </div>
     </div>
   )

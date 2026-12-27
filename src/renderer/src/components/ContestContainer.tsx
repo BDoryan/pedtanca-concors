@@ -4,6 +4,7 @@ import {
   faPlay,
   faFlask,
   faPrint,
+  faQrcode,
   faRotateLeft,
   faRotateRight,
   faTableCellsLarge,
@@ -15,6 +16,7 @@ import { upsertContest } from '../lib/contests'
 import { useDialogs } from '../lib/dialogs'
 import { defaultGroup, type Group } from '../lib/groups'
 import { ContestBoard } from './ContestBoard'
+import { FollowDialog } from './FollowDialog'
 import { DisplayDialog } from './GroupSwitch'
 import { useSimulation } from './Simulation'
 import { TeamsManagerPage } from './TeamsManagerPage'
@@ -24,13 +26,15 @@ import { track } from '../lib/analytics'
 interface ContestContainerProps {
   file: ContestFile
   state: ContestState
+  /** Le suivi sur téléphone demande un compte : mène à la connexion. */
+  onSignIn: () => void
 }
 
 /**
  * Écran d'un concours (ContestContainer) : barre d'outils sur une seule ligne, dans le même ordre que
  * l'ancienne version, puis la gestion des équipes ou le tableau des rencontres.
  */
-export function ContestContainer({ file, state }: ContestContainerProps) {
+export function ContestContainer({ file, state, onSignIn }: ContestContainerProps) {
   const dialogs = useDialogs()
   const [panel, setPanel] = useState<'teams' | 'board'>(isEditable(state.status) ? 'teams' : 'board')
   // Les noms des joueurs sont affichés par défaut.
@@ -179,6 +183,16 @@ export function ContestContainer({ file, state }: ContestContainerProps) {
         <button type="button" className="tool" title={t('print')} aria-label={t('print')} onClick={() => chooseDisplay('print')}>
           <Icon icon={faPrint} size={19} />
           <span className="tool-label">{t('print_short')}</span>
+        </button>
+        <button
+          type="button"
+          className="tool"
+          title={t('follow_title')}
+          aria-label={t('follow_title')}
+          onClick={() => dialogs.open((close) => <FollowDialog state={state} close={close} onSignIn={onSignIn} />)}
+        >
+          <Icon icon={faQrcode} size={19} />
+          <span className="tool-label">{t('follow_short')}</span>
         </button>
 
         {!started && (

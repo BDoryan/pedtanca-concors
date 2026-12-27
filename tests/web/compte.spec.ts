@@ -1,60 +1,11 @@
 import { join } from 'node:path'
-import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { FakeCloudApi } from '../cloud-api'
+import { account, addPlayer, create, open, serve, signIn } from './outils'
 
 const SHOTS = process.env.PM_SCREENSHOTS
 const shot = async (page: Page, name: string) => {
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `compte-${name}.png`) })
-}
-
-/** Répond à la place de https://api.pedtanca.fr, contrôle d'origine (CORS) compris. */
-async function serve(context: BrowserContext, api: FakeCloudApi, offline = () => false): Promise<void> {
-  await context.route('https://api.pedtanca.fr/**', async (route) => {
-    if (offline()) return route.abort('internetdisconnected')
-    const request = route.request()
-    const headers = FakeCloudApi.headers(request.headers().origin)
-    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
-    const url = new URL(request.url())
-    const body = FakeCloudApi.body(request.postDataBuffer(), request.headers()['content-encoding'])
-    const { status, data } = api.handle(request.method(), url.pathname + url.search, body)
-    if (status === 0) return route.abort('internetdisconnected')
-    return route.fulfill({ status, headers, json: data })
-  })
-}
-
-async function open(context: BrowserContext): Promise<Page> {
-  await context.addInitScript(() => {
-    localStorage.setItem('pedtanca:analytics', 'denied')
-    localStorage.setItem('pedtanca:welcome-seen', '1')
-  })
-  const page = await context.newPage()
-  await page.goto('./app/')
-  return page
-}
-
-async function create(page: Page, name: string): Promise<void> {
-  await page.locator('.sidebar').getByRole('button', { name: 'Créer un concours' }).click()
-  await page.getByLabel('Nom du concours').fill(name)
-  const next = page.getByRole('button', { name: 'Suivant' })
-  for (let i = 0; i < 3; i++) await next.click()
-  await page.locator('.big-choice', { hasText: 'Tête-à-tête' }).click()
-  await next.click()
-  await next.click()
-  await page.getByRole('button', { name: 'Créer le concours' }).click()
-  await expect(page.getByLabel('Joueur n°1')).toBeVisible()
-}
-
-async function addPlayer(page: Page, name: string): Promise<void> {
-  await page.getByLabel('Joueur n°1').fill(name)
-  await page.getByLabel('Joueur n°1').press('Enter')
-  await page.getByRole('dialog').getByRole('button', { name: "D'accord" }).click()
-}
-
-const account = (page: Page) => page.getByRole('region', { name: 'Mon compte' })
-async function signIn(page: Page, password = 'une-boule-pres-du-but'): Promise<void> {
-  await account(page).getByLabel('Adresse e-mail').fill('club@exemple.fr')
-  await account(page).getByLabel('Mot de passe', { exact: true }).fill(password)
-  await account(page).getByRole('button', { name: 'Se connecter' }).click()
 }
 
 test.use({ viewport: { width: 1440, height: 900 } })
@@ -238,9 +189,34 @@ test('deux versions : la plus avancée est signalée, et une seule reste ; conne
     await shot(a, '9-reconnexion')
     await a.locator('.cloud-notice').getByRole('button', { name: 'Se reconnecter' }).click()
     await expect(account(a).getByLabel('Mot de passe', { exact: true })).toBeFocused()
+    // Le bandeau rouge reste jusqu'à ce que tout remarche.
+    await expect(a.locator('.cloud-notice')).toBeVisible()
+    await signIn(a)
     await expect(a.locator('.cloud-notice')).toHaveCount(0)
   } finally {
     await club.close()
     await home.close()
   }
+})
+
+test('changer de compte : les concours restent liés au premier, sauf si on les ajoute au nouveau', async ({ context }) => {
+  const api = new FakeCloudApi()
+  await serve(context, api)
+  const page = await open(context)
+  await create(page, 'Concours du club')
+  await page.locator('.sidebar').getByRole('button', { name: 'Se connecter' }).click()
+  await signIn(page)
+  await expect(page.locator('.contest-pane')).toContainText('Enregistré en ligne')
+  await account(page).getByRole('button', { name: 'Se déconnecter' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
+
+  await signIn(page, undefined, 'autre@exemple.fr')
+  await expect(page.locator('.contest-pane')).toContainText('Lié à un autre compte')
+  await expect(account(page)).toContainText('1 concours lié à un autre compte')
+  expect(api.stored()).toEqual([])
+  await shot(page, '10-autre-compte')
+  await account(page).getByRole('button', { name: 'Ajouter à ce compte' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Oui' }).click()
+  await expect(page.locator('.contest-pane')).toContainText('Enregistré en ligne')
+  expect(api.stored()).toHaveLength(1)
 })

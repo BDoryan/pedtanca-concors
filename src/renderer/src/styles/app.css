@@ -1148,19 +1148,18 @@ h3 {
   flex: 1;
   min-height: 0;
 }
-/* L'enregistrement en ligne ne marche plus : au-dessus de l'écran, sans rien cacher. */
+/* L'enregistrement en ligne ne marche plus : bandeau rouge en haut, sans rien cacher. */
 .cloud-notice {
   flex: none;
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 10px 24px;
-  background: var(--blanc);
-  border-bottom: 1px solid var(--border-color);
+  background: var(--danger);
+  color: var(--blanc);
 }
 .cloud-notice > svg {
   flex: none;
-  color: var(--attention);
 }
 .cloud-notice p {
   flex: 1;
@@ -1171,6 +1170,42 @@ h3 {
 }
 .cloud-notice .btn {
   flex: none;
+}
+
+/* Suivi sur téléphone : le QR code à gauche, ce qu'il faut faire à droite. */
+.qr-code {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.follow-share {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+.follow-share .qr-code {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+.follow-share-body {
+  display: grid;
+  gap: 18px;
+}
+.follow-steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 22px;
+}
+.follow-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.follow-names p {
+  margin: 8px 0 0;
+  color: var(--secondary-color);
 }
 
 .settings {
@@ -3718,6 +3753,22 @@ button.score-side {
   font-size: 24pt;
   line-height: 1.15;
 }
+/* Affiche du suivi sur téléphone : une seule page, lisible de loin. */
+.sheet-follow {
+  text-align: center;
+}
+.sheet-follow h1 {
+  font-size: 34pt;
+}
+.sheet-follow .qr-code {
+  width: 120mm;
+  margin: 8mm auto;
+}
+.sheet-follow .follow-steps {
+  display: inline-grid;
+  font-size: 18pt;
+  text-align: left;
+}
 .sheet-details {
   margin: 4pt 0 0;
   font-size: 12pt;
@@ -4354,6 +4405,13 @@ button.score-side {
   .first-run-points {
     grid-template-columns: 1fr;
     gap: 16px;
+  }
+  .follow-share {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .follow-share .qr-code {
+    width: min(100%, 260px);
+    margin: 0 auto;
   }
   .cloud-notice {
     flex-wrap: wrap;

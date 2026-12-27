@@ -76,10 +76,10 @@ function ContestCard({ file, active, cloud, onOpen, onDeleted }: { file: Contest
   )
 }
 
-function OpenContest({ id }: { id: string }) {
+function OpenContest({ id, onSignIn }: { id: string; onSignIn: () => void }) {
   const { file, state } = useContest(id)
   if (!file || !state) return null
-  return <ContestContainer key={id} file={file} state={state} />
+  return <ContestContainer key={id} file={file} state={state} onSignIn={onSignIn} />
 }
 
 const SIDEBAR_KEY = 'pedtanca:sidebar'
@@ -303,13 +303,13 @@ export function Dashboard() {
 
       <main className="dashboard-content">
         {/* Les Paramètres disent déjà où en est le compte. */}
-        {view.kind !== 'settings' && <CloudNotice cloud={cloud} onSignIn={() => openSettings(true)} />}
+        <CloudNotice cloud={cloud} onSignIn={() => openSettings(true)} />
         <div className="dashboard-view">
           {view.kind === 'empty' && (
             <Welcome contests={contests} onCreate={create} onOpen={(id) => setView({ kind: 'contest', id })} />
           )}
           {view.kind === 'form' && <ContestForm key={view.key} onCreated={(file) => setView({ kind: 'contest', id: file.id })} />}
-          {view.kind === 'contest' && <OpenContest id={view.id} />}
+          {view.kind === 'contest' && <OpenContest id={view.id} onSignIn={() => openSettings(true)} />}
           {view.kind === 'settings' && <Settings key={view.key} signIn={view.signIn} />}
         </div>
       </main>

@@ -167,6 +167,8 @@ export function createWebApi(): PetanqueApi {
     cloudFindSession: () => cloud.findSession(),
     cloudUseSession: () => cloud.useSession(),
     cloudKeep: (id, copy, version) => cloud.keep(id, copy, version),
+    cloudAdopt: () => cloud.adopt(),
+    cloudShare: (id, names) => cloud.share(id, names),
     exportContest: (contestId) =>
       attempt(async () => {
         const file = await store.get(contestId)

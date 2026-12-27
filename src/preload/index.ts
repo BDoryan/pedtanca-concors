@@ -36,7 +36,9 @@ const api: PetanqueApi = {
   cloudSync: () => ipcRenderer.invoke(IPC.cloudSync),
   cloudFindSession: () => ipcRenderer.invoke(IPC.cloudFindSession),
   cloudUseSession: () => ipcRenderer.invoke(IPC.cloudUseSession),
-  cloudKeep: (id, copy, version) => ipcRenderer.invoke(IPC.cloudKeep, id, copy, version)
+  cloudKeep: (id, copy, version) => ipcRenderer.invoke(IPC.cloudKeep, id, copy, version),
+  cloudAdopt: () => ipcRenderer.invoke(IPC.cloudAdopt),
+  cloudShare: (id, names) => ipcRenderer.invoke(IPC.cloudShare, id, names)
 }
 
 contextBridge.exposeInMainWorld('pm', api)

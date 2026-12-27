@@ -653,6 +653,16 @@ test('compte facultatif sur ordinateur : connexion gardée, copie en ligne et re
     expect(result.ok).toBe(true)
     await expect.poll(() => api.contests.size).toBe(1)
     await expect(account(page).getByRole('status')).toContainText('Vos concours sont enregistrés en ligne.')
+
+    // Suivi sur téléphone, puis l'affiche dans sa propre fenêtre.
+    await page.locator('.contest-pane-open').click()
+    await page.getByRole('button', { name: 'Suivi sur téléphone' }).click()
+    await page.getByRole('button', { name: 'Activer le suivi' }).click()
+    await expect(page.getByRole('img', { name: 'QR code du suivi sur téléphone' })).toBeVisible()
+    await expect.poll(() => [...api.follows.values()]).toMatchObject([{ noms: false, revision: 1 }])
+    const [sheet] = await Promise.all([app.waitForEvent('window'), page.getByRole('button', { name: "Imprimer l'affiche" }).click()])
+    await expect(sheet.locator('.sheet-follow .qr-code')).toBeVisible()
+    await shot(sheet, 'suivi-affiche-ordinateur')
     await app.close()
 
     // Au lancement suivant : toujours connecté. Un concours perdu sur l'ordinateur revient du compte.

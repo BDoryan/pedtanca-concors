@@ -37,7 +37,7 @@ export function ContestSync({ file, cloud }: { file: ContestFile; cloud: CloudSt
   )
 }
 
-/** Bandeau en haut de l'écran tant que l'enregistrement en ligne ne marche pas. */
+/** Bandeau rouge en haut de l'écran tant que l'enregistrement en ligne ne marche pas. */
 export function CloudNotice({ cloud, onSignIn }: { cloud: CloudStatus | null; onSignIn: () => void }) {
   // Pendant un nouvel essai, le bandeau reste en place : l'écran ne doit pas sauter à chaque saisie.
   const problem = useRef<CloudStatus['state'] | null>(null)
@@ -54,7 +54,7 @@ export function CloudNotice({ cloud, onSignIn }: { cloud: CloudStatus | null; on
       </p>
       <button
         type="button"
-        className="btn outline-secondary"
+        className="btn outline-light"
         disabled={cloud?.state === 'syncing'}
         onClick={() => (signIn ? onSignIn() : void window.pm.cloudSync())}
       >

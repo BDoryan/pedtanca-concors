@@ -12,10 +12,11 @@ Le compte est facultatif. Il est commun au site et à Concors.
 
 Connectez-vous avec le même compte sur un autre appareil : vos concours y arrivent.
 
-- **Sans internet**, continuez normalement. Un bandeau vous prévient que l'enregistrement en ligne est arrêté. Les changements partent au retour de la connexion.
+- **Sans internet**, continuez normalement. Un bandeau rouge vous prévient que l'enregistrement en ligne est arrêté. Les changements partent au retour de la connexion.
 - **Le même concours a changé sur deux appareils ?** Si l'une contient déjà tout ce qu'il y a dans l'autre, Concors garde la plus avancée. Sinon, il vous montre où en est chaque version et vous demande laquelle garder. Vous pouvez aussi garder les deux : l'une porte alors la mention « (autre appareil) ». Pendant un concours, saisissez les scores sur un seul appareil.
 - **Supprimer un concours** le supprime aussi du compte et des autres appareils connectés.
 - **Se déconnecter** laisse les concours sur l'appareil et dans le compte.
+- **Changer de compte** : chaque concours reste lié au compte dans lequel il a été enregistré. Il n'est jamais envoyé tout seul dans un autre. Pour l'y ajouter, cliquez sur **Ajouter à ce compte** dans les Paramètres.
 
 ## Version web — Télécharger une sauvegarde
 
